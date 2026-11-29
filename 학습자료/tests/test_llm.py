@@ -13,7 +13,8 @@ import llm  # noqa: E402
 
 ENV_NAMES = ['LLM_PROVIDER', 'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN',
              'ANTHROPIC_PROFILE', 'OPENAI_BASE_URL', 'OPENAI_API_KEY',
-             'LLM_MODEL_SMALL', 'LLM_MODEL_DEFAULT', 'LLM_MODEL_LARGE', 'LLM_STRUCTURED']
+             'LLM_MODEL_SMALL', 'LLM_MODEL_DEFAULT', 'LLM_MODEL_LARGE', 'LLM_STRUCTURED',
+             'LLM_OPENAI_MAX_TOKENS_FIELD']
 
 
 def anthropic_body(text='안녕하세요', stop_reason='end_turn', model='claude-test'):
@@ -43,6 +44,7 @@ class FakeServer:
         self.script = []
         self.requests = []
         self.delay = 0
+        self.response_headers = {}
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -56,6 +58,8 @@ class FakeServer:
                 self.send_response(status)
                 self.send_header('content-type', 'application/json')
                 self.send_header('content-length', str(len(data)))
+                for name, value in outer.response_headers.items():
+                    self.send_header(name, value)
                 self.end_headers()
                 self.wfile.write(data)
 
@@ -68,6 +72,7 @@ class FakeServer:
 
     def close(self):
         self.httpd.shutdown()
+        self.httpd.server_close()
 
 
 @pytest.fixture
@@ -76,6 +81,7 @@ def server(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     waits = []
     monkeypatch.setattr(llm, '_sleep', waits.append)
+    monkeypatch.setattr('random.uniform', lambda low, high: low)
     fake = FakeServer()
     fake.waits = waits
     yield fake
@@ -84,6 +90,7 @@ def server(monkeypatch):
 
 @pytest.fixture
 def anthropic_env(server, monkeypatch):
+    monkeypatch.setenv('LLM_PROVIDER', 'anthropic')
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
     monkeypatch.setenv('ANTHROPIC_BASE_URL', server.url)
     return server
@@ -217,7 +224,8 @@ def test_missing_openai_model(server, monkeypatch):
         llm.model_name('기본')
 
 
-def test_missing_anthropic_key(server):
+def test_missing_anthropic_key(server, monkeypatch):
+    monkeypatch.setenv('LLM_PROVIDER', 'anthropic')
     with pytest.raises(RuntimeError, match='ANTHROPIC_API_KEY'):
         llm.ask('질문')
 
@@ -274,6 +282,7 @@ def test_timeout_is_retryable_call_error(env, request):
 
 
 def test_connection_error_kind(server, monkeypatch):
+    monkeypatch.setenv('LLM_PROVIDER', 'anthropic')
     monkeypatch.setenv('ANTHROPIC_API_KEY', 'k')
     monkeypatch.setenv('ANTHROPIC_BASE_URL', 'http://127.0.0.1:9')   # 아무도 듣지 않는 포트
     with pytest.raises(llm.CallError) as caught:
@@ -480,3 +489,62 @@ def test_ask_messages_retries(anthropic_env):
     anthropic_env.script = [(429, ERROR), (200, anthropic_body())]
     assert llm.ask_messages([{'role': 'user', 'content': '질문'}]).text == '안녕하세요'
     assert anthropic_env.waits == [1]
+
+
+def test_provider_must_be_explicit(server, monkeypatch):
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-key')
+    monkeypatch.setenv('ANTHROPIC_BASE_URL', server.url)
+    server.script = [(200, anthropic_body())]
+    with pytest.raises(ValueError, match='LLM_PROVIDER'):
+        llm.ask('질문')
+    assert server.requests == []
+
+
+def test_openai_completion_tokens_field(openai_env, monkeypatch):
+    monkeypatch.setenv('LLM_OPENAI_MAX_TOKENS_FIELD', 'max_completion_tokens')
+    openai_env.script = [(200, openai_body())]
+    llm.ask('질문', max_tokens=50)
+    sent = openai_env.requests[0][1]
+    assert sent['max_completion_tokens'] == 50
+    assert 'max_tokens' not in sent
+
+
+def test_openai_refusal_overrides_stop(openai_env):
+    body = openai_body()
+    body['choices'][0]['message']['refusal'] = '요청을 거절했습니다.'
+    openai_env.script = [(200, body)]
+    assert llm.ask('질문').stop_reason == 'refusal'
+
+
+def test_retry_after_is_honored(openai_env):
+    openai_env.response_headers = {'Retry-After': '7'}
+    openai_env.script = [(429, ERROR), (200, openai_body())]
+    llm.ask('질문')
+    assert openai_env.waits == [7]
+
+
+def test_retry_backoff_includes_jitter(monkeypatch):
+    monkeypatch.setattr('random.uniform', lambda low, high: high)
+    error = llm.CallError('rate_limit', 429, '혼잡')
+    assert llm.retry_delay(error, 0) > 1
+    assert llm.retry_delay(error, 2) > llm.retry_delay(error, 0)
+
+
+def test_tries_must_be_positive():
+    with pytest.raises(ValueError, match='tries'):
+        llm.ask('질문', tries=0)
+
+
+def test_retry_after_http_date(monkeypatch):
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+
+    now = datetime(2026, 11, 28, tzinfo=timezone.utc).timestamp()
+    monkeypatch.setattr(llm.time, 'time', lambda: now)
+    value = format_datetime(datetime.fromtimestamp(now + 12, timezone.utc), usegmt=True)
+    assert llm._retry_after_seconds({'Retry-After': value}) == 12
+
+
+def test_invalid_retry_after_uses_backoff():
+    assert llm._retry_after_seconds({'Retry-After': '-1'}) is None
+    assert llm._retry_after_seconds({'Retry-After': 'later'}) is None

@@ -25,6 +25,8 @@ def embed(monkeypatch):
     monkeypatch.setattr(module, '_model', None)
     monkeypatch.delenv('EMBED_MODEL', raising=False)
     monkeypatch.delenv('HF_ENDPOINT', raising=False)
+    monkeypatch.delenv('HF_ALLOW_PUBLIC', raising=False)
+    monkeypatch.delenv('HF_HUB_OFFLINE', raising=False)
     return module
 
 
@@ -145,3 +147,32 @@ def test_missing_package_is_reported_as_install_problem(embed, monkeypatch):
     with pytest.raises(RuntimeError) as error:
         embed.load()
     assert 'pip install sentence-transformers' in str(error.value)
+
+
+@pytest.mark.parametrize('ask', [True, False])
+def test_missing_proxy_never_downloads_without_public_opt_in(embed, ask):
+    calls = []
+
+    def loader(name, local_only):
+        calls.append(local_only)
+        raise OSError('모델 캐시 없음')
+
+    with pytest.raises(RuntimeError, match='HF_ALLOW_PUBLIC'):
+        embed.load(ask=ask, loader=loader, prompt=lambda _: '', saved=lambda _: False)
+    assert calls == [True]
+
+
+def test_explicit_public_opt_in_and_offline_override(embed, monkeypatch):
+    monkeypatch.setenv('HF_ALLOW_PUBLIC', '1')
+    assert embed.local_files_only() is False
+    monkeypatch.setenv('HF_HUB_OFFLINE', '1')
+    assert embed.local_files_only() is True
+
+
+def test_proxy_configured_after_hub_import_cannot_fall_back_to_public(embed, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv('HF_ENDPOINT', 'https://proxy.example/hf')
+    monkeypatch.setitem(sys.modules, 'huggingface_hub.constants', SimpleNamespace(ENDPOINT='https://huggingface.co'))
+    with pytest.raises(RuntimeError, match='다시 시작'):
+        embed.local_files_only()

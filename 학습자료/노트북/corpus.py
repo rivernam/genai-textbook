@@ -1,6 +1,6 @@
 """문서 코퍼스(data/corpus)를 읽고, 청크로 나누고, 검색하는 함수.
 
-7~9장의 예제와 관통 프로젝트 3, 4단계가 씁니다. 글을 벡터로 바꾸는 일은 embed.py가 맡습니다.
+7~9장의 예제와 통합 실습 프로젝트 3, 4단계가 씁니다. 글을 벡터로 바꾸는 일은 embed.py가 맡습니다.
 
     catalog()                  문서 목록(corpus_목록.csv)을 {id: 메타데이터}로 읽습니다
     evalset()                  평가셋(evalset.json)의 질문 목록
@@ -27,6 +27,45 @@ def catalog():
 def evalset():
     """평가셋의 질문 목록. 키의 뜻은 data/README.md에 있습니다"""
     return json.loads((DATA / 'evalset.json').read_text(encoding='utf-8'))
+
+
+def document_metrics(ranking, gold, k):
+    """중복을 제거한 문서 순위에 대한 Recall@K, Hit Rate@K, All Documents@K와 역순위."""
+    if k < 1:
+        raise ValueError('k는 1 이상이어야 합니다')
+    gold = set(gold)
+    if not gold:
+        return None
+    ordered = list(dict.fromkeys(ranking))
+    found = gold.intersection(ordered[:k])
+    reciprocal_rank = next((1 / rank for rank, doc in enumerate(ordered, 1) if doc in gold), 0)
+    return {'recall': len(found) / len(gold), 'hit': bool(found),
+            'all_documents': found == gold, 'reciprocal_rank': reciprocal_rank}
+
+
+def evidence_in_context(item, chunks):
+    """실제 전달한 청크에서 평가셋의 근거 구절을 확인한다. 근거 주석이 없으면 None."""
+    if not item['docs'] or not item['evidence']:
+        return None
+    # PDF 줄바꿈이나 표 구분자가 달라도, 문서와 근거 구절은 일치해야 합니다.
+    def normalize(text):
+        return re.sub(r'[\s|]+', '', text)
+
+    texts = {}
+    for chunk in chunks:
+        texts.setdefault(chunk['doc_id'], []).append(normalize(chunk['text']))
+
+    annotated = {}
+    for source in item['evidence']:
+        annotated.setdefault(source['doc'], []).append(normalize(source['text']))
+    matched = {
+        doc for doc, snippets in annotated.items()
+        if all(any(snippet in text for text in texts.get(doc, ())) for snippet in snippets)
+    }
+    gold = set(item['docs'])
+    if item['need_all']:
+        return gold <= matched if gold <= annotated.keys() else None
+    return bool(gold & matched)
 
 
 # ---------- 형식마다 다른 파서 (8장) ----------

@@ -1,4 +1,4 @@
-# 5장과 관통 프로젝트 1단계에서 씁니다
+# 5장과 통합 실습 프로젝트 1단계에서 씁니다
 import csv
 import random
 import re
@@ -16,8 +16,14 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50, 'cache_write': 0.125, 'cache
 
 def cost(reply, tier):
     """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
+
+
+def format_cost(value):
+    return '미측정' if value is None else f'{value:.5f}달러'
 
 
 def numbered(items):

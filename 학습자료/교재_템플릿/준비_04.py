@@ -11,14 +11,17 @@ def numbered(items):
     return '\n'.join(f"{item['번호']}: {item['문의']}" for item in items)
 
 
-def parse_labels(text):
+def parse_labels(text, *, reject_duplicates=False):
     """응답에서 "Q01: 라벨" 형식의 줄을 찾아 {번호: 라벨}로 돌려줍니다"""
     found = {}
     for line in text.splitlines():
         # "Q01: 라벨", "**Q01**: 라벨", "| Q01 | 라벨 |" 같은 줄을 모두 읽습니다
         match = re.match(r'[\s|*-]*(Q\d{2})[\s*]*[:：|][\s*]*(.+?)[\s*|]*$', line)
         if match:
-            found[match.group(1)] = match.group(2).split('|')[0].strip()   # 표라면 첫 칸만
+            number = match.group(1)
+            if reject_duplicates and number in found:
+                raise ValueError(f'응답에서 문의 번호 {number}가 중복되었습니다.')
+            found[number] = match.group(2).split('|')[0].strip()   # 표라면 첫 칸만
     return found
 
 

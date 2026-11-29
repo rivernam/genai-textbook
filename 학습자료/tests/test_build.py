@@ -204,7 +204,7 @@ def test_solution_box_outside_practice_fails(tmp_path, capsys):
 
 
 def test_setup_code_is_common_plus_chapter_file(tmp_path, monkeypatch):
-    """준비 (2) 셀에는 준비_공통.py 가 들어가고, 준비_<NN>.py 가 있으면 그 장에만 이어 붙는다."""
+    """준비 코드 셀에는 준비_공통.py 가 들어가고, 준비_<NN>.py 가 있으면 그 장에만 이어 붙는다."""
     import nbformat
     templates = tmp_path / '템플릿'
     templates.mkdir()
@@ -264,7 +264,8 @@ def test_chapter_notebook_has_examples_and_blanks_but_no_solutions(tmp_path):
     root = make_project(tmp_path)
     build.build(root)
     code = code_sources(root / '노트북' / '01_시험.ipynb')
-    assert code[0].startswith('# 준비 (1)')       # 준비 셀이 앞에 온다
+    assert 'import llm' in code[0] and "DATA = 'data'" in code[0]
+    assert not any('llm.send(' in source or 'getpass(' in source for source in code)
     assert 'print(2)' in code                     # 예제의 코드
     assert 'answer = None  # TODO' in code        # 실습 빈칸
     assert not any('answer = 42' in source for source in code)       # 풀이는 공유하는 노트북에 넣지 않는다
@@ -325,3 +326,20 @@ def test_project_results_come_from_project_run(tmp_path):
     build.build(root)
     page = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
     assert '프로젝트 출력' in page.split('id="실습-P3"')[1].split('</section>')[0]
+
+
+def test_glossary_rejects_missing_first_appearance_column(tmp_path, capsys):
+    malformed = GLOSSARY.replace(' | 1장 |', '')
+    root = make_project(tmp_path, glossary=malformed)
+    with pytest.raises(SystemExit):
+        build.build(root)
+    assert '용어집.md:5' in capsys.readouterr().err
+
+
+def test_model_output_cannot_close_results_fence(tmp_path):
+    root = make_project(tmp_path)
+    write_executed(root, [('예제:1-1:1', 'print(2)', '응답\n~~~~\n<b id="unexpected">출력</b>\n~~~~\n')])
+    build.build(root)
+    page = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
+    assert '<b id="unexpected">' not in page
+    assert '&lt;b id=' in page

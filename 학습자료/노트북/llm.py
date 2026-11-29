@@ -1,9 +1,9 @@
 """교재 공통 호출 함수.
 
-Anthropic API와 OpenAI 호환 API(사내 LLM API 등)를 같은 함수로 부른다.
+Anthropic API와 OpenAI 호환 API(사내 LLM API 등)를 같은 함수로 호출한다.
 어느 쪽을 쓸지는 환경 변수로 정한다. 키와 주소는 이 파일에 적지 않는다.
 
-    LLM_PROVIDER       anthropic(기본값) 또는 openai
+    LLM_PROVIDER       anthropic 또는 openai (필수)
     ANTHROPIC_API_KEY  Anthropic을 쓸 때
     OPENAI_BASE_URL    OpenAI 호환 API 주소 (예: https://.../v1)
     OPENAI_API_KEY     OpenAI 호환 API 키
@@ -11,6 +11,7 @@ Anthropic API와 OpenAI 호환 API(사내 LLM API 등)를 같은 함수로 부�
     LLM_MODEL_DEFAULT  '기본' 별칭이 가리킬 모델 이름
     LLM_MODEL_LARGE    '대형' 별칭이 가리킬 모델 이름
 
+    LLM_OPENAI_MAX_TOKENS_FIELD  max_tokens(기본값) 또는 max_completion_tokens
     LLM_STRUCTURED     OpenAI 호환 API에서 구조화 출력을 요청하는 방식
                        json_schema(기본값), json_object, prompt
 
@@ -26,8 +27,11 @@ OpenAI 호환 API에는 모델 기본값이 없으므로 쓰는 별칭의 환경
 """
 import json
 import os
+import random
 import time
 from dataclasses import dataclass, field
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 
 _ALIAS_ENV = {'소형': 'LLM_MODEL_SMALL', '기본': 'LLM_MODEL_DEFAULT', '대형': 'LLM_MODEL_LARGE'}
 
@@ -35,7 +39,7 @@ _ALIAS_ENV = {'소형': 'LLM_MODEL_SMALL', '기본': 'LLM_MODEL_DEFAULT', '대�
 _ANTHROPIC_DEFAULTS = {'소형': 'claude-haiku-5-5', '기본': 'claude-sonnet-5-5',
                        '대형': 'claude-opus-5-5'}
 
-# 컨텍스트 윈도우가 가득 차서 끊긴 응답도 잘린 응답이므로 'max_tokens' 로 돌려준다
+# 컨텍스트 윈도우가 가득 차서 끊긴 응답도 잘린 응답이므로 'max_tokens'로 돌려준다
 _ANTHROPIC_STOP = {'end_turn': 'end', 'stop_sequence': 'end',
                    'max_tokens': 'max_tokens', 'model_context_window_exceeded': 'max_tokens',
                    'refusal': 'refusal', 'tool_use': 'tool_use'}
@@ -76,8 +80,9 @@ class CallError(Exception):
     retryable  기다렸다 재시도하면 풀릴 수 있는 오류인지
     """
 
-    def __init__(self, kind: str, status: int | None, detail: str):
+    def __init__(self, kind: str, status: int | None, detail: str, *, retry_after: float | None = None):
         self.kind, self.status, self.detail = kind, status, detail
+        self.retry_after = retry_after
         self.retryable = kind in ('rate_limit', 'server', 'timeout', 'connection')
         label = f'{status} {kind}' if status else kind
         super().__init__(f'{label}: {detail}')
@@ -85,9 +90,9 @@ class CallError(Exception):
 
 def provider() -> str:
     """환경 변수 LLM_PROVIDER 값을 돌려준다."""
-    name = os.environ.get('LLM_PROVIDER', 'anthropic').strip().lower()
+    name = os.environ.get('LLM_PROVIDER', '').strip().lower()
     if name not in ('anthropic', 'openai'):
-        raise ValueError(f"LLM_PROVIDER는 'anthropic' 또는 'openai' 여야 합니다. 지금 값: {name!r}")
+        raise ValueError("LLM_PROVIDER는 'anthropic' 또는 'openai'로 명시적으로 설정해 주세요.")
     return name
 
 
@@ -106,7 +111,7 @@ def model_name(alias: str) -> str:
 def structured_mode() -> str:
     """구조화 출력을 요청하는 방식을 돌려준다.
 
-    json_schema  서버가 스키마에 맞는 JSON만 생성한다. Anthropic은 항상 이 방식이다.
+    json_schema  지원하는 모델에서 스키마 기반 응답을 요청한다. Anthropic에는 이 형식만 요청한다.
     json_object  서버가 JSON 형식만 보장한다. 스키마는 프롬프트에 적어 보낸다.
     prompt       서버가 아무것도 보장하지 않는다. 스키마를 프롬프트에 적어 보내기만 한다.
     """
@@ -156,6 +161,33 @@ def _client(timeout: float, api_key: str | None):
                       max_retries=0, timeout=timeout)
 
 
+
+def _retry_after_seconds(headers) -> float | None:
+    value = headers.get('Retry-After', '').strip()
+    if not value:
+        return None
+    if value.isascii() and value.isdecimal():
+        try:
+            return float(int(value))
+        except (ValueError, OverflowError):
+            return None
+    try:
+        retry_at = parsedate_to_datetime(value)
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=timezone.utc)
+        return max(0.0, retry_at.timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
+
+
+def retry_delay(error: CallError, attempt: int) -> float:
+    """첫 실패를 0으로 세어 다음 시도의 대기 시간(초)을 계산한다."""
+    if error.retry_after is not None:
+        return error.retry_after
+    backoff = 2 ** min(attempt, 6)
+    return backoff + random.uniform(0, backoff * 0.25)
+
+
 def _to_call_error(error: Exception, sdk) -> CallError:
     if isinstance(error, sdk.APITimeoutError):
         return CallError('timeout', None, '정해 둔 시간 안에 응답이 오지 않았습니다')
@@ -164,7 +196,8 @@ def _to_call_error(error: Exception, sdk) -> CallError:
     if isinstance(error, sdk.APIStatusError):
         status = error.status_code
         kind = _STATUS_KIND.get(status, 'server' if status >= 500 else 'other')
-        return CallError(kind, status, str(getattr(error, 'message', error)))
+        return CallError(kind, status, str(getattr(error, 'message', error)),
+                         retry_after=_retry_after_seconds(error.response.headers))
     return CallError('other', None, str(error))
 
 
@@ -240,7 +273,7 @@ def send(messages: list[dict], *, system: str | None = None, model: str = '기�
     sdk = _sdk()
     real_model = _resolve_model(model)
     client = _client(timeout, api_key)
-    started = time.time()
+    started = time.monotonic()
     try:
         if provider() == 'anthropic':
             request = dict(model=real_model, max_tokens=max_tokens, messages=_anthropic_messages(messages))
@@ -257,7 +290,10 @@ def send(messages: list[dict], *, system: str | None = None, model: str = '기�
             result = (text, response.usage.input_tokens, response.usage.output_tokens,
                       _ANTHROPIC_STOP.get(response.stop_reason, 'other'), response.model)
         else:
-            options = {}
+            limit_field = os.environ.get('LLM_OPENAI_MAX_TOKENS_FIELD', 'max_tokens').strip()
+            if limit_field not in ('max_tokens', 'max_completion_tokens'):
+                raise ValueError('LLM_OPENAI_MAX_TOKENS_FIELD는 max_tokens 또는 max_completion_tokens여야 합니다.')
+            options = {limit_field: max_tokens}
             if schema and structured_mode() == 'json_schema':
                 options['response_format'] = {'type': 'json_schema', 'json_schema': {
                     'name': 'result', 'schema': schema, 'strict': True}}
@@ -274,7 +310,7 @@ def send(messages: list[dict], *, system: str | None = None, model: str = '기�
             if system:
                 messages = [{'role': 'system', 'content': system}] + messages
             response = client.chat.completions.create(
-                model=real_model, max_tokens=max_tokens, messages=messages, **options)
+                model=real_model, messages=messages, **options)
             choice, usage = response.choices[0], response.usage
             calls = [ToolCall(call.id, call.function.name, _openai_arguments(call.function.arguments))
                      for call in (choice.message.tool_calls or [])]
@@ -286,7 +322,7 @@ def send(messages: list[dict], *, system: str | None = None, model: str = '기�
                       else _OPENAI_STOP.get(choice.finish_reason, 'other'), response.model)
     except sdk.APIError as error:
         raise _to_call_error(error, sdk) from error
-    return Reply(*result, time.time() - started, calls)
+    return Reply(*result, time.monotonic() - started, calls)
 
 
 def ask_messages(messages: list[dict], *, system: str | None = None, model: str = '기본',
@@ -296,6 +332,8 @@ def ask_messages(messages: list[dict], *, system: str | None = None, model: str 
 
     도구 호출과 결과가 든 대화를 이어 갈 때 쓴다. 메시지 형식은 send()와 같다.
     """
+    if tries < 1:
+        raise ValueError('tries는 1 이상이어야 합니다.')
     for attempt in range(tries):
         try:
             return send(messages, system=system, model=model, max_tokens=max_tokens,
@@ -303,7 +341,7 @@ def ask_messages(messages: list[dict], *, system: str | None = None, model: str 
         except CallError as error:
             if not error.retryable or attempt == tries - 1:
                 raise
-            _sleep(2 ** attempt)  # 1초, 2초, 4초 …
+            _sleep(retry_delay(error, attempt))
 
 
 def ask(prompt: str, *, system: str | None = None, history: list[dict] | None = None,
@@ -312,8 +350,8 @@ def ask(prompt: str, *, system: str | None = None, history: list[dict] | None = 
     """질문 하나를 보내고 Reply를 돌려준다. 재시도할 만한 오류는 재시도한다.
 
     history는 앞선 대화다. [{'role': 'user'|'assistant', 'content': str}, ...]
-    CallError.retryable 인 오류(429, 5xx, 연결 실패, 타임아웃)는 1초, 2초로 기다리는
-    시간을 늘려 가며 tries 번까지 보낸다. 그 밖의 오류와 마지막 실패는 예외를 그대로 다시 발생시킨다.
+    429, 5xx, 연결 실패, 타임아웃은 최대 tries번 시도한다. Retry-After가 있으면 그 값을
+    사용하고, 없으면 지수 백오프에 지터를 더한다. 그 밖의 오류와 마지막 실패는 다시 발생시킨다.
     """
     messages = list(history or []) + [{'role': 'user', 'content': prompt}]
     return ask_messages(messages, system=system, model=model, max_tokens=max_tokens,

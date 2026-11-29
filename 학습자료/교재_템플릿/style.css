@@ -218,6 +218,7 @@ figcaption { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.4rem; }
   .top, .side, .copy, .tablist { display: none !important; }
   .layout { display: block; }
   body { background: #fff; font-size: 10.5pt; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
   .tab[hidden] { display: block; }
   .tab::before { content: attr(data-tab) !important; display: block; font-weight: 600; }
   details.answer:not([open]) > *:not(summary) { display: block; }

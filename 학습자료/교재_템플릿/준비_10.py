@@ -2,14 +2,14 @@
 # 10장의 예제와 실습이 쓰는 문서 코퍼스(가상 회사 문서 120건)와 검색 함수입니다
 import csv
 import html
+import json
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
+import jsonschema
 from pypdf import PdfReader
-
-import embed
 
 CORPUS = Path(DATA) / 'corpus'
 with open(f'{DATA}/corpus_목록.csv', encoding='utf-8-sig') as file:
@@ -41,14 +41,22 @@ def make_chunks(size=500, overlap=100):
     return chunks
 
 
-CHUNKS = make_chunks()
-VECTORS = embed.passages([chunk['text'] for chunk in CHUNKS])     # 처음 한 번 1~2분 걸립니다
+@lru_cache(maxsize=1)
+def search_index():
+    """임베딩 인덱스는 예제 10-1에서 처음 검색할 때 만듭니다."""
+    import embed
+    chunks = make_chunks()
+    return chunks, embed.passages([chunk['text'] for chunk in chunks])
 
 
 def search(question, k=5):
     """질문과 코사인 유사도가 높은 청크 k개를 돌려줍니다(7장 임베딩 검색)"""
-    scores = VECTORS @ embed.query(question)
-    return [dict(CHUNKS[index], score=float(scores[index])) for index in np.argsort(-scores)[:k]]
+    import embed
+    import numpy as np
+
+    chunks, vectors = search_index()
+    scores = vectors @ embed.query(question)
+    return [dict(chunks[index], score=float(scores[index])) for index in np.argsort(-scores)[:k]]
 
 
 RAG_SYSTEM = '너는 후공정 라인의 사내 문서 도우미다. 주어진 문서에 근거가 있는 것만 답하고, 근거 문서 번호를 적는다.'
@@ -83,6 +91,15 @@ TRIPLE_SCHEMA = {
         'properties': {'주어': {'type': 'string'}, '관계': {'type': 'string', 'enum': RELATIONS},
                        '대상': {'type': 'string'}}}}}}
 
+
+def parse_triples(doc_id, text):
+    """스키마와 주어를 검증한 뒤 중복을 제거합니다."""
+    data = json.loads(text)
+    jsonschema.validate(data, TRIPLE_SCHEMA)
+    if any(item['주어'] != doc_id or not item['대상'].strip() for item in data['triples']):
+        raise ValueError('주어가 원본 문서 번호와 다르거나 대상이 비어 있습니다')
+    return {(doc_id, item['관계'], item['대상']) for item in data['triples']}
+
 # 사람이 원본을 읽고 정한 정답 트리플(예제 10-3에서 추출 결과와 비교). 보고서마다 (제품, 담당 부서, 상태, 발생 설비, 개정 문서)
 _ANSWERS = {
     'QIR-2025-031': ('QX48', '몰딩기술팀', '종결', 'M-02', 'SOP-MD-001'),
@@ -111,4 +128,4 @@ ANSWER_TRIPLES = {(report, relation, target)
                   for target in ([targets] if relation in ('제품', '담당 부서', '상태') else targets.split())}
 
 
-print(f'문서 {len(CATALOG)}건, 청크 {len(CHUNKS)}개')
+print(f'문서 {len(CATALOG)}건')

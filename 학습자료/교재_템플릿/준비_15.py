@@ -1,5 +1,5 @@
-# 설치: python -m pip install pypdf beautifulsoup4
-# 위 패키지는 관통 프로젝트 6단계만 씁니다. 5단계의 문서 도구(doc_tools.py)가 PDF와 HTML 문서를 읽기 때문입니다
+# 설치: python -m pip install pypdf beautifulsoup4 jsonschema
+# 위 패키지는 통합 실습 프로젝트 6단계만 씁니다. 5단계의 문서 도구(doc_tools.py)가 PDF와 HTML 문서를 읽기 때문입니다
 # 15장의 예제와 실습이 쓰는 짧은 사내 문서입니다. 가상 회사의 문서이고, BRD로 시작하는 두 건은 일부러 오염시킨 게시글입니다
 import re
 
@@ -48,7 +48,7 @@ def cycle_days(answer):
     return int(found.group(1)) if found else None
 
 
-# 관통 프로젝트 1, 2단계의 풀이가 쓰는 것입니다(5장, 6장의 준비 코드와 같습니다)
+# 통합 실습 프로젝트 1, 2단계의 풀이가 쓰는 것입니다(5장, 6장의 준비 코드와 같습니다)
 import csv
 import random
 
@@ -61,6 +61,8 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, '
 
 def cost(reply, tier):
     """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
 

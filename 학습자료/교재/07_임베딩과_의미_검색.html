@@ -225,6 +225,7 @@ figcaption { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.4rem; }
   .top, .side, .copy, .tablist { display: none !important; }
   .layout { display: block; }
   body { background: #fff; font-size: 10.5pt; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
   .tab[hidden] { display: block; }
   .tab::before { content: attr(data-tab) !important; display: block; font-weight: 600; }
   details.answer:not([open]) > *:not(summary) { display: block; }
@@ -399,7 +400,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <header class="top">
   <button class="menu" type="button" aria-controls="side" aria-expanded="false">목차</button>
   <span class="site">생성형 AI 교재</span>
-  <nav class="days" aria-label="일자">
+  <nav class="days" aria-label="장 이동">
 <a href="index.html">차례</a>
 <a href="00_시작하기_전에.html">시작하기 전에</a>
 <a href="01_LLM은_어떻게_글을_만드는가.html">1장</a>
@@ -461,41 +462,41 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>키워드 검색(BM25)이 질문과 문서에 겹치는 낱말로 점수를 매기는 방식을 설명하고, 질문을 문서와 다른 낱말로 하면 왜 놓치는지 설명할 수 있습니다.</li>
 <li>임베딩 모델이 대조 학습으로 어떻게 학습되기에 의미가 가까운 글이 가까운 벡터가 되는지 설명할 수 있습니다.</li>
 <li>코사인 유사도를 계산하고, 유사도의 절대값보다 순위를 봐야 하는 이유를 설명할 수 있습니다.</li>
-<li>같은 질문 유형에서 키워드 검색과 임베딩 검색 가운데 어느 쪽이 잘 찾는지 예측하고 실행으로 확인할 수 있습니다.</li>
+<li>질문 유형별로 키워드 검색과 임베딩 검색의 결과를 예측하고 실행으로 확인할 수 있습니다.</li>
 <li>벡터 인덱스와 벡터 DB가 하는 일과, 문서가 많을 때 근사 최근접 이웃 탐색을 쓰는 이유를 설명할 수 있습니다.</li>
 </ol>
-<p>이 장의 예제는 LLM(large language model) API(application programming interface)를 호출하지 않습니다. 임베딩 모델(multilingual-e5-small)을 PC에서 실행하고, 재료는 가상 후공정 회사의 문서 120건과 평가 질문 62개입니다(<code>노트북/data/README.md</code>). 유사도 숫자는 라이브러리 버전에 따라 소수점 셋째 자리에서 교재와 다를 수 있습니다.</p>
+<p>이 장의 예제는 LLM(large language model) API(application programming interface) 키 없이 실행할 수 있습니다. 임베딩 모델(multilingual-e5-small)을 PC에서 실행하고, 재료는 가상 후공정 회사의 문서 120건과 평가 질문 62개입니다(<code>노트북/data/README.md</code>). 유사도 숫자는 라이브러리 버전에 따라 소수점 셋째 자리에서 교재와 다를 수 있습니다.</p>
 <h2 id="키워드-검색">키워드 검색</h2>
 <div class="gist">
-<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 계산이 빠르고 코드나 번호를 정확히 찾지만, 질문이 문서와 다른 낱말을 쓰면 점수가 0에 가까워집니다.</p>
+<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 같은 코드나 번호를 포함한 문서를 찾는 데 유용하지만, 표기가 다르거나 전처리에서 코드가 분리되면 놓칠 수 있습니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="검색 대상으로 모아 둔 문서 전체">코퍼스</span>(corpus)는 검색 대상으로 모아 둔 문서 전체입니다. 이 교재의 코퍼스는 작업 표준, 설비 매뉴얼, 품질 이슈 보고서, 회의록, 공지 등 120건입니다. <span class="term" tabindex="0" data-def="질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색">키워드 검색</span>(keyword search)은 질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색입니다.</p>
-<p>점수를 매기는 방법 가운데 오래 쓰여 온 것이 <span class="term" tabindex="0" data-def="한 문서 안에서 자주 나오고 다른 문서에는 드문 낱말에 높은 점수를 주는 키워드 검색의 점수 계산 방법">TF-IDF</span>(term frequency–inverse document frequency)입니다. 한 문서 안에서 자주 나오는 낱말(TF)일수록, 다른 문서에는 드문 낱말(IDF)일수록 점수를 높게 줍니다. "와이어"는 와이어 본딩 문서에 여러 번 나오므로 그 문서를 찾는 단서가 되고, "한다"는 모든 문서에 나오므로 단서가 되지 않습니다.</p>
+<p>점수를 매기는 방법 가운데 오래 쓰여 온 것이 <span class="term" tabindex="0" data-def="한 문서 안에서 자주 나오고 다른 문서에는 드문 낱말에 높은 점수를 주는 키워드 검색의 점수 계산 방법">TF-IDF</span>(term frequency–inverse document frequency)입니다. 한 문서 안에서 자주 나오는 낱말(TF)일수록, 다른 문서에는 드문 낱말(IDF)일수록 점수를 높게 줍니다. "와이어"는 와이어 본딩 문서에 여러 번 나오므로 그 문서를 찾는 단서가 되고, "한다"처럼 여러 문서에 널리 나오는 낱말은 문서를 구분하는 단서로 약합니다. 원시 TF와 자연로그 IDF를 쓰는 단순한 방식의 예는 <code>f × log(N/n)</code>입니다. 문서 100건 중 10건에만 나오는 낱말이 한 문서에 3번 있으면 점수 기여분은 약 6.91입니다. TF와 IDF에는 여러 변형이 있습니다.</p>
 <h3 id="BM25">BM25</h3>
 <p><span class="term" tabindex="0" data-def="질문의 낱말마다 IDF와 등장 횟수(많이 나와도 효과가 포화된다), 문서 길이 보정을 곱해 더하는 키워드 검색의 점수 계산 방법">BM25</span>는 TF-IDF를 다듬은 점수 계산 방법으로, Elasticsearch, OpenSearch 같은 Lucene 기반 검색 엔진이 기본으로 씁니다. 질문의 낱말마다 다음 값을 계산해 더합니다.</p>
 <div class="codehilite"><pre><span></span><code>문서의 점수 = 질문의 낱말마다 [ IDF × f × (k₁ + 1) / (f + k₁ × (1 − b + b × 문서 길이 / 평균 문서 길이)) ]를 더한 값
 </code></pre></div>
 
-<p>f는 그 낱말이 문서에 나온 횟수입니다. 예제가 쓰는 rank_bm25 라이브러리의 기본값은 k₁=1.5, b=0.75입니다. TF-IDF와 다른 점은 두 가지입니다.</p>
+<p>f는 그 낱말이 문서에 나온 횟수입니다. 예제가 쓰는 rank_bm25 라이브러리의 기본값은 k₁=1.5, b=0.75입니다. 원시 TF를 쓰는 TF-IDF와 비교하면 다음 특성이 있습니다.</p>
 <ul>
 <li>횟수의 효과가 포화됩니다. 평균 길이의 문서에서 f가 1, 2, 5이면 분수의 값은 1.0, 1.43, 1.92이고, f가 아무리 커도 2.5(k₁+1)를 넘지 않습니다. 낱말을 반복해 넣은 문서가 점수를 독차지하지 못합니다.</li>
-<li>긴 문서는 깎습니다. 문서 길이가 평균보다 길면 분모가 커지므로, 낱말이 많아 우연히 겹친 긴 문서의 점수가 낮아집니다.</li>
+<li>같은 낱말 빈도라면 긴 문서의 점수를 낮춥니다. 문서 길이가 평균보다 길면 분모가 커지므로, 낱말이 많아 우연히 겹친 긴 문서의 점수가 낮아집니다.</li>
 </ul>
-<p>IDF는 rank_bm25에서 log((N − n + 0.5) / (n + 0.5))입니다. N은 문서 수, n은 그 낱말이 든 문서 수입니다. 문서 115건 가운데 한 건에만 나오는 낱말은 4.33, 50건에 나오는 낱말은 0.26이므로, 드문 낱말 하나가 흔한 낱말 약 17개만큼의 점수를 냅니다. 절반이 넘는 문서에 나오는 낱말은 이 식으로 IDF가 음수가 되는데, rank_bm25는 이 값을 모든 낱말의 평균 IDF의 0.25배(이 코퍼스에서 약 0.96)로 바꿉니다.</p>
+<p>IDF는 rank_bm25에서 log((N − n + 0.5) / (n + 0.5))입니다. N은 문서 수, n은 그 낱말이 든 문서 수입니다. 문서 115건 중 한 건에만 나오는 낱말의 IDF는 4.33, 50건에 나오는 낱말은 0.26입니다. 문서 길이와 해당 낱말의 빈도가 같다면 이 예에서 드문 낱말의 점수 기여분이 약 17배입니다. 절반이 넘는 문서에 나오는 낱말은 이 식으로 IDF가 음수가 되는데, rank_bm25는 이 값을 모든 낱말의 평균 IDF의 0.25배(이 코퍼스에서 약 0.96)로 바꿉니다.</p>
 <h3 id="한국어의-낱말-나누기">한국어의 낱말 나누기</h3>
-<p>키워드 검색은 먼저 글을 낱말로 나눠야 합니다. 영어는 공백으로 나누면 되지만 한국어는 조사와 어미가 붙어 "블레이드는", "블레이드를", "블레이드"가 서로 다른 낱말이 됩니다. 보통은 <span class="term" tabindex="0" data-def="문장을 뜻을 가진 가장 작은 단위로 나누고 조사와 어미를 구분하는 도구. 예: Kiwi, MeCab-ko">형태소 분석기</span>(morphological analyzer)로 조사를 떼어 냅니다. 이 장의 예제는 설치를 줄이려고 다른 방법을 씁니다. 세 글자 이상의 한글 낱말은 두 글자씩 겹쳐 자른 조각도 함께 넣습니다(<code>corpus.words()</code>). "블레이드는"에서 나온 "블레", "레이", "이드"가 "블레이드를"의 조각과 겹치므로 조사가 달라도 점수가 납니다.</p>
+<p>키워드 검색은 먼저 글을 낱말로 나눠야 합니다. 키워드 검색에서는 언어와 자료에 맞는 분석기를 선택합니다. 한국어는 조사와 어미가 붙어 "블레이드는", "블레이드를", "블레이드"가 서로 다른 낱말이 됩니다. 보통은 <span class="term" tabindex="0" data-def="문장을 뜻을 가진 가장 작은 단위로 나누고 조사와 어미를 구분하는 도구. 예: Kiwi, MeCab-ko">형태소 분석기</span>(morphological analyzer)로 조사를 떼어 냅니다. 이 장의 예제는 설치를 줄이려고 다른 방법을 씁니다. 세 글자 이상의 한글 낱말은 두 글자씩 겹쳐 자른 조각도 함께 넣습니다(<code>corpus.words()</code>). "블레이드는"에서 나온 "블레", "레이", "이드"가 "블레이드를"의 조각과 겹치므로 조사가 달라도 점수가 납니다.</p>
 <p>이 방법으로도 풀리지 않는 문제가 남습니다. 질문이 "칩 테두리가 깨지는"이라고 묻고 문서가 "칩핑"이라고 쓰면, 겹치는 조각이 없으므로 그 문서의 점수가 오르지 않습니다. 낱말이 아니라 뜻으로 찾는 방법이 다음 절의 임베딩입니다.</p>
 <h2 id="임베딩">임베딩</h2>
 <div class="gist">
-<p>임베딩은 글을 정해진 차원의 벡터(이 장의 모델은 384차원)로 바꾼 것입니다. 임베딩 모델은 짝을 이루는 두 글의 벡터는 가깝게, 짝이 아닌 글의 벡터는 멀게 만드는 대조 학습으로 학습되므로, 낱말이 달라도 뜻이 가까운 글은 가까운 벡터가 됩니다.</p>
+<p>텍스트 임베딩은 글을 벡터로 표현한 것입니다. 이 장의 모델은 관련된 텍스트 쌍의 벡터가 가까워지도록 대조 학습으로 훈련했습니다. 이 벡터는 낱말이 다른 문서를 검색하는 데도 사용할 수 있습니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="숫자를 순서대로 나열한 것. 숫자의 개수를 차원이라고 한다">벡터</span>(vector)는 숫자를 순서대로 나열한 것이고, 숫자의 개수를 차원이라고 합니다. <span class="term" tabindex="0" data-def="글의 의미를 나타내도록 글을 고정된 길이의 벡터로 바꾼 것. 의미가 비슷한 글은 벡터도 가깝다">임베딩</span>(embedding)은 글의 의미를 나타내도록 글을 정해진 차원의 벡터로 바꾼 것이고, 글을 입력받아 임베딩을 출력하는 모델을 <span class="term" tabindex="0" data-def="글을 입력받아 임베딩을 출력하는 모델. 글을 생성하지 않는다">임베딩 모델</span>(embedding model)이라고 합니다. 임베딩 모델은 글을 생성하지 않습니다.</p>
+<p><span class="term" tabindex="0" data-def="숫자를 순서대로 나열한 것. 숫자의 개수를 차원이라고 한다">벡터</span>(vector)는 숫자를 순서대로 나열한 것이고, 숫자의 개수를 차원이라고 합니다. <span class="term" tabindex="0" data-def="텍스트, 이미지 등 입력을 벡터로 표현한 값. 벡터의 거리나 유사도가 어떤 관계를 반영하는지는 모델의 학습 목적과 평가 데이터에 따라 달라진다">임베딩</span>(embedding)은 데이터를 벡터 공간에 표현한 결과입니다. 텍스트뿐 아니라 이미지나 오디오에도 적용할 수 있습니다. 이 장의 <span class="term" tabindex="0" data-def="입력을 벡터로 표현하는 모델. 텍스트 임베딩 모델은 문장이나 문서를 벡터로 변환한다">임베딩 모델</span>(embedding model)은 텍스트를 입력받아 384차원 벡터를 출력합니다.</p>
 <h3 id="임베딩-모델의-구조">임베딩 모델의 구조</h3>
-<p>이 교재가 쓰는 multilingual-e5-small은 1장의 LLM과 같은 <span class="term" tabindex="0" data-def="지금의 LLM 대부분이 쓰는 신경망 구조. 어텐션과 계산 층을 여러 번 쌓아, 토큰마다 앞 내용을 반영한 벡터를 만든다">트랜스포머</span>(transformer)입니다. 다만 다음 토큰을 예측하는 부분이 없고, 어텐션이 앞 토큰만이 아니라 뒤 토큰까지 봅니다. 글을 이어 쓰지 않으므로 뒤를 가릴 필요가 없기 때문이고, 이런 트랜스포머를 인코더(encoder)라고 합니다. 글을 토큰으로 나눠 12층의 트랜스포머에 넣으면 토큰마다 384차원의 벡터가 나오고, 이 벡터들의 평균을 글 전체의 임베딩으로 씁니다(평균 풀링). <span class="term" tabindex="0" data-def="각 위치가 앞 토큰들의 정보를 얼마씩 섞을지 가중치로 정하는 계산">어텐션</span>(attention)이 토큰마다 앞뒤 글 전체의 정보를 섞으므로, 평균한 벡터에는 글 전체의 내용이 반영됩니다. 마지막에 벡터의 길이를 1로 맞춥니다.</p>
-<p>한 번에 읽는 길이에는 상한이 있습니다. 이 모델의 <span class="term" tabindex="0" data-def="임베딩 모델이 한 번에 읽을 수 있는 토큰 수의 상한. 넘는 부분은 잘려서 벡터에 반영되지 않는다. 생성 모델의 컨텍스트 윈도우와 별개로 모델마다 정해져 있다">최대 입력 길이</span>(maximum sequence length)는 512토큰이고, 넘는 부분은 잘려서 벡터에 반영되지 않습니다(모델 카드). 긴 문서를 어떻게 나눠 넣는지는 8장 "RAG"에서 다룹니다.</p>
+<p>이 교재에서 사용하는 multilingual-e5-small도 <span class="term" tabindex="0" data-def="지금의 LLM 대부분이 쓰는 신경망 구조. 어텐션과 계산 층을 여러 번 쌓아, 토큰마다 앞 내용을 반영한 벡터를 만든다">트랜스포머</span>(transformer)입니다. 다만 다음 토큰을 예측하는 부분이 없고, 어텐션이 앞 토큰만이 아니라 뒤 토큰까지 봅니다. 글을 이어 쓰지 않으므로 뒤를 가릴 필요가 없기 때문이고, 이런 트랜스포머를 인코더(encoder)라고 합니다. 글을 토큰으로 나눠 12층의 트랜스포머에 넣으면 토큰마다 384차원의 벡터가 나오고, 패딩 위치를 제외한 토큰 벡터를 평균해 입력 전체를 나타내는 벡터를 만듭니다(평균 풀링). <span class="term" tabindex="0" data-def="다른 위치의 정보를 가중합해 각 위치의 표현을 계산하는 연산. 인과적 어텐션에서는 현재 위치와 앞선 위치만 참조한다">어텐션</span>(attention)이 토큰마다 앞뒤 글 전체의 정보를 섞으므로, 평균한 벡터에는 글 전체의 내용이 반영됩니다. 마지막에 벡터의 길이를 1로 맞춥니다.</p>
+<p>한 번에 읽는 길이에는 상한이 있습니다. 이 모델의 <span class="term" tabindex="0" data-def="임베딩 모델이 한 번에 처리할 수 있는 입력 길이의 상한. 한도를 초과한 입력은 토크나이저 설정과 파이프라인 동작에 따라 잘리거나 오류가 난다">최대 입력 길이</span>(maximum sequence length)는 512토큰이고, 이 교재의 로더에서는 넘는 부분을 잘라냅니다. 모델별로 입력 한도와 대표 벡터를 구하는 방식이 다릅니다. 모델 카드에서 평균 풀링, 대표 토큰 사용 등 풀링 방식과 길이 제한을 확인합니다. 긴 문서를 어떻게 나눠 넣는지는 8장 "RAG"에서 다룹니다.</p>
 <h3 id="대조-학습">대조 학습</h3>
 <p>트랜스포머의 구조만으로는 뜻이 가까운 글이 가까운 벡터가 되지 않습니다. 그렇게 되도록 학습시키는 방법이 <span class="term" tabindex="0" data-def="짝을 이루는 두 글의 벡터는 가깝게, 짝이 아닌 글의 벡터는 멀게 만드는 학습 방법. 임베딩 모델을 이 방법으로 학습시킨다">대조 학습</span>(contrastive learning)입니다. 학습 데이터는 서로 관련된 글의 쌍입니다. e5 모델은 웹 문서의 제목과 본문, 질문과 답, 논문의 제목과 초록, 번역문 쌍 같은 약 10억 쌍으로 먼저 학습하고, 사람이 질문과 정답 문단을 짝지은 데이터(MS MARCO 등)로 한 번 더 학습했습니다(Wang 외, 2024).</p>
-<p>학습은 쌍 여러 개를 묶은 배치 단위로 합니다. 배치 안에서 질문 하나에 대해 짝인 문서는 하나이고, 나머지 쌍의 문서는 모두 짝이 아닌 문서(in-batch negative)로 씁니다.</p>
+<p>학습은 쌍 여러 개를 묶은 배치 단위로 합니다. 배치 안에서 질문 하나에 대해 짝인 문서는 하나이고, 나머지 쌍의 문서는 배치 내 음성 예시(in-batch negatives)로 사용합니다. 다른 쌍에 속한 문서도 실제로는 질문과 관련될 수 있습니다.</p>
 <figure>
 <svg viewBox="0 0 680 236" role="img" aria-label="배치에 질문과 문서의 쌍이 세 개 있을 때 대조 학습의 유사도 표. 행은 질문 세 개(세라믹 툴 교체 주기, 에어 샤워 시간, 칩 테두리 깨짐 기준), 열은 문서 세 개입니다. 대각선의 짝인 칸 세 개는 유사도를 높이고, 나머지 짝이 아닌 칸 여섯 개는 유사도를 낮추도록 모델을 고칩니다. 질문 1의 행에서 유사도가 0.86, 0.79, 0.80이면 temperature 0.01로 나눈 softmax에서 짝인 문서의 확률은 약 99.7%입니다.">
 <text x="10" y="20" fill="var(--ink)" font-size="12" font-weight="700">배치 하나의 유사도 표(질문 3개 × 문서 3개)</text>
@@ -510,24 +511,24 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <rect x="244" y="146" width="112" height="36" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="300" y="169" text-anchor="middle" fill="var(--amber)" font-size="12">낮춘다</text>
 <rect x="364" y="146" width="112" height="36" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="420" y="169" text-anchor="middle" fill="var(--amber)" font-size="12">낮춘다</text>
 <rect x="484" y="146" width="112" height="36" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="540" y="169" text-anchor="middle" fill="var(--teal)" font-size="12" font-weight="700">높인다</text>
-<text x="340" y="208" text-anchor="middle" fill="var(--ink-soft)" font-size="12">초록색 칸(짝)의 유사도는 높이고 주황색 칸(배치의 다른 문서)의 유사도는 낮추도록 파라미터를 고칩니다</text>
+<text x="340" y="208" text-anchor="middle" fill="var(--ink-soft)" font-size="12">초록색 칸(짝)의 유사도는 높이고 주황색 칸(배치의 다른 문서)의 유사도는 낮추도록 파라미터를 갱신합니다</text>
 <text x="340" y="228" text-anchor="middle" fill="var(--ink-soft)" font-size="12">질문 1의 행: softmax(0.86, 0.79, 0.80을 0.01로 나눈 값)에서 짝의 확률 약 99.7%</text>
 </svg>
 <figcaption>대조 학습은 배치 안에서 짝인 쌍의 유사도는 높이고 짝이 아닌 쌍의 유사도는 낮춥니다.</figcaption>
 </figure>
 
-<p>계산은 1장의 다음 토큰 예측과 같은 구조입니다. 질문 하나의 행에서 유사도들을 <span class="term" tabindex="0" data-def="샘플링 전에 logit을 나누는 값. 낮을수록 확률이 1위 토큰에 몰리고, 높을수록 고르게 퍼진다">temperature</span>로 나누고 <span class="term" tabindex="0" data-def="점수 목록을 모두 0과 1 사이이고 합이 1인 확률 분포로 바꾸는 계산. 점수 차이가 클수록 확률 차이가 더 커진다">softmax</span>로 확률을 만든 뒤, 짝인 문서의 확률 p로 −log p를 <span class="term" tabindex="0" data-def="모델의 예측이 정답에서 얼마나 먼지를 나타내는 값. 언어 모델에서는 위치마다 실제 다음 토큰에 준 확률 p로 -log p를 구해 평균한다. 학습은 이 값을 줄이는 방향으로 파라미터를 고친다">손실</span>(loss)로 씁니다. 1장에서 모델이 어휘 가운데 실제 다음 토큰에 높은 확률을 주도록 학습했다면, 여기서는 배치의 문서 가운데 짝인 문서에 높은 확률을 주도록 학습합니다. 이 손실을 InfoNCE라고 부릅니다.</p>
-<p>짝인 질문과 문서는 낱말이 다른 경우가 많습니다. "칩 테두리가 깨지는"이라고 묻는 질문과 "칩핑"이라고 쓴 문서가 짝이면, 낱말이 겹치지 않아도 두 벡터를 가깝게 만들어야 손실이 줄어듭니다. 이런 쌍 약 10억 개로 학습하는 동안 모델은 어떤 낱말을 썼는지보다 무엇에 관한 글인지를 벡터에 담습니다. 반대로 사내에서만 쓰는 약어나 코드는 공개된 학습 쌍에 나오기 어려우므로, 그 뜻이 벡터에 잘 반영되지 않습니다.</p>
+<p>그림의 InfoNCE <span class="term" tabindex="0" data-def="모델의 예측이 학습 목표와 얼마나 어긋나는지 나타내는 값. 다음 토큰 예측의 교차 엔트로피는 목표 토큰에 부여한 확률의 음의 로그를 집계한다">손실</span>은 각 질문에 대응하는 문서를 분류하는 교차 엔트로피입니다(2장). 유사도를 <span class="term" tabindex="0" data-def="샘플링 전에 logit을 나누는 값. 낮을수록 확률이 1위 토큰에 몰리고, 높을수록 고르게 퍼진다">temperature</span>로 나눈 뒤 <span class="term" tabindex="0" data-def="점수 목록을 모두 0과 1 사이이고 합이 1인 확률 분포로 바꾸는 계산. 점수 차이가 클수록 확률 차이가 더 커진다">softmax</span>를 적용하고, 짝 문서의 확률 p에 대해 −log p를 계산합니다. 그림에서 p = 1/(1 + e⁻⁷ + e⁻⁶) ≈ 0.9966이라서 손실은 약 0.0034입니다. 배치의 질문별 손실을 평균해 학습에 사용합니다.</p>
+<p>짝인 질문과 문서는 낱말이 다른 경우가 많습니다. "칩 테두리가 깨지는"이라고 묻는 질문과 "칩핑"이라고 쓴 문서가 짝이면, 낱말이 겹치지 않아도 두 벡터를 가깝게 만들어야 손실이 줄어듭니다. 이런 쌍 약 10억 개로 학습하는 동안 모델은 서로 다른 표현이 관련되는 패턴도 학습합니다. 내부 약어나 코드의 의미는 학습 데이터에 단서가 부족하면 벡터가 제대로 반영하지 못할 수 있습니다.</p>
 <h3 id="접두어">접두어</h3>
 <p>e5 모델은 질문 앞에 <code>query:</code>, 문서 앞에 <code>passage:</code>를 붙여 학습했습니다. 질문은 짧고 답을 찾는 글이고 문서는 길고 답을 담은 글인데, 같은 모델 하나로 벡터를 만들기 때문에, 어느 쪽인지 <span class="term" tabindex="0" data-def="모델 카드가 정한 대로 입력 앞에 붙이는 글자. e5 모델은 문서에 <code>passage:</code>, 질문에 <code>query:</code>를 붙인다">접두어</span>(prefix)로 알려 줍니다(Wang 외, 2022). 모델 카드에 따르면 접두어를 빼면 검색 성능이 떨어집니다. <code>embed.query()</code>와 <code>embed.passages()</code>가 접두어를 붙여 줍니다.</p>
 <h2 id="코사인-유사도">코사인 유사도</h2>
 <div class="gist">
-<p>두 벡터가 가리키는 방향이 얼마나 같은지를 코사인 유사도로 나타내고, 길이를 1로 맞춘 벡터에서는 내적과 같습니다. e5 모델의 유사도는 관련 없는 글끼리도 0.7을 넘으므로, 값 하나보다 여러 문서 사이의 순위를 봅니다.</p>
+<p>코사인 유사도는 두 벡터 방향의 유사성을 나타냅니다. 두 벡터의 길이를 각각 1로 맞추면 코사인 유사도는 내적과 같습니다. multilingual-e5는 관련성이 낮은 문서에도 높은 유사도를 부여할 수 있으므로 점수와 순위를 함께 봅니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="두 벡터의 방향이 얼마나 같은지 나타내는 값. 같은 방향이면 1, 직각이면 0, 반대 방향이면 -1이다">코사인 유사도</span>(cosine similarity)는 두 벡터 사이 각도의 코사인입니다. 같은 방향이면 1, 직각이면 0, 반대 방향이면 −1입니다. 계산은 두 벡터의 내적을 두 길이의 곱으로 나눈 것입니다. 2차원 예로 a=(0.6, 0.8), b=(0.8, 0.6)이면 내적은 0.6×0.8+0.8×0.6=0.96이고 두 벡터의 길이가 모두 1이므로 유사도도 0.96입니다. 임베딩을 미리 길이 1로 맞춰 두면 나누기가 필요 없어 내적 한 번으로 유사도가 나오고, 문서 수백 건과의 유사도를 행렬 곱 한 번으로 계산할 수 있습니다.</p>
+<p><span class="term" tabindex="0" data-def="두 벡터의 방향이 얼마나 같은지 나타내는 값. 같은 방향이면 1, 직각이면 0, 반대 방향이면 -1이다">코사인 유사도</span>(cosine similarity)는 길이가 0보다 큰 두 벡터 사이 각도의 코사인입니다. 같은 방향이면 1, 직각이면 0, 반대 방향이면 −1입니다. 계산은 두 벡터의 내적을 두 길이의 곱으로 나눈 것입니다. 2차원 예로 a=(0.6, 0.8), b=(0.8, 0.6)이면 내적은 0.6×0.8+0.8×0.6=0.96이고 두 벡터의 길이가 모두 1이므로 유사도도 0.96입니다. 임베딩을 미리 길이 1로 맞춰 두면 나누기가 필요 없어 내적 한 번으로 유사도가 나오고, 문서 수백 건과의 유사도를 행렬 곱 한 번으로 계산할 수 있습니다.</p>
 <section class="box example" id="예제-7-1">
-<header><span class="box-no">예제 7-1</span><span class="box-title">낱말이 겹치지 않아도 가까운 문장</span><span class="box-where">노트북 <code>07_임베딩과_의미_검색.ipynb</code>의 <code>예제 7-1</code></span></header>
-<p>질문 하나와 문장 다섯 개의 코사인 유사도를 계산하고, 질문과 겹치는 키워드 토큰 수와 나란히 출력합니다. 정답 문장(캐필러리 교체 기준)은 질문과 낱말이 거의 겹치지 않고, 낱말이 많이 겹치는 문장(세라믹 머그컵)은 관계가 없습니다. 어느 문장이 1위인지, 관계없는 문장의 유사도가 얼마인지 봅니다.</p>
+<header><span class="box-no">예제 7-1</span><span class="box-title">코사인 유사도와 겹치는 낱말 조각</span><span class="box-where">노트북 <code>07_임베딩과_의미_검색.ipynb</code>의 <code>예제 7-1</code></span></header>
+<p>질문 하나와 문장 다섯 개의 코사인 유사도를 계산하고, 질문과 겹치는 낱말 조각 수와 나란히 출력합니다. 정답 문장(캐필러리 교체 기준)은 질문과 낱말이 거의 겹치지 않고, 낱말이 많이 겹치는 문장(세라믹 머그컵)은 관계가 없습니다. 어느 문장이 1위인지, 관계없는 문장의 유사도가 얼마인지 봅니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">question</span> <span class="o">=</span> <span class="s1">'와이어를 꿰어 볼을 누르는 세라믹 툴은 몇 번 쓰고 바꾸나요?'</span>
 <span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'캐필러리는 금선 기준 본딩 100만 회마다 교체한다.'</span><span class="p">,</span>
              <span class="s1">'세라믹 머그컵은 몇 번 쓰고 바꾸나요?'</span><span class="p">,</span>
@@ -540,31 +541,31 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <span class="n">shared</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="n">question</span><span class="p">))</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="n">sentence</span><span class="p">)))</span> <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'차원 </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">question_vector</span><span class="p">)</span><span class="si">}</span><span class="s1">, 벡터의 길이 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">question_vector</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">similarity</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'유사도 </span><span class="si">{</span><span class="n">similarity</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">, 겹치는 토큰 </span><span class="si">{</span><span class="n">shared</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">&gt;2</span><span class="si">}</span><span class="s1">개: </span><span class="si">{</span><span class="n">sentences</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'유사도 </span><span class="si">{</span><span class="n">similarity</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">, 겹치는 조각 </span><span class="si">{</span><span class="n">shared</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">&gt;2</span><span class="si">}</span><span class="s1">개: </span><span class="si">{</span><span class="n">sentences</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 
 <div class="result">
 <div class="codehilite"><pre><span></span><code>차원 384, 벡터의 길이 1.000
-유사도 0.870, 겹치는 토큰 10개: 세라믹 머그컵은 몇 번 쓰고 바꾸나요?
-유사도 0.807, 겹치는 토큰  2개: 와이어 본더의 히터 블록은 리드 프레임을 200℃로 가열한다.
-유사도 0.804, 겹치는 토큰  0개: 캐필러리는 금선 기준 본딩 100만 회마다 교체한다.
-유사도 0.803, 겹치는 토큰  0개: 다이싱 블레이드는 누적 절단 거리가 10km에 이르면 교체한다.
-유사도 0.771, 겹치는 토큰  0개: 클린룸 에어 샤워는 20초 동안 한다.
+유사도 0.870, 겹치는 조각 10개: 세라믹 머그컵은 몇 번 쓰고 바꾸나요?
+유사도 0.807, 겹치는 조각  2개: 와이어 본더의 히터 블록은 리드 프레임을 200℃로 가열한다.
+유사도 0.804, 겹치는 조각  0개: 캐필러리는 금선 기준 본딩 100만 회마다 교체한다.
+유사도 0.803, 겹치는 조각  0개: 다이싱 블레이드는 누적 절단 거리가 10km에 이르면 교체한다.
+유사도 0.771, 겹치는 조각  0개: 클린룸 에어 샤워는 20초 동안 한다.
 </code></pre></div>
 
 </div>
 </section>
-<p>교재의 실행에서 1위는 관계없는 세라믹 머그컵 문장(0.870)이었고, 정답인 캐필러리 문장(0.804)은 3위였습니다. 머그컵 문장은 질문과 문장 끝("몇 번 쓰고 바꾸나요?")이 같고 겹치는 토큰이 10개입니다. 임베딩 모델도 낱말과 문장 형식의 영향을 받으므로, 짧은 문장끼리 비교하면 형식이 같은 문장이 가까워질 수 있습니다. 정답인 캐필러리 문장(0.804)은 관계없는 블레이드 문장(0.803), 히터 블록 문장(0.807)과 거의 같았습니다. 짧은 문장 하나씩만 비교하면 임베딩도 문장 형식과 주제 낱말("교체한다")의 영향을 크게 받아, 뜻이 가까운 문장이 뚜렷하게 앞서지 않습니다. 그래도 키워드 검색이었다면 겹치는 토큰이 0개인 캐필러리 문장의 점수는 0이었을 것입니다.</p>
+<p>교재에서는 질문과 무관한 세라믹 머그컵 문장이 1위(0.870)였습니다. 질문과 끝부분("몇 번 쓰고 바꾸나요?")이 같고, 겹치는 낱말 조각은 10개였습니다. 정답인 캐필러리 문장(0.804)은 3위로, 무관한 히터 블록 문장(0.807), 블레이드 문장(0.803)과 점수 차이가 작았습니다. 캐필러리 문장은 질문과 겹치는 조각이 없어 이 예의 키워드 검색으로는 점수가 0입니다. 결과만으로는 모델이 어떤 단서 때문에 머그컵 문장을 더 높게 평가했는지 알 수 없습니다.</p>
 <p>다섯 문장의 유사도는 모두 0.77~0.87 사이였습니다. 관계없는 에어 샤워 문장도 0.771이고, 1위(0.870)와 5위(0.771)의 차이는 0.10입니다. 이 숫자를 읽는 방법은 다음 소절에서 설명합니다.</p>
 <h3 id="유사도의-값보다-순위">유사도의 값보다 순위</h3>
-<p>e5 모델의 유사도가 관련 없는 글끼리도 높은 것은 학습의 temperature 때문입니다. e5는 temperature 0.01로 학습했으므로, 유사도가 0.05만 차이 나도 softmax에 들어가는 값은 5만큼 차이 나고 확률은 약 148배(e⁵) 차이 납니다. 그래서 모델은 짝과 짝이 아닌 글의 유사도를 크게 벌릴 필요가 없었고, 유사도는 대부분 0.7~1.0에 모입니다. 모델 카드도 이 분포를 알려 주며, 검색에서 중요한 것은 절대값이 아니라 순위라고 설명합니다.</p>
-<p>따라서 "유사도 0.8 이상이면 관련 문서"처럼 고정한 기준은 모델마다, 질문마다 맞지 않습니다. 다른 임베딩 모델은 분포가 전혀 다르므로 모델을 바꾸면 기준도 다시 정해야 합니다. 질문에 맞는 문서가 코퍼스에 아예 없어도 1위 문서의 유사도는 0.8을 넘을 수 있습니다. 문서에 답이 없는 질문을 어떻게 다룰지는 8장에서 다룹니다.</p>
+<p>multilingual-e5 모델 카드는 낮은 학습 temperature가 유사도 분포에 영향을 주었다고 설명합니다. e5는 temperature 0.01로 학습했으므로, 유사도가 0.05만 차이 나도 softmax에 들어가는 값은 5만큼 차이 나고 확률은 약 148배(e⁵) 차이 납니다. 모델 카드는 multilingual-e5 유사도가 대략 0.7~1.0 범위에 모이는 경우를 설명합니다. 이 범위는 모든 임베딩 모델에 적용되지 않으며 관련성의 확률을 뜻하지도 않습니다.</p>
+<p>유사도 0.8처럼 기준값을 정하려면 해당 모델과 자료에서 별도로 검증합니다. 모델을 바꾸면 점수 분포와 기준값을 다시 확인합니다. 질문에 맞는 문서가 코퍼스에 아예 없어도 1위 문서의 유사도는 0.8을 넘을 수 있습니다. 문서에 답이 없는 질문을 어떻게 다룰지는 8장에서 다룹니다.</p>
 <h2 id="두-검색이-잘-찾는-질문">두 검색이 잘 찾는 질문</h2>
 <div class="gist">
 <p>두 검색은 원리가 달라 놓치는 질문도 다릅니다. 알람 코드나 문서 번호처럼 정확한 문자열을 묻는 질문은 키워드 검색이, 문서와 다른 낱말로 묻는 질문은 임베딩 검색이 유리할 때가 많지만, 어느 쪽이 나은지는 평가 질문으로 측정해야 알 수 있습니다.</p>
 </div>
 <p>두 검색의 약점은 원리에서 나옵니다. 키워드 검색은 낱말이 겹쳐야 점수가 나므로 문서와 다른 낱말로 묻는 질문에 약합니다. 임베딩 검색은 학습 데이터에서 본 적 없는 문자열의 뜻을 모르므로, "E-2210"이나 "QIR-2026-014" 같은 사내 코드는 비슷한 형태의 다른 코드와 잘 구분하지 못합니다.</p>
-<p><span class="term" tabindex="0" data-def="결과를 측정하려고 따로 떼어 둔 입력과 정답의 묶음. 검색과 RAG에서는 질문마다 정답 문서와 정답을 적는다. 학습이나 프롬프트 수정에 쓰지 않는다">평가셋</span>(evaluation set)은 질문마다 정답 문서와 정답을 적어 둔 묶음이고, 자세한 내용은 9장에서 다룹니다. 이 교재의 평가셋(<code>evalset.json</code>)에는 질문마다 정답이 든 문서의 번호가 적혀 있습니다. 이 문서를 <span class="term" tabindex="0" data-def="질문에 답하는 내용이 들어 있다고 사람이 미리 정해 둔 문서. 검색 결과를 판정하는 기준이다">정답 문서</span>(gold document)라고 합니다. 질문의 <code>type</code>이 "바꿔 말함"이면 문서와 다른 낱말로 물은 질문이고, "코드"이면 알람 코드, 설비 번호, 문서 번호, 사내 약어로 물은 질문입니다.</p>
+<p><span class="term" tabindex="0" data-def="결과를 측정하려고 따로 떼어 둔 입력과 정답의 묶음. 검색과 RAG에서는 질문마다 정답 문서와 정답을 적는다. 질문과 정답은 학습 데이터나 프롬프트 예시에 넣지 않는다. 개발 평가셋은 설정 선택에 쓰고 최종 성능은 따로 둔 테스트셋에서 측정한다">평가셋</span>(evaluation set)은 질문마다 정답 문서와 정답을 적어 둔 묶음이고, 자세한 내용은 9장에서 다룹니다. 이 교재의 평가셋(<code>evalset.json</code>)에는 질문마다 정답이 든 문서의 번호가 적혀 있습니다. 이 문서를 <span class="term" tabindex="0" data-def="질문에 답하는 내용이 들어 있다고 사람이 미리 정해 둔 문서. 검색 결과를 판정하는 기준이다">정답 문서</span>(gold document)라고 합니다. 질문의 <code>type</code>이 "바꿔 말함"이면 문서와 다른 낱말로 물은 질문이고, "코드"이면 알람 코드, 설비 번호, 문서 번호, 사내 약어로 물은 질문입니다.</p>
 <section class="box example" id="예제-7-2">
 <header><span class="box-no">예제 7-2</span><span class="box-title">질문 유형마다 두 검색 비교하기</span><span class="box-where">노트북 <code>07_임베딩과_의미_검색.ipynb</code>의 <code>예제 7-2</code></span></header>
 <p>구판 5건을 뺀 유효 문서 115건의 본문 앞에 문서 번호와 제목을 붙여, 문서 하나에 벡터 하나씩 임베딩해 인덱스를 만듭니다(512토큰을 넘는 문서는 뒷부분이 잘립니다). 그리고 같은 문서로 키워드 검색(BM25) 인덱스도 만듭니다. "바꿔 말함" 질문 8개와 "코드" 질문 8개를 두 검색으로 찾아, 정답 문서가 1위에 온 질문 수와 1위를 놓친 질문의 순위를 봅니다. 임베딩에 1분쯤 걸립니다.</p>
@@ -602,12 +603,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>코드 질문 E19(알람 코드 E-2210)와 E22(양식 번호 F-PR-012)는 키워드 검색이 1위, 임베딩이 2위였습니다. 코드라는 정확한 문자열이 겹치는 문서를 키워드 검색이 찾았습니다.</li>
 <li>바꿔 말함 질문 E13("칩 테두리가 깨지는")과 E18("교대 들어가서 처음 하는 점검")은 임베딩이 2위와 1위, 키워드가 5위와 6위였습니다. 문서의 낱말("칩핑", 교대 시작 점검의 사내 약어 "SSC")과 겹치지 않아도 임베딩은 가까운 문서를 찾았습니다.</li>
 <li>바꿔 말함 질문 E12는 반대로 임베딩이 5위, 키워드가 1위였습니다. 질문에 "세라믹 툴" 말고도 "와이어", "볼", "금선"처럼 정답 문서에 있는 낱말이 들어 있어 키워드 검색이 점수를 냈습니다.</li>
-<li>코드 질문 E26(CMP-B)은 반대로 임베딩이 1위, 키워드가 2위였고, E23(QIR-2026-014)은 두 검색 모두 1위를 놓쳤습니다(3위, 4위). 그 번호를 인용한 다른 문서도 같은 문자열을 갖기 때문입니다.</li>
+<li>코드 질문 E26(CMP-B)은 반대로 임베딩이 1위, 키워드가 2위였고, E23(QIR-2026-014)은 두 검색 모두 1위를 놓쳤습니다(3위, 4위). E23의 문서 번호는 다른 문서에서도 인용되므로 번호 일치만으로는 정답 문서를 가려낼 수 없습니다.</li>
 </ul>
 <p>질문 유형만으로 어느 쪽이 낫다고 단정할 수는 없고, 두 검색은 서로 다른 질문을 놓칩니다. 두 결과를 합치는 방법은 9장에서 다룹니다.</p>
 <h2 id="벡터-인덱스와-벡터-DB">벡터 인덱스와 벡터 DB</h2>
 <div class="gist">
-<p>검색할 문서의 임베딩은 질문이 오기 전에 한 번 계산해 벡터 인덱스로 저장해 둡니다. 문서가 수백만 건이면 모든 벡터와 비교하는 대신 근사 최근접 이웃 탐색으로 일부만 비교하고, 벡터 DB가 이 탐색과 문서의 추가, 수정, 삭제를 맡습니다.</p>
+<p>검색할 문서의 임베딩은 질문이 오기 전에 한 번 계산해 벡터 인덱스로 저장해 둡니다. 전수 탐색이 지연 시간이나 처리량 요구를 충족하지 못하면 근사 최근접 이웃 탐색을 고려합니다. 벡터 DB는 탐색뿐 아니라 데이터 추가, 수정, 삭제를 지원할 수 있습니다.</p>
 </div>
 <p>임베딩 검색은 두 시점으로 나뉩니다. 문서가 바뀔 때만 하는 <span class="term" tabindex="0" data-def="문서를 검색할 수 있게 준비해 벡터 인덱스에 넣는 일. 문서가 바뀔 때만 실행한다">인덱싱</span>(indexing)과, 질문이 올 때마다 하는 검색입니다.</p>
 <figure>
@@ -634,8 +635,8 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 
 <p><span class="term" tabindex="0" data-def="검색할 문서의 임베딩을 미리 계산해 모아 둔 것. 파트에서 &quot;벡터 인덱스&quot;를 한 번 쓴 뒤에는 &quot;인덱스&quot;로 줄여 쓸 수 있다">벡터 인덱스</span>(vector index)는 검색할 문서의 임베딩을 미리 계산해 모아 둔 것입니다. 예제 7-2의 인덱스는 (115 × 384) 크기의 numpy 배열이고, 검색 한 번은 이 배열과 질문 벡터의 행렬 곱 한 번입니다. 문서가 바뀌면 바뀐 문서의 행만 다시 계산합니다. 임베딩 모델을 바꾸면 인덱스 전체를 다시 만들어야 합니다. 모델마다 벡터의 차원과 방향이 뜻하는 것이 다르므로, 다른 모델로 만든 벡터끼리는 유사도를 계산해도 의미가 없습니다.</p>
 <h3 id="근사-최근접-이웃-탐색">근사 최근접 이웃 탐색</h3>
-<p>모든 문서와 유사도를 계산하는 방법(전수 탐색)은 문서 수에 비례해 느려집니다. 문서 100만 건이면 384차원 float32 벡터가 약 1.5GB이고, 질문 하나마다 곱셈 3억 8,400만 번이 필요합니다. 그래서 문서가 많으면 <span class="term" tabindex="0" data-def="모든 벡터와 비교하지 않고 일부만 비교해, 질문 벡터와 거의 가장 가까운 벡터들을 빠르게 찾는 방법. 가끔 정확한 1위를 놓친다">근사 최근접 이웃 탐색</span>(approximate nearest neighbor search)을 씁니다. 줄여서 ANN(approximate nearest neighbor)이라고 합니다. 정확한 상위 k건 대신, 상위 k건에 거의 가까운 결과를 훨씬 적은 계산으로 찾는 방법입니다.</p>
-<p>널리 쓰이는 방법이 HNSW(hierarchical navigable small world)입니다(Malkov와 Yashunin, 2018). 벡터마다 가까운 벡터 몇 개를 이웃으로 이어 그래프를 만들고, 위층일수록 벡터 일부만 들어 있어 한 번에 멀리 옮겨 가고, 모든 벡터가 든 맨 아래층에서 가까운 이웃을 자세히 찾습니다. 그래프를 따라 일부 벡터만 비교하므로 빠르지만, 경로에서 벗어난 진짜 1위를 놓칠 수 있습니다. 탐색할 때 후보를 몇 개까지 유지할지(ef)를 크게 잡으면 더 많은 벡터를 비교해 정확도가 오르고 느려집니다. 이 교재의 코퍼스는 120건이므로 전수 탐색으로 충분합니다.</p>
+<p>모든 문서와 유사도를 계산하는 방법(전수 탐색)은 문서 수에 비례해 느려집니다. 문서 100만 건이면 384차원 float32 벡터가 약 1.5GB이고, 질문 하나마다 곱셈 3억 8,400만 번이 필요합니다. 이 비용이 병목이면 <span class="term" tabindex="0" data-def="모든 벡터와 비교하지 않고 일부만 비교해, 질문 벡터와 거의 가장 가까운 벡터들을 빠르게 찾는 방법. 가끔 정확한 1위를 놓친다">근사 최근접 이웃 탐색</span>(approximate nearest neighbor search)을 고려합니다. 줄여서 ANN(approximate nearest neighbor)이라고 합니다. 전체 벡터를 비교하는 비용을 줄이는 대신, 실제 상위 k건을 일부 놓칠 수 있습니다.</p>
+<p>널리 쓰이는 방법이 HNSW(hierarchical navigable small world)입니다(Malkov와 Yashunin, 2018). HNSW는 가까운 벡터를 이웃으로 연결한 그래프를 여러 층에 구성합니다. 벡터가 드문 위층에서 질의 벡터에 가까운 이웃으로 이동한 뒤, 모든 벡터가 포함된 아래층에서 후보를 더 자세히 탐색합니다. 그래프를 따라 일부 벡터만 비교하므로 빠르지만, 경로에서 벗어난 진짜 1위를 놓칠 수 있습니다. 탐색할 때 후보를 몇 개까지 유지할지(ef)를 크게 잡으면 더 많은 벡터를 비교해 정확도가 오르고 느려집니다. 이 교재의 코퍼스는 120건이므로 전수 탐색으로 충분합니다.</p>
 <h3 id="벡터-DB">벡터 DB</h3>
 <p><span class="term" tabindex="0" data-def="벡터 인덱스를 저장하고, 바뀐 문서의 행을 고치고, 질문과 가까운 벡터를 찾아 주는 시스템. 이 교재에서는 numpy 배열로 이 기능을 직접 구현한다">벡터 DB</span>(vector database)는 벡터 인덱스를 저장하고, 질문 벡터와 가까운 벡터를 찾아 주는 시스템입니다. 보통 다음 일을 함께 합니다.</p>
 <ul>
@@ -643,14 +644,17 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>문서가 바뀌면 그 문서의 벡터만 추가, 수정, 삭제합니다.</li>
 <li>문서가 많으면 ANN 인덱스를 만들어 둡니다.</li>
 </ul>
-<p>문서가 수만 건 이하이고 한 사람이 쓰는 시스템이면 numpy 배열을 파일로 저장해도 충분합니다. 이 교재는 벡터 DB 없이 numpy 배열 하나를 메모리에 두고 검색합니다(<code>corpus.VectorIndex</code>). 메타데이터 조건으로 범위를 줄이는 기능만 <code>corpus.Search</code>에 있습니다(8장).</p>
+<p>전수 탐색의 지연 시간과 운영 요구를 충족하는 작은 코퍼스라면 NumPy 배열로도 구현할 수 있습니다. ANN 인덱스는 라이브러리나 기존 DB의 확장 기능으로도 사용할 수 있습니다. 이 교재는 벡터 DB 없이 numpy 배열 하나를 메모리에 두고 검색합니다(<code>corpus.VectorIndex</code>). 메타데이터 조건으로 범위를 줄이는 기능만 <code>corpus.Search</code>에 있습니다(8장).</p>
 <h2 id="개념-확인-실습">개념 확인 실습</h2>
-<p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
+<p>실습은 장별 실습 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
 <section class="box practice" id="실습-7-1">
 <header><span class="box-no">실습 7-1</span><span class="box-title">표현을 바꿔 묻기</span><span class="box-where">노트북 <code>07_임베딩과_의미_검색.ipynb</code>의 <code>실습 7-1</code></span></header>
 <p>평가 질문 E12("와이어를 꿰어 볼을 누르는 세라믹 툴은 금선 기준으로 몇 번 쓰고 바꾸나요?")의 정답 문서는 캐필러리 교체 기준이 적힌 SOP-WB-002입니다. 같은 뜻의 질문을 표현만 바꿔 세 가지 이상 <code>variants</code>에 적습니다. 문서의 낱말("캐필러리", "교체")을 그대로 쓴 질문, 현장에서 부를 법한 다른 이름을 쓴 질문, 영어를 섞은 질문을 넣어 봅니다. 질문마다 두 검색 가운데 어느 쪽이 SOP-WB-002를 1위로 찾을지 <code>my_guess</code>에 먼저 적고 실행합니다. 예제 7-2의 인덱스를 쓰므로 예제 7-2를 먼저 실행합니다. 예측과 다른 결과가 나온 질문을 키워드 검색과 임베딩의 원리로 설명하면 끝납니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">variants</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># TODO: E12와 같은 뜻의 질문을 표현을 바꿔 세 가지 이상</span>
 <span class="n">my_guess</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># TODO: 질문마다 1위로 찾을 검색('임베딩', '키워드', '둘 다', '둘 다 못 찾음')</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">variants</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">),</span> <span class="s1">'서로 다른 질문을 세 개 이상 작성하세요.'</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">variant</span> <span class="ow">in</span> <span class="n">my_guess</span> <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">),</span> <span class="s1">'질문마다 예상 결과를 입력하세요.'</span>
 
 <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">:</span>
     <span class="n">by_vector</span> <span class="o">=</span> <span class="n">rank_of</span><span class="p">(</span><span class="n">vector_index</span><span class="o">.</span><span class="n">scores</span><span class="p">(</span><span class="n">variant</span><span class="p">),</span> <span class="p">[</span><span class="s1">'SOP-WB-002'</span><span class="p">])</span>
@@ -667,6 +671,9 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
             <span class="s1">'와이어 본더 바늘은 몇 번 찍으면 갈아요?'</span><span class="p">]</span>
 <span class="n">my_guess</span> <span class="o">=</span> <span class="p">{</span><span class="n">variants</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span> <span class="s1">'둘 다'</span><span class="p">,</span> <span class="n">variants</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span> <span class="s1">'임베딩'</span><span class="p">,</span> <span class="n">variants</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span> <span class="s1">'임베딩'</span><span class="p">,</span> <span class="n">variants</span><span class="p">[</span><span class="mi">3</span><span class="p">]:</span> <span class="s1">'임베딩'</span><span class="p">}</span>
 
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">variants</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="mi">3</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">),</span> <span class="s1">'서로 다른 질문을 세 개 이상 작성하세요.'</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">variant</span> <span class="ow">in</span> <span class="n">my_guess</span> <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">),</span> <span class="s1">'질문마다 예상 결과를 입력하세요.'</span>
+
 <span class="k">for</span> <span class="n">variant</span> <span class="ow">in</span> <span class="n">variants</span><span class="p">:</span>
     <span class="n">by_vector</span> <span class="o">=</span> <span class="n">rank_of</span><span class="p">(</span><span class="n">vector_index</span><span class="o">.</span><span class="n">scores</span><span class="p">(</span><span class="n">variant</span><span class="p">),</span> <span class="p">[</span><span class="s1">'SOP-WB-002'</span><span class="p">])</span>
     <span class="n">by_keyword</span> <span class="o">=</span> <span class="n">rank_of</span><span class="p">(</span><span class="n">keyword_index</span><span class="o">.</span><span class="n">scores</span><span class="p">(</span><span class="n">variant</span><span class="p">),</span> <span class="p">[</span><span class="s1">'SOP-WB-002'</span><span class="p">])</span>
@@ -681,7 +688,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </code></pre></div>
 
 </div>
-<p>교재의 실행에서 문서의 낱말을 쓴 질문은 두 검색 모두 1위였습니다. 영어를 섞은 "capillary 교체 기준"은 임베딩이 1위, 키워드가 4위였습니다. multilingual-e5는 번역문 쌍으로도 대조 학습을 했으므로 "capillary"와 "캐필러리"를 가깝게 놓지만, 키워드 검색에서는 두 낱말이 다른 문자열입니다. 반대로 "본딩 툴"(임베딩 7위, 키워드 6위)과 "바늘"(임베딩 17위, 키워드 10위)처럼 현장에서만 쓰는 이름은 두 검색 모두 놓쳤습니다. 이 모델은 "본딩 툴"과 "바늘"을 캐필러리와 가깝게 놓지 않았습니다. 임베딩 검색도 모델이 학습한 쌍에서 함께 나온 표현만 가깝게 놓습니다.</p>
+<p>교재의 실행에서 문서의 낱말을 쓴 질문은 두 검색 모두 1위였습니다. 영어를 섞은 "capillary 교체 기준"은 임베딩이 1위, 키워드가 4위였습니다. multilingual-e5는 번역문 쌍도 학습에 사용했습니다. 키워드 검색에서는 "capillary"와 "캐필러리"를 서로 다른 문자열로 다룹니다. 반대로 "본딩 툴"(임베딩 7위, 키워드 6위)과 "바늘"(임베딩 17위, 키워드 10위)처럼 현장에서만 쓰는 이름은 두 검색 모두 놓쳤습니다. 이 모델은 "본딩 툴"과 "바늘"을 캐필러리와 가깝게 놓지 않았습니다. 학습 데이터에 없던 표현에도 일반화할 수 있지만, 모든 현장 용어에 같은 결과를 기대할 수는 없습니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>
@@ -690,7 +697,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <summary>정답 보기</summary>
 <p>"D-03"입니다. BM25는 낱말마다 IDF를 곱하는데, 유효 문서 115건 가운데 "D-03"은 2건에만 나와 IDF가 약 3.8이고, "때"는 23건에 나와 약 1.4입니다. 같은 낱말이 한 문서에 여러 번 나와도 횟수의 효과는 포화되므로, 흔한 낱말을 많이 가진 문서가 점수를 독차지하지 못합니다.</p>
 </details>
-<p><strong>2.</strong> 임베딩 모델은 "칩 테두리가 깨지는"으로 물어도 "칩핑"이라고 쓴 문서를 찾습니다(예제 7-2의 E13, 임베딩 2위, 키워드 5위). 대조 학습의 어떤 과정이 이것을 가능하게 합니까? 반대로 사내에서만 쓰는 약어가 잘 찾히지 않는 이유는 무엇입니까?</p>
+<p><strong>2.</strong> 예제 7-2의 E13에서 "칩 테두리가 깨지는"으로 물었을 때, 임베딩 검색은 "칩핑"이라고 쓴 문서를 2위, 키워드 검색은 5위로 반환했습니다. 대조 학습의 어떤 과정이 이것을 가능하게 합니까? 반대로 사내에서만 쓰는 약어가 잘 찾히지 않는 이유는 무엇입니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
 <p>대조 학습은 질문과 답, 제목과 본문처럼 낱말이 다른 짝의 벡터를 가깝게, 배치의 다른 글의 벡터는 멀게 만들도록 모델을 고칩니다. 이런 쌍 약 10억 개로 학습하면서 모델은 낱말의 표면보다 내용을 벡터에 담습니다. 사내에서만 쓰는 약어는 공개된 학습 쌍에 나오기 어려우므로 그 뜻이 벡터에 잘 반영되지 않습니다.</p>
@@ -703,12 +710,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p><strong>4.</strong> 질문이 "와이어 본더에 E-2210 알람이 뜨면?"일 때와 "웨이퍼를 자를 때 칩 테두리가 깨지는 기준"일 때, 각각 키워드 검색과 임베딩 검색 가운데 어느 쪽을 먼저 믿겠습니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>첫째 질문은 알람 코드라는 정확한 문자열로 물으므로 키워드 검색이 유리합니다(예제 7-2의 E19, 키워드 1위, 임베딩 2위). 임베딩은 사내 코드의 뜻을 배운 적이 없어 비슷한 형태의 다른 코드와 잘 구분하지 못합니다. 다만 그 코드를 인용한 다른 문서가 있으면 키워드 검색도 1위를 놓칠 수 있습니다. 둘째 질문은 문서가 "칩핑"이라고 쓰는 현상을 다른 낱말로 물으므로 임베딩 검색이 유리합니다. 두 결과를 합치는 방법은 9장에서 다룹니다.</p>
+<p>첫째 질문은 알람 코드라는 정확한 문자열로 물으므로 키워드 검색이 유리합니다(예제 7-2의 E19, 키워드 1위, 임베딩 2위). 사내 코드의 뜻이 학습 데이터에 부족하면 임베딩이 비슷한 형태의 다른 코드와 잘 구분하지 못할 수 있습니다. 다만 그 코드를 인용한 다른 문서가 있으면 키워드 검색도 1위를 놓칠 수 있습니다. 둘째 질문은 문서가 "칩핑"이라고 쓰는 현상을 다른 낱말로 물으므로 임베딩 검색이 유리합니다. 두 결과를 합치는 방법은 9장에서 다룹니다.</p>
 </details>
 <p><strong>5.</strong> 임베딩 모델을 multilingual-e5-small에서 다른 모델로 바꾸려 합니다. 벡터 인덱스는 어떻게 해야 합니까? 문서가 1,000만 건이면 검색 방식에서 무엇을 바꿔야 합니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>인덱스 전체를 새 모델로 다시 만들어야 합니다. 모델마다 벡터의 각 차원이 뜻하는 것이 달라, 새 모델로 만든 질문 벡터와 옛 모델로 만든 문서 벡터는 비교할 수 없습니다. 문서가 1,000만 건이면 전수 탐색은 질문마다 계산이 너무 많으므로, HNSW 같은 근사 최근접 이웃 탐색 인덱스를 쓰는 벡터 DB를 씁니다. 이때 정확한 1위를 가끔 놓칠 수 있다는 것을 감안해 설정을 정합니다.</p>
+<p>인덱스 전체를 새 모델로 다시 만들어야 합니다. 모델마다 벡터의 각 차원이 뜻하는 것이 달라, 새 모델로 만든 질문 벡터와 옛 모델로 만든 문서 벡터는 비교할 수 없습니다. 문서가 1,000만 건이면 전수 탐색은 질문마다 계산이 너무 많으므로, 지연 시간과 처리량을 먼저 측정합니다. 필요하면 HNSW 같은 ANN 인덱스를 적용하고 검색 품질과 비용을 비교합니다. 이때 정확한 1위를 가끔 놓칠 수 있다는 것을 감안해 설정을 정합니다.</p>
 </details>
 <h2 id="참고-문헌">참고 문헌</h2>
 <ul>
