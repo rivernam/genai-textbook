@@ -1,5 +1,5 @@
 # 설치: python -m pip install sentence-transformers rank-bm25 pypdf
-# 8장과 관통 프로젝트 3단계에서 씁니다. 문서를 읽고, 청크로 나누고, 검색하는 함수는 같은 폴더의 corpus.py에 있습니다
+# 8장과 통합 실습 프로젝트 3단계에서 씁니다. 문서를 읽고, 청크로 나누고, 검색하는 함수는 같은 폴더의 corpus.py에 있습니다
 import csv
 import random
 import re
@@ -10,7 +10,7 @@ import corpus
 import embed
 
 with open(f'{DATA}/문의.csv', encoding='utf-8') as file:
-    inquiries = list(csv.DictReader(file))        # 문의 60건. 관통 프로젝트 1, 2단계의 코드가 씁니다
+    inquiries = list(csv.DictReader(file))        # 문의 60건. 통합 실습 프로젝트 1, 2단계의 코드가 씁니다
 LABELS = ['설비 이상', '품질', '안전', '문서와 데이터 요청']
 
 # 100만 토큰당 단가(달러). 5장과 같습니다(llm.py가 쓰는 Anthropic 모델, 2026-11 확인)
@@ -20,8 +20,14 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, '
 
 def cost(reply, tier):
     """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
+
+
+def format_cost(value):
+    return '미측정' if value is None else f'{value:.5f}달러'
 
 
 catalog = corpus.catalog()                               # {문서 id: 메타데이터}. 문서 120건

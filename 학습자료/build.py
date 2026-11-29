@@ -3,22 +3,22 @@
 사용법: python build.py
 입력:  원고/NN_장제목.md (장마다 한 파일. 00은 "시작하기 전에"), 용어집.md, 작업/실행결과/*.ipynb
 출력:  교재/index.html, 교재/NN_장제목.html  (CSS, JS 를 파일 안에 모두 넣어 외부 연결 없이 열린다)
-       노트북/NN_장제목.ipynb               (장 노트북. 준비, 예제, 실습 빈칸 셀. 공유한다)
-       노트북/프로젝트_K.ipynb              (관통 프로젝트 K단계. 공유한다)
+       노트북/NN_장제목.ipynb               (장별 실습 노트북. 준비, 예제, 실습 빈칸 셀. 공유한다)
+       노트북/프로젝트_K.ipynb              (통합 실습 프로젝트 K단계. 공유한다)
        작업/풀이/<노트북 이름>_풀이.ipynb   (빈칸 대신 풀이를 넣은 검증용 노트북. 공유하지 않는다)
 
 예제와 풀이의 실행 결과는 원고에 적지 않는다. 풀이 노트북을 실행한 사본(tools/run_nb.py 가
-작업/실행결과/ 에 만든다)에서 가져와 교재와 장 노트북에 넣는다. 원고의 코드를 고친 뒤 다시
+작업/실행결과/ 에 만든다)에서 가져와 교재와 장별 실습 노트북에 넣는다. 원고의 코드를 고친 뒤 다시
 실행하지 않았으면 그 셀의 결과는 싣지 않고 알려 준다.
 
 순서:  python build.py  →  python tools/run_nb.py <풀이 노트북>  →  python build.py
 
 원고에서 쓰는 추가 문법
   [[용어]]                    용어집 정의가 뜨는 낱말
-  :::예제 1-1 제목 ... :::    예제 상자. 안의 ```python 블록은 장 노트북의 코드 셀이 되고,
+  :::예제 1-1 제목 ... :::    예제 상자. 안의 ```python 블록은 장별 실습 노트북의 코드 셀이 되고,
                               교재에서는 코드 아래에 실행 결과가 자동으로 붙는다
-  :::실습 1-2 제목 ... :::    개념 확인 실습 상자. ```python 블록은 장 노트북의 빈칸 셀이 된다
-  :::실습 P3 제목 ... :::     관통 프로젝트 3단계 상자. 노트북은 프로젝트_3.ipynb
+  :::실습 1-2 제목 ... :::    개념 확인 실습 상자. ```python 블록은 장별 실습 노트북의 빈칸 셀이 된다
+  :::실습 P3 제목 ... :::     통합 실습 프로젝트 3단계 상자. 노트북은 프로젝트_3.ipynb
   :::풀이 ... :::             실습 상자 안의 접히는 풀이. ```python 블록 아래에 실행 결과가 붙는다
   <!-- 실행 위치: 폴더 -->    노트북 없이 폴더에서 하는 장. 예제, 실습 상자 머리글에 폴더 이름을 적는다
   :::탭 이름 ... :::          나란히 전환되는 탭. 이어서 쓰면 한 묶음이 된다
@@ -88,10 +88,18 @@ def slug(text):
 def read_glossary(path):
     """용어집.md의 표를 {용어: 정의}로 읽는다."""
     terms = {}
-    for line in path.read_text(encoding='utf-8').splitlines():
-        cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
-        if len(cells) >= 4 and cells[0] not in ('용어', '') and not set(cells[0]) <= set('-: '):
-            terms[cells[0]] = cells[3]
+    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        row = line.strip()
+        if not row.startswith('|'):
+            continue
+        cells = [cell.strip() for cell in row[1:-1].split('|')]
+        if not row.endswith('|') or len(cells) != 5:
+            fail(path, number, '용어집의 각 행에는 용어, 영문, 다른 표기, 정의, 첫 등장 다섯 열이 필요합니다')
+        if cells[0] == '용어' or set(cells[0]) <= set('-: '):
+            continue
+        if cells[0] in terms:
+            fail(path, number, f'용어가 두 번 등록되었습니다: {cells[0]}')
+        terms[cells[0]] = cells[3]
     return terms
 
 
@@ -151,18 +159,20 @@ FOLD_AFTER = 30      # 실행 결과가 이보다 5줄 넘게 길면 앞부분�
 
 
 def result_markup(output):
-    """실행 결과 상자. 출력에 ```가 들어 있어도 깨지지 않게 ~~~~ 로 감싼다.
+    """실행 결과 상자. 모델 출력으로 닫을 수 없도록 더 긴 코드 펜스로 감싼다.
 
     모델의 응답을 그대로 출력하는 예제는 결과가 길다. 긴 결과는 앞 FOLD_AFTER 줄만 보이고
     나머지는 펼쳐 보게 한다. 학습 노트북에는 전체가 들어간다.
     """
-    lines = output.splitlines()
+    lines = [line.rstrip() for line in output.splitlines()]
+    longest = max((len(run) for run in re.findall(r'~+', output)), default=0)
+    fence = '~' * max(4, longest + 1)
     if len(lines) <= FOLD_AFTER + 5:
-        return ['', '<div class="result" markdown="1">', '', '~~~~', output, '~~~~', '', '</div>', '']
+        return ['', '<div class="result" markdown="1">', '', fence, '\n'.join(lines), fence, '', '</div>', '']
     head, rest = '\n'.join(lines[:FOLD_AFTER]), '\n'.join(lines[FOLD_AFTER:])
-    return ['', '<div class="result" markdown="1">', '', '~~~~', head, '~~~~', '',
+    return ['', '<div class="result" markdown="1">', '', fence, head, fence, '',
             '<details class="more-result" markdown="1">',
-            f'<summary>나머지 {len(lines) - FOLD_AFTER}줄 보기</summary>', '', '~~~~', rest, '~~~~', '',
+            f'<summary>나머지 {len(lines) - FOLD_AFTER}줄 보기</summary>', '', fence, rest, fence, '',
             '</details>', '', '</div>', '']
 
 
@@ -193,7 +203,8 @@ def preprocess(text, terms, path, outputs=None, missing=None):
                     if output is None:
                         if missing is not None:
                             missing.append(tag)
-                    elif output and '건너뜁니다' not in output:
+                        out += ['', '<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>', '']
+                    elif output:
                         out += result_markup(output)
                 cell_code = None
             continue
@@ -295,10 +306,10 @@ def write_notebook(notebook, folder, name):
 
 
 def build_chapter(path, terms, root, project_outputs):
-    """장 하나를 HTML 본문으로 바꾸고, 코드가 있으면 장 노트북과 풀이 노트북을 쓴다. (본문, 제목 목록)을 돌려준다."""
+    """장 하나를 HTML 본문으로 바꾸고, 코드가 있으면 장별 실습 노트북과 풀이 노트북을 쓴다. (본문, 제목 목록)을 돌려준다."""
     manuscript = path.read_text(encoding='utf-8')
     name = learn_nb.notebook_name(path)
-    outputs = learn_nb.load_outputs(root / '작업' / '실행결과' / learn_nb.solution_name(name))
+    outputs = learn_nb.load_current_outputs(root, learn_nb.solution_name(name))
     outputs.update(project_outputs)
     missing = []
     if learn_nb.has_cells(manuscript):
@@ -307,7 +318,7 @@ def build_chapter(path, terms, root, project_outputs):
         write_notebook(learn_nb.chapter_notebook(manuscript, setup_text, outputs, html_name), root / '노트북', name)
         write_notebook(learn_nb.chapter_notebook(manuscript, setup_text, solution=True),
                        root / '작업' / '풀이', learn_nb.solution_name(name))
-        print(f'{name}  장 노트북 (풀이: 작업/풀이/{learn_nb.solution_name(name)})')
+        print(f'{name}  장별 실습 노트북 (풀이: 작업/풀이/{learn_nb.solution_name(name)})')
     text, headings, ids = preprocess(manuscript, terms, path, outputs, missing)
     if missing:
         print(f'  실행 결과가 없거나 코드가 바뀐 셀 {len(missing)}개: {", ".join(missing[:8])}'
@@ -321,7 +332,7 @@ def build_chapter(path, terms, root, project_outputs):
 
 
 def build_projects(chapters, root):
-    """관통 프로젝트 상자(:::실습 PK)를 모아 단계마다 프로젝트 노트북과 풀이 노트북을 쓴다.
+    """통합 실습 프로젝트 상자(:::실습 PK)를 모아 단계마다 프로젝트 노트북과 풀이 노트북을 쓴다.
 
     단계마다 그 단계 풀이 노트북의 실행 결과에서 그 단계 상자의 태그만 골라 돌려준다.
     """
@@ -331,13 +342,13 @@ def build_projects(chapters, root):
             if learn_nb.is_project(box):
                 step = int(box['code'][1:])
                 if step in steps:
-                    fail(path, 1, f'관통 프로젝트 {step}단계 상자가 두 번 나옵니다')
+                    fail(path, 1, f'통합 실습 프로젝트 {step}단계 상자가 두 번 나옵니다')
                 steps[step] = (box, f'{path.stem}.html', path)
     outputs = {}
     for step, (box, html_name, path) in sorted(steps.items()):
         view = {number: (found, html) for number, (found, html, _) in steps.items()}
         name = learn_nb.project_name(step)
-        ran = learn_nb.load_outputs(root / '작업' / '실행결과' / learn_nb.solution_name(name))
+        ran = learn_nb.load_current_outputs(root, learn_nb.solution_name(name))
         mine = {tag: value for tag, value in ran.items() if tag.split(':')[1] == box['code']}
         outputs.update(mine)
         setup_text = learn_nb.setup_text(TEMPLATES, chapter_number(path))
@@ -402,7 +413,7 @@ def _build(root):
         '<article class="part">'
         f'<h1 id="차례">{html.escape(SETTINGS["title"])}</h1>'
         '<p>생성형 AI의 용어와 원리를 설명하는 교재입니다. 이 교재만 읽어도 예제의 코드와 실행 결과를 볼 수 있습니다. '
-        '직접 실행하려면 장마다 같은 이름의 장 노트북을, 관통 프로젝트는 프로젝트 노트북을 엽니다.</p>'
+        '직접 실행하려면 장마다 같은 이름의 장별 실습 노트북을, 통합 실습 프로젝트는 프로젝트 노트북을 엽니다.</p>'
         + ''.join(sections) +
         '<h2 id="용어집">용어집</h2>'
         f'<div class="table-wrap"><table class="glossary"><tbody>{glossary_rows}</tbody></table></div>'

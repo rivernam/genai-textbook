@@ -1,4 +1,4 @@
-"""원고에 작성규칙의 "피할 표현"이 없는지 검사한다.
+"""원고와 생성물에 명백한 표기 오류가 없는지 검사한다.
 
 검사 패턴은 작성규칙.md 의 "피할 표현" 표 마지막 열에서 읽는다. 규칙을 고치면 검사도 함께 바뀐다.
 코드 블록, 표, 그림, "원본과 달라진 점" 절(원본 문장을 인용한다)은 검사하지 않는다.
@@ -21,6 +21,9 @@ def load_patterns():
         # 표의 열은 " | " 로 나뉜다. 패턴 안의 | 와 구분하려고 마지막 열은 백틱 안에서 읽는다
         found = re.search(r'`([^`]+)` \|$', line)
         kind = line.split(' | ')[0].strip('| ')
+        if line.endswith(' | 문맥 검토 |'):
+            continue
+        assert found is not None, f'작성규칙의 검사 방법을 읽을 수 없습니다: {kind}'
         patterns.append((kind, re.compile(found.group(1), re.M)))
     return patterns
 
@@ -44,7 +47,12 @@ MANUSCRIPTS = sorted((ROOT / '원고').glob('[0-9][0-9]_*.md'))
 
 
 def test_patterns_are_loaded():
-    assert len(load_patterns()) >= 7
+    assert {kind for kind, _ in load_patterns()} == {
+        '피동과 군더더기',
+        '조사가 앞말과 맞지 않음',
+        '교재에 보이지 않는 절 번호로 가리킴',
+        '같은 뜻을 겹쳐 씀',
+    }
 
 
 @pytest.mark.parametrize('path', MANUSCRIPTS, ids=lambda path: path.name)
@@ -74,7 +82,8 @@ def test_no_discouraged_expressions_in_table_headers(path):
     assert not problems, '표 머리글에 작성규칙의 피할 표현이 있습니다:\n' + '\n'.join(problems)
 
 
-NOTEBOOK_TEXTS =sorted((ROOT / '노트북').glob('*실습*.ipynb')) + [ROOT / '교재_템플릿' / '준비.md']
+NOTEBOOK_TEXTS = sorted(path for path in (ROOT / '노트북').glob('*.ipynb')
+                        if re.match(r'(?:[0-9]{2}_|프로젝트_)', path.name))
 
 
 @pytest.mark.parametrize('path', NOTEBOOK_TEXTS, ids=lambda path: path.name)
@@ -127,7 +136,7 @@ def test_no_middle_dot_in_code_output(path):
     assert not problems, '코드의 출력 문구나 주석에 가운뎃점 나열이 있습니다. 쉼표로 씁니다:\n' + '\n'.join(problems)
 
 
-@pytest.mark.parametrize('path', sorted((ROOT / '노트북').glob('*실습*.ipynb')), ids=lambda path: path.name)
+@pytest.mark.parametrize('path', NOTEBOOK_TEXTS, ids=lambda path: path.name)
 def test_no_middle_dot_in_practice_code(path):
     import nbformat
     problems = [line.strip()[:80] for cell in nbformat.read(path, as_version=4).cells if cell.cell_type == 'code'

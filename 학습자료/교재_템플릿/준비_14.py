@@ -7,9 +7,15 @@ from pathlib import Path
 
 import embed
 LOCAL_MODEL = 'Qwen/Qwen2.5-0.5B-Instruct'
-embed.ask_endpoint(LOCAL_MODEL)          # 토크나이저가 PC에 없고 HF_ENDPOINT가 비어 있으면 주소를 묻습니다
-from transformers import AutoTokenizer
-tokenizer = AutoTokenizer.from_pretrained(LOCAL_MODEL)
+
+
+def load_tokenizer():
+    embed.ask_endpoint(LOCAL_MODEL)
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained(embed.local_model_path(LOCAL_MODEL),
+                                         local_files_only=embed.local_files_only())
+
 
 MATERIAL = Path(DATA) / '14장'           # 가상의 설비팀 작업 폴더 재료
 

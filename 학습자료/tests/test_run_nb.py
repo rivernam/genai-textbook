@@ -50,3 +50,17 @@ def test_merge_keeps_old_outputs_of_unchanged_cells():
     merged = run_nb.merge_outputs(fresh, ran, executed, stale)
     texts = [made.outputs[0]['text'] if made.outputs else None for made in merged.cells if made.cell_type == 'code']
     assert texts == ['준비 새 출력', '1-1 옛 출력', '1-2 새 출력', '1-3 옛 출력', None]
+
+
+def test_only_runs_selected_boxes_and_untagged_setup():
+    fresh, _ = notebooks()
+    selected = run_nb.selected_cells(fresh, {'1-2', '1-4'})
+    assert [made.source for made in selected] == ['설명', 'setup = 1', 'b = 2  # 고침', 'd = 4']
+
+
+
+def test_only_accepts_exact_tag_for_boxes_with_the_same_number():
+    fresh, _ = notebooks()
+    fresh.cells.append(cell('solution = 2', '풀이:1-2:0'))
+    selected = run_nb.selected_cells(fresh, {'풀이:1-2:0'})
+    assert [made.source for made in selected] == ['설명', 'setup = 1', 'solution = 2']

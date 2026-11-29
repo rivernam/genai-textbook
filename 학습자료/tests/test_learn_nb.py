@@ -99,7 +99,8 @@ def test_parse_reads_boxes_sections_and_cells():
     assert [(role, index, source) for role, index, source in practice['cells']] == [
         ('실습', 0, 'guess = None  # TODO'), ('풀이', 0, 'guess = 3\nprint(guess)')]
     assert '결과를 먼저 적어 봅니다' in practice['guide'] and '풀이 설명' not in practice['guide']
-    assert ':::탭 Anthropic' in example['guide'] and "print('가')" not in example['guide']
+    assert example['tabs'] == {('예제', 0): 'Anthropic', ('예제', 1): 'OpenAI 호환'}
+    assert ':::탭' not in example['guide'] and "print('가')" not in example['guide']
     assert learn_nb.is_project(project) and not learn_nb.is_project(practice)
 
 
@@ -222,3 +223,35 @@ def test_project_notebook_takes_only_first_solution_cell_of_earlier_steps():
     steps = {1: (first, '01_시험.html'), 2: (second, '02_둘째.html')}
     assert code_of(learn_nb.project_notebook(2, steps, SETUP)) == ['import llm', "step1 = 'ok'", 'step2 = None']
     assert code_of(learn_nb.project_notebook(1, steps, SETUP, solution=True))[-2:] == ["step1 = 'ok'", 'run = step1  # 배치 실행']
+
+
+def test_recent_execution_overrides_old_output_and_ignores_failed_cells(tmp_path):
+    name = '시험_풀이.ipynb'
+    old_dir = tmp_path / '작업' / '실행결과'
+    current_dir = tmp_path / '작업' / '실행결과_개정'
+    old_dir.mkdir(parents=True)
+    current_dir.mkdir()
+    source = 'print(1)'
+    good = new_code_cell(source, metadata={'tags': ['예제:1-1:0']},
+                         outputs=[new_output('stream', name='stdout', text='이전 출력')])
+    nbformat.write(new_notebook(cells=[good]), old_dir / name)
+    good.outputs[0].text = '개정 출력'
+    failed = new_code_cell('print(2)', metadata={'tags': ['예제:1-2:0']},
+                           outputs=[new_output('stream', name='stdout', text='일부 출력'),
+                                    new_output('error', ename='RuntimeError', evalue='중단', traceback=[])])
+    skipped = new_code_cell('print(3)', metadata={'tags': ['예제:1-3:0']})
+    nbformat.write(new_notebook(cells=[good, failed, skipped]), current_dir / name)
+    assert learn_nb.load_current_outputs(tmp_path, name) == {'예제:1-1:0': (source, '개정 출력')}
+
+
+def test_provider_tab_heading_precedes_its_notebook_code():
+    notebook = learn_nb.chapter_notebook(MANUSCRIPT, SETUP)
+    for provider, expected in [('Anthropic', "print('가')"), ('OpenAI 호환', "print('나')")]:
+        label = next(index for index, cell in enumerate(notebook.cells)
+                     if cell.cell_type == 'markdown' and cell.source == f'**{provider}**')
+        assert notebook.cells[label + 1].source == expected
+
+
+def test_precondition_notice_is_not_a_fresh_result(tmp_path):
+    path = executed_file(tmp_path, 'print("안내")', '[미실행] 전제 조건을 확인하세요.\n')
+    assert learn_nb.fresh_output(learn_nb.load_outputs(path), '예제:1-1:0', 'print("안내")') is None

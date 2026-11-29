@@ -30,9 +30,8 @@ def test_every_example_and_solution_cell_has_fresh_output(path):
     names = {executed_name(tag, path) for tag, _ in cells}
     outputs = {}
     for name in names:
-        outputs.update(learn_nb.load_outputs(ROOT / '작업' / '실행결과' / name))
-    if not outputs:
-        pytest.skip('실행 결과가 없습니다')
+        outputs.update(learn_nb.load_current_outputs(ROOT, name))
     stale = [tag for tag, source in cells if learn_nb.fresh_output(outputs, tag, source) is None]
-    assert not stale, (f'원고의 코드와 실행 결과가 맞지 않습니다. python tools/run_nb.py {sorted(names)[0]} 로 '
-                       '다시 실행하세요:\n' + '\n'.join(stale))
+    locations = [f'{tag} ({executed_name(tag, path)})' for tag in stale]
+    assert not stale, ('현재 코드와 일치하는 실행 기록이 없습니다. 재실행 조건은 작업/API_재검증_목록.md를 참고하세요.\n'
+                       + '\n'.join(locations))

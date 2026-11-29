@@ -2,29 +2,29 @@
 
 강의 1일차 파트 1, 2일차 파트 1, 6일차의 토큰 내용에 해당합니다.
 
-LLM(large language model)의 응답은 어딘가에서 찾아 온 답이 아니라, 모델이 토큰을 하나씩 골라 이어 붙인 글입니다. 이 장은 글이 토큰으로 나뉘고, 다음 토큰의 확률이 계산되고, 그중 하나가 뽑히는 과정을 차례로 설명합니다.
+이 장에서는 [[LLM]](large language model) 가운데 앞선 토큰을 바탕으로 다음 토큰을 차례대로 생성하는 자기회귀 언어 모델을 다룹니다. 입력을 토큰으로 변환하고, 다음 토큰의 확률을 계산하고, 후보 하나를 선택하는 과정을 살펴봅니다.
 
 ## 학습 목표
 
-1. LLM이 응답을 만드는 과정을 "토큰으로 나누기, 다음 토큰의 확률 계산, 하나 뽑기, 이어 붙이기"의 반복으로 설명할 수 있습니다. 이 과정에 사실을 찾아보는 단계가 없다는 것도 설명할 수 있습니다.
-2. 토크나이저가 BPE(byte pair encoding)로 어휘를 만드는 방법을 설명하고, 같은 뜻의 한국어 문장이 영어 문장보다 토큰이 많은 이유를 설명할 수 있습니다.
+1. 자기회귀 언어 모델이 토큰을 생성하는 과정을 설명하고, 그 과정과 외부 문서를 검색하는 과정을 구분할 수 있습니다.
+2. 토크나이저가 BPE(byte pair encoding)로 어휘를 만드는 원리와 같은 글도 모델에 따라 토큰 수가 달라지는 이유를 설명할 수 있습니다.
 3. 모델이 어휘 전체에 대한 logit을 내고 softmax로 확률 분포를 만드는 과정을 설명할 수 있습니다.
 4. 같은 질문에 응답이 매번 다른 이유를 샘플링으로 설명하고, temperature와 top-p가 확률 분포를 어떻게 바꾸는지 계산으로 보일 수 있습니다.
 
-예제 1-1~1-3은 PC에서 공개 LLM인 Qwen2.5-0.5B-Instruct(파라미터 약 5억 개)를 실행합니다. API로 제공되는 모델은 토큰마다의 확률을 돌려주지 않으므로, 확률을 직접 보려면 PC에서 실행하는 모델이 필요합니다. 예제 1-4만 API(application programming interface)로 모델을 호출합니다. 생성한 문장과 소수점 아래 숫자는 PC, 라이브러리 버전, 실행할 때마다 교재와 다를 수 있습니다.
+예제 1-1~1-3은 공개 모델 Qwen2.5-0.5B-Instruct를 PC에서 실행합니다. 예제 1-4만 API(application programming interface)를 호출합니다. OpenAI Chat Completions처럼 일부 API는 `logprobs`와 `top_logprobs`로 생성 토큰이나 상위 후보의 로그 확률을 제공합니다. 상위 후보의 확률만으로는 어휘 전체의 분포를 재구성할 수 없습니다. 예제 1-2에서는 로컬 모델의 점수를 직접 읽어 전체 분포를 계산합니다.
 
 ## LLM이 응답을 만드는 과정
 
 :::요점
-LLM은 입력 끝에 올 토큰 하나를 확률로 고르고, 그 토큰을 붙여 다시 다음 토큰을 고르는 일을 되풀이해 응답을 만듭니다. 이 반복 어디에도 사실을 찾아보는 단계는 없습니다.
+자기회귀 모델은 지금까지의 토큰을 바탕으로 다음 토큰을 선택해 응답 끝에 추가합니다. 새 토큰을 포함한 시퀀스를 바탕으로 같은 과정을 반복합니다.
 :::
 
-[[LLM]](large language model)은 대량의 글로 학습해, 주어진 글 다음에 올 내용을 예측하는 방식으로 글을 생성하는 모델입니다. 모델은 글을 글자 단위로 다루지 않고 [[토큰]](token)이라는 조각으로 나눠 다룹니다. 토큰은 단어 하나일 때도 있고, 단어의 일부나 글자 하나의 일부일 때도 있습니다(다음 절 "토큰과 토크나이저"에서 설명합니다).
+모델은 텍스트를 [[토큰]](token)이라는 처리 단위로 표현합니다. 토큰 하나에는 단어 전체나 일부, 여러 문자 또는 한 문자의 바이트 일부가 들어갈 수 있습니다. 토큰의 정수 번호를 토큰 ID라고 하고, 토크나이저의 토큰 전체 목록을 어휘라고 합니다.
 
-모델이 한 번에 하는 일은 지금까지의 토큰을 보고 다음에 올 수 있는 토큰마다 확률을 계산하는 것 하나뿐입니다. 이것을 [[다음 토큰 예측]](next-token prediction)이라고 하고, 확률에 따라 토큰 하나를 뽑는 것을 [[샘플링]](sampling)이라고 합니다. 응답이 300토큰이면 아래 그림의 2~4를 300번 되풀이합니다.
+[[다음 토큰 예측]](next-token prediction)은 지금까지의 토큰을 조건으로 다음 토큰 후보의 점수를 계산하는 작업입니다. 디코딩은 그 점수로 후보 하나를 선택하는 절차입니다. 후보 가운데 확률에 따라 무작위로 선택하는 방법을 [[샘플링]](sampling)이라고 합니다.
 
 <figure>
-<svg viewBox="0 0 680 220" role="img" aria-label="입력한 글을 토큰 ID로 바꾸고, 어휘의 토큰마다 확률을 계산하고, 확률에 따라 토큰 하나를 뽑아 입력 끝에 붙인 뒤, 끝 토큰이 나오거나 최대 출력 토큰에 닿을 때까지 확률 계산부터 되풀이하는 그림">
+<svg viewBox="0 0 680 220" role="img" aria-label="입력한 글을 토큰 ID로 바꾸고, 어휘의 토큰마다 확률을 계산하고, 디코딩 규칙으로 선택한 토큰을 시퀀스 끝에 붙인 뒤, 끝 토큰이 나오거나 최대 출력 토큰에 닿을 때까지 확률 계산부터 되풀이하는 그림">
 <rect x="10" y="14" width="150" height="84" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
 <text x="85" y="40" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">1. 토큰으로 나눔</text>
 <text x="85" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">입력한 글을</text>
@@ -34,12 +34,12 @@ LLM은 입력 끝에 올 토큰 하나를 확률로 고르고, 그 토큰을 붙
 <text x="255" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">어휘의 토큰마다</text>
 <text x="255" y="81" text-anchor="middle" fill="var(--ink-soft)" font-size="13">확률을 계산합니다</text>
 <rect x="350" y="14" width="150" height="84" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/>
-<text x="425" y="40" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">3. 하나를 뽑음</text>
-<text x="425" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">확률에 따라</text>
-<text x="425" y="81" text-anchor="middle" fill="var(--ink-soft)" font-size="13">토큰 하나를 뽑습니다</text>
+<text x="425" y="40" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">3. 토큰 선택</text>
+<text x="425" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">디코딩 규칙으로</text>
+<text x="425" y="81" text-anchor="middle" fill="var(--ink-soft)" font-size="13">토큰 하나를 선택합니다</text>
 <rect x="520" y="14" width="150" height="84" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/>
 <text x="595" y="40" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">4. 이어 붙임</text>
-<text x="595" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">뽑은 토큰을</text>
+<text x="595" y="63" text-anchor="middle" fill="var(--ink-soft)" font-size="13">선택한 토큰을</text>
 <text x="595" y="81" text-anchor="middle" fill="var(--ink-soft)" font-size="13">입력 끝에 붙입니다</text>
 <line x1="160" y1="56" x2="172" y2="56" stroke="var(--teal)" stroke-width="2"/>
 <polygon points="172,51 180,56 172,61" fill="var(--teal)"/>
@@ -51,57 +51,57 @@ LLM은 입력 끝에 올 토큰 하나를 확률로 고르고, 그 토큰을 붙
 <polygon points="250,106 255,98 260,106" fill="var(--teal)"/>
 <text x="425" y="144" text-anchor="middle" fill="var(--ink-soft)" font-size="13">끝 토큰이 나오거나 최대 출력 토큰에 닿을 때까지 2~4를 되풀이합니다</text>
 <text x="20" y="182" fill="var(--ink)" font-size="13">예(예제 1-2): "웨이퍼를 개별 칩으로 자르는 공정을" 다음에 올 토큰의 확률</text>
-<text x="20" y="204" fill="var(--ink-soft)" font-size="13">" 위해" 7.4%, " 위한" 3.5%, " 보" 2.9%, " �" 2.5%, … 어휘의 모든 토큰에 확률이 붙습니다</text>
+<text x="20" y="204" fill="var(--ink-soft)" font-size="13">" 위해" 7.4%, " 위한" 3.5%, " 보" 2.9%, … 어휘의 모든 토큰에 확률이 붙습니다</text>
 </svg>
 <figcaption>LLM이 응답을 만드는 과정. 2~4는 토큰 하나를 만들 때마다 되풀이합니다.</figcaption>
 </figure>
 
-반복은 모델이 "글이 끝났다"는 뜻의 끝 토큰을 뽑거나, 생성한 토큰 수가 요청에서 정한 상한인 [[최대 출력 토큰]](max tokens)에 닿으면 멈춥니다. 상한에 닿은 응답은 문장 중간에서 끊깁니다.
+모델이 끝 토큰을 선택하거나, 생성한 토큰 수가 요청에서 정한 [[최대 출력 토큰]](max tokens)에 도달하면 생성을 멈춥니다. 길이 제한에 도달하면 문장 중간에서 끊길 수 있습니다.
 
-네 단계 어디에도 데이터베이스나 문서를 찾아보는 일은 없습니다. 모델이 "다이싱은 웨이퍼를 개별 칩으로 자르는 공정입니다"라고 쓸 때도, 학습한 글에서 이런 토큰 다음에 이런 토큰이 자주 왔다는 패턴을 따라 토큰을 고른 결과입니다. 그래서 학습한 글에 자주 나온 내용은 대체로 맞게 쓰지만, 드물거나 학습하지 않은 내용도 같은 말투로 그럴듯하게 써 냅니다.
+이 계산에는 데이터베이스나 문서의 사실을 조회하는 단계가 없습니다. 모델은 문맥에 따라 달라지는 다음 토큰의 확률을 학습된 파라미터로 계산합니다. 학습 문장의 출현 횟수를 직접 세는 방식과 달리, 처음 보는 조합에서도 문맥을 이용합니다. 자주 등장한 주장이라도 틀릴 수 있으므로 생성 확률을 사실의 정확도로 해석할 수 없습니다.
 
 ## 토큰과 토크나이저
 
 :::요점
-토크나이저에는 어휘를 만들 때 쓴 글에서 자주 붙어 나온 조각을 하나의 토큰으로 묶어 둔 어휘가 있습니다. 영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여 있어서, 같은 뜻이라도 한국어 문장이 더 많은 토큰으로 나뉩니다.
+BPE 토크나이저는 학습 데이터에서 자주 함께 등장한 조각을 하나의 토큰으로 합쳐 어휘를 만듭니다. 어휘 구성에 따라 같은 길이의 한국어와 영어도 서로 다른 수의 토큰으로 나뉩니다.
 :::
 
 API 요금과 모델이 한 번에 다룰 수 있는 길이는 글자 수가 아니라 토큰 수로 정해집니다. 그래서 같은 내용이 토큰 몇 개가 되는지에 따라 비용과 넣을 수 있는 분량이 바뀝니다.
 
-[[토크나이저]](tokenizer)는 글을 토큰으로 나누고 토큰마다 번호를 붙이는 프로그램입니다. 토크나이저가 아는 토큰 전체의 목록을 [[어휘]](vocabulary)라고 하고, 어휘에서 토큰에 붙은 번호를 [[토큰 ID]](token ID)라고 합니다. 모델이 실제로 입력받는 것은 글자가 아니라 토큰 ID의 나열입니다. 예제 1-1의 토크나이저의 어휘에는 토큰이 151,665개 있습니다.
+[[토크나이저]](tokenizer)는 글을 토큰으로 나누고 토큰마다 번호를 붙이는 프로그램입니다. 토크나이저가 아는 토큰 전체의 목록을 [[어휘]](vocabulary)라고 하고, 어휘에서 토큰에 붙은 번호를 [[토큰 ID]](token ID)라고 합니다. 모델이 실제로 입력받는 것은 글자가 아니라 토큰 ID의 시퀀스입니다. 예제 1-1에서 사용하는 토크나이저의 어휘에는 토큰이 151,665개 있습니다.
 
 ### BPE가 어휘를 만드는 방법
 
-토크나이저의 어휘는 대량의 글에서 자동으로 만듭니다. 지금의 LLM이 대부분 쓰는 방법은 [[BPE]](byte pair encoding)입니다. BPE는 글자 하나하나에서 시작해, 가장 자주 붙어 나오는 두 조각을 하나로 합치는 일을 되풀이합니다(Sennrich 외, 2016). 아래 그림은 "다이싱" 5번, "다이본딩" 4번, "와이어본딩" 3번이 나오는 글로 세 번 합쳐 본 것입니다.
+토크나이저의 어휘는 대량의 글에서 자동으로 만듭니다. 널리 쓰이는 방법 가운데 하나는 [[BPE]](byte pair encoding)입니다. BPE는 글자 하나하나에서 시작해, 가장 자주 붙어 나오는 두 조각을 하나로 합치는 일을 되풀이합니다(Sennrich 외, 2016). 아래 그림은 "다이싱" 5번, "다이본딩" 4번, "와이어본딩" 3번이 나오는 글로 세 번 합쳐 본 것입니다.
 
 <figure>
-<svg viewBox="0 0 680 274" role="img" aria-label="BPE가 다이싱 5번, 다이본딩 4번, 와이어본딩 3번이 나오는 글에서 가장 자주 붙어 나온 쌍을 차례로 합치는 그림. 1단계에서 다와 이를 9번 나와 다이로, 2단계에서 본과 딩을 7번 나와 본딩으로, 3단계에서 다이와 싱을 5번 나와 다이싱으로 합칩니다. 이 어휘로 다이아몬드를 나누면 다이는 토큰 하나가 되고 아, 몬, 드는 어휘에 없어 나눌 수 없습니다.">
-<text x="10" y="22" fill="var(--ink-soft)" font-size="13">단계</text><text x="80" y="22" fill="var(--ink-soft)" font-size="13">다이싱 (5번)</text><text x="210" y="22" fill="var(--ink-soft)" font-size="13">다이본딩 (4번)</text><text x="370" y="22" fill="var(--ink-soft)" font-size="13">와이어본딩 (3번)</text><text x="540" y="22" fill="var(--ink-soft)" font-size="13">합친 쌍 (나온 횟수)</text><text x="22" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">시작</text><rect x="80" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="93" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">다</text><rect x="110" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="123" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="140" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="223" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">다</text><rect x="240" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="253" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="270" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="283" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="300" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="313" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><rect x="370" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="473" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="490" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="503" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><text x="22" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">1</text><rect x="80" y="78" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="108" y="98" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="140" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="78" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="238" y="98" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="270" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="283" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="300" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="313" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><rect x="370" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="473" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="490" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="503" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><text x="540" y="98" fill="var(--teal)" font-size="13" font-weight="700">다 + 이 (9번)</text><text x="22" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">2</text><rect x="80" y="122" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="108" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="140" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="122" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="238" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="270" y="122" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="298" y="142" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">본딩</text><rect x="370" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="122" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="488" y="142" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">본딩</text><text x="540" y="142" fill="var(--teal)" font-size="13" font-weight="700">본 + 딩 (7번)</text><text x="22" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">3</text><rect x="80" y="166" width="86" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="123" y="186" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이싱</text><rect x="210" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="238" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="270" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="298" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">본딩</text><rect x="370" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="488" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">본딩</text><text x="540" y="186" fill="var(--teal)" font-size="13" font-weight="700">다이 + 싱 (5번)</text><line x1="10" y1="218" x2="670" y2="218" stroke="var(--line)"/><text x="10" y="246" fill="var(--ink-soft)" font-size="13">새 낱말</text><rect x="80" y="226" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="108" y="246" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="140" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="153" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">아</text><rect x="170" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="183" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">몬</text><rect x="200" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="213" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">드</text><text x="240" y="240" fill="var(--ink-soft)" font-size="13">"다이"는 어휘에 있는 조각이라 토큰 하나가 됩니다</text><text x="240" y="258" fill="var(--amber)" font-size="13">"아", "몬", "드"는 어휘에 없는 글자라 나눌 수 없습니다</text>
+<svg viewBox="0 0 680 274" role="img" aria-label="BPE가 다이싱 5번, 다이본딩 4번, 와이어본딩 3번이 나오는 글에서 가장 자주 붙어 나온 쌍을 차례로 합치는 그림. 1단계에서 다와 이를 9번 나와 다이로, 2단계에서 본과 딩을 7번 나와 본딩으로, 3단계에서 다이와 싱을 5번 나와 다이싱으로 합칩니다. 이 어휘로 다이아몬드를 나누면 다이는 토큰 하나가 되고 아, 몬, 드는 어휘에 없어 토큰으로 변환할 수 없습니다.">
+<text x="10" y="22" fill="var(--ink-soft)" font-size="13">단계</text><text x="80" y="22" fill="var(--ink-soft)" font-size="13">다이싱 (5번)</text><text x="210" y="22" fill="var(--ink-soft)" font-size="13">다이본딩 (4번)</text><text x="370" y="22" fill="var(--ink-soft)" font-size="13">와이어본딩 (3번)</text><text x="540" y="22" fill="var(--ink-soft)" font-size="13">합친 쌍 (나온 횟수)</text><text x="22" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">시작</text><rect x="80" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="93" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">다</text><rect x="110" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="123" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="140" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="223" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">다</text><rect x="240" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="253" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="270" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="283" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="300" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="313" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><rect x="370" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="473" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="490" y="34" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="503" y="54" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><text x="22" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">1</text><rect x="80" y="78" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="108" y="98" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="140" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="78" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="238" y="98" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="270" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="283" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="300" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="313" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><rect x="370" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="473" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">본</text><rect x="490" y="78" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="503" y="98" text-anchor="middle" fill="var(--ink)" font-size="13">딩</text><text x="540" y="98" fill="var(--teal)" font-size="13" font-weight="700">다 + 이 (9번)</text><text x="22" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">2</text><rect x="80" y="122" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="108" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="140" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="153" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">싱</text><rect x="210" y="122" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="238" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="270" y="122" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="298" y="142" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">본딩</text><rect x="370" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="122" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="142" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="122" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="488" y="142" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">본딩</text><text x="540" y="142" fill="var(--teal)" font-size="13" font-weight="700">본 + 딩 (7번)</text><text x="22" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">3</text><rect x="80" y="166" width="86" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="123" y="186" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이싱</text><rect x="210" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="238" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">다이</text><rect x="270" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="298" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">본딩</text><rect x="370" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="383" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">와</text><rect x="400" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="413" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">이</text><rect x="430" y="166" width="26" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="443" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">어</text><rect x="460" y="166" width="56" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="488" y="186" text-anchor="middle" fill="var(--ink)" font-size="13">본딩</text><text x="540" y="186" fill="var(--teal)" font-size="13" font-weight="700">다이 + 싱 (5번)</text><line x1="10" y1="218" x2="670" y2="218" stroke="var(--line)"/><text x="10" y="246" fill="var(--ink-soft)" font-size="13">새 낱말</text><rect x="80" y="226" width="56" height="30" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="108" y="246" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">다이</text><rect x="140" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="153" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">아</text><rect x="170" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="183" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">몬</text><rect x="200" y="226" width="26" height="30" rx="4" fill="var(--amber-wash)" stroke="var(--amber)" stroke-dasharray="4 3"/><text x="213" y="246" text-anchor="middle" fill="var(--amber)" font-size="13">드</text><text x="240" y="240" fill="var(--ink-soft)" font-size="13">"다이"는 어휘에 있는 조각이라 토큰 하나가 됩니다</text><text x="240" y="258" fill="var(--amber)" font-size="13">"아", "몬", "드"는 어휘에 없는 글자라 변환할 수 없습니다</text>
 </svg>
-<figcaption>BPE의 합치기. 단계마다 가장 자주 붙어 나온 쌍(청록색 칸)을 하나의 조각으로 합칩니다. 괄호 안은 학습할 글에 나온 횟수입니다.</figcaption>
+<figcaption>BPE의 합치기. 단계마다 가장 자주 붙어 나온 쌍(청록색 칸)을 하나의 조각으로 합칩니다. 괄호 안은 토크나이저 학습 데이터에 나온 횟수입니다.</figcaption>
 </figure>
 
-자주 나온 낱말일수록 적은 토큰으로 나뉩니다. 어휘에 없는 글자("아", "몬", "드")를 나눌 수 없는 문제는 다음 소절의 바이트 단위 BPE가 해결합니다. 실제 토크나이저는 합치기를 십수만 번 되풀이합니다(예제 1-1의 토크나이저는 151,387번).
+BPE의 합치기 횟수는 토크나이저마다 다릅니다. 예제 1-1의 Qwen 토크나이저에는 합치기 규칙 151,387개가 있습니다. 학습 데이터에 없던 문자를 처리하려면 문자를 바이트 단위로 표현하는 방식이 도움이 됩니다.
 
-같은 뜻의 한국어 문장에 토큰이 많은 이유도 여기에 있습니다. 어휘를 만들 때 쓴 글에 한국어가 영어보다 훨씬 적어서, 한국어 조각은 덜 합쳐진 채 남습니다.
+토크나이저 학습 데이터에서 특정 언어의 조각이 덜 등장하면 그 조각을 합치는 규칙이 적어질 수 있습니다. 문장에 필요한 토큰 수는 학습 데이터의 구성뿐 아니라 기본 단위와 전처리 규칙에도 영향을 받습니다.
 
 ### 바이트 단위 BPE와 한글
 
-글자에서 시작하면 어휘에 없는 글자를 나눌 수 없습니다. 그래서 GPT 계열, Llama 3, Qwen 같은 많은 LLM은 글자 대신 바이트에서 시작합니다. 이것을 [[바이트 단위 BPE]](byte-level BPE)라고 합니다(Radford 외, 2019). 컴퓨터는 글을 UTF-8 규칙으로 바이트에 저장하는데, 바이트는 256가지뿐이므로 모두 어휘에 넣고 시작하면 어떤 글이든 나눌 수 있습니다.
+글자를 기본 단위로 사용하는 단순한 BPE에서는 어휘에 없는 글자를 그대로 변환할 수 없습니다. 그래서 GPT 계열, Llama 3, Qwen 같은 많은 LLM은 글자 대신 바이트에서 시작합니다. 이것을 [[바이트 단위 BPE]](byte-level BPE)라고 합니다(Radford 외, 2019). 컴퓨터는 글을 UTF-8 규칙으로 바이트에 저장하는데, 바이트는 256가지뿐이므로 모두 어휘에 넣고 시작하면 어떤 글이든 나눌 수 있습니다.
 
-UTF-8에서 영어 글자는 1바이트, 한글 한 글자는 3바이트입니다. 세 바이트가 학습 중에 합쳐졌으면 토큰 1개가 되고, 합쳐지지 않았으면 바이트 조각 2~3개가 됩니다. 토큰에는 앞의 공백이 포함되기도 해서, 아래 그림처럼 "칩"은 토큰 1개이지만 " 칩"은 2개로 나뉩니다.
+UTF-8에서 기본 영문자와 공백은 각각 1바이트, 여기서 쓰는 완성형 한글 음절은 3바이트입니다. 토크나이저가 세 바이트에 해당하는 토큰을 학습했다면 1개로 표현할 수 있습니다. 앞에 공백이 있으면 다른 분할 규칙이 적용될 수 있습니다.
 
 <figure>
 <svg viewBox="0 0 680 186" role="img" aria-label="칩 한 글자는 UTF-8 3바이트 EC B9 A9이고, 이 세 바이트가 합쳐진 토큰 하나(ID 144660)입니다. 앞에 공백이 붙은 칩은 4바이트 20 EC B9 A9인데, 공백과 앞 두 바이트가 토큰 하나(ID 90711), 마지막 바이트 A9가 토큰 하나(ID 102)로 나뉩니다.">
-<text x="10" y="18" fill="var(--ink-soft)" font-size="13">글</text><text x="120" y="18" fill="var(--ink-soft)" font-size="13">토큰(위)과 UTF-8 바이트(아래)</text><text x="10" y="74" fill="var(--ink)" font-size="15" font-weight="700">"칩"</text><rect x="120" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="151" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">EC</text><rect x="190" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="221" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">B9</text><rect x="260" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="291" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">A9</text><rect x="120" y="30" width="202" height="22" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="221" y="46" text-anchor="middle" fill="var(--teal)" font-size="12">토큰 1개 (ID 144660)</text><text x="350" y="76" fill="var(--ink-soft)" font-size="12">한글 한 글자 = 3바이트. 세 바이트가 학습 중에 합쳐져 있습니다</text><text x="10" y="154" fill="var(--ink)" font-size="15" font-weight="700">" 칩"</text><rect x="120" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="151" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">20 (공백)</text><rect x="190" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="221" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">EC</text><rect x="260" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="291" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">B9</text><rect x="330" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="361" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">A9</text><rect x="120" y="110" width="202" height="22" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="221" y="126" text-anchor="middle" fill="var(--amber)" font-size="12">토큰 (ID 90711)</text><rect x="330" y="110" width="62" height="22" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="361" y="126" text-anchor="middle" fill="var(--amber)" font-size="12">ID 102</text><text x="420" y="156" fill="var(--amber)" font-size="12">" 칩"은 합쳐진 적이 없어 바이트 조각 2개로</text><text x="420" y="174" fill="var(--amber)" font-size="12">나뉩니다. 조각을 글로 되돌리면 �로 보입니다</text>
+<text x="10" y="18" fill="var(--ink-soft)" font-size="13">글</text><text x="120" y="18" fill="var(--ink-soft)" font-size="13">토큰(위)과 UTF-8 바이트(아래)</text><text x="10" y="74" fill="var(--ink)" font-size="15" font-weight="700">"칩"</text><rect x="120" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="151" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">EC</text><rect x="190" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="221" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">B9</text><rect x="260" y="56" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="291" y="76" text-anchor="middle" fill="var(--ink)" font-size="13">A9</text><rect x="120" y="30" width="202" height="22" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="221" y="46" text-anchor="middle" fill="var(--teal)" font-size="12">토큰 1개 (ID 144660)</text><text x="350" y="76" fill="var(--ink-soft)" font-size="12">한글 한 글자 = 3바이트. 세 바이트를 포함합니다</text><text x="10" y="154" fill="var(--ink)" font-size="15" font-weight="700">" 칩"</text><rect x="120" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="151" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">20</text><rect x="190" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="221" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">EC</text><rect x="260" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="291" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">B9</text><rect x="330" y="136" width="62" height="30" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="361" y="156" text-anchor="middle" fill="var(--ink)" font-size="13">A9</text><rect x="120" y="110" width="202" height="22" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="221" y="126" text-anchor="middle" fill="var(--amber)" font-size="12">토큰 (ID 90711)</text><rect x="330" y="110" width="62" height="22" rx="4" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="361" y="126" text-anchor="middle" fill="var(--amber)" font-size="12">ID 102</text><text x="420" y="156" fill="var(--amber)" font-size="12">" 칩"은 합쳐진 적이 없어 바이트 조각 2개로</text><text x="420" y="174" fill="var(--amber)" font-size="12">나뉩니다. 조각을 글로 되돌리면 �로 보입니다</text>
 </svg>
 <figcaption>예제 1-1의 토크나이저에서 "칩"과 " 칩"이 토큰으로 나뉘는 방법. 위의 띠가 토큰, 아래 칸이 바이트입니다.</figcaption>
 </figure>
 
-문장 안의 글자는 대개 앞에 공백이 있으므로 " 칩"처럼 조각으로 나뉘기 쉽습니다. 숫자는 토크나이저마다 규칙을 따로 둡니다. 예제 1-1의 토크나이저는 BPE 전에 숫자를 한 자리씩 떼어 놓아서, "175"는 토큰 3개가 됩니다.
+띄어 쓴 어절의 첫 문자는 앞의 공백과 함께 토큰으로 묶일 수 있습니다. 숫자를 처리하는 규칙도 토크나이저마다 다릅니다. 예제 1-1의 토크나이저에서는 "175"가 한 자리씩 토큰 3개로 나뉩니다.
 
 :::예제 1-1 토큰으로 나눠 보기
-같은 뜻의 한국어 문장과 영어 문장, 숫자가 든 문장을 토크나이저로 나눠 토큰 수를 비교합니다. 토큰을 하나씩 글로 되돌려 출력하므로 어디서 나뉘었는지 볼 수 있습니다. 깨진 글자(�)로 보이는 토큰은 한글 한 글자의 바이트 조각입니다.
+같은 뜻의 한국어 문장과 영어 문장, 숫자가 든 문장을 토크나이저로 나눠 토큰 수를 비교합니다. 토큰을 하나씩 글로 되돌려 출력하므로 어디서 나뉘었는지 볼 수 있습니다. 토큰 하나를 따로 디코딩할 때 UTF-8 문자에 필요한 바이트가 모두 없으면 대체 문자(�)가 나타날 수 있습니다.
 
 ```python
 sentences = [
@@ -121,9 +121,9 @@ print('\n"칩"의 토큰 ID:', tokenizer.encode('칩'), '  " 칩"의 토큰 ID:'
 ```
 :::
 
-한국어 문장은 영어 문장의 절반 길이인데 토큰은 더 많습니다. 손으로 따라간 예와 달리 실제 토크나이저에서 "다이싱"은 토큰 3개인데, 이 어휘를 만든 글에 "다이싱"이 합쳐질 만큼 자주 나오지 않았다는 뜻입니다.
+이 예에서 한국어 문장은 영어 문장보다 문자 수가 적지만 토큰 수는 더 많습니다. "다이싱"은 그림 속 단순화한 어휘에서 토큰 1개이고, Qwen 토크나이저에서는 3개입니다. 두 어휘의 합치기 규칙이 다르기 때문입니다.
 
-토크나이저는 모델마다 따로 있어서 같은 글도 모델에 따라 토큰 수가 다릅니다. Anthropic은 Claude Opus 4.7부터 새 토크나이저를 쓰는데, 같은 글이 이전 모델보다 토큰으로 1~1.35배가 된다고 안내합니다(2026-11 확인). Claude의 토크나이저는 공개되어 있지 않아서, 토큰 수는 API의 토큰 세기 기능으로 셉니다(5장 "LLM API"에서 다룹니다).
+토크나이저가 바뀌면 같은 텍스트의 토큰 수도 바뀝니다. Anthropic은 Haiku 5.5로 이전할 때 입력에 따라 토큰 수가 달라지며 이전 모델보다 약 30% 많아질 수 있다고 안내합니다. 해당 모델의 토큰 수는 토큰 계산 API로 확인할 수 있습니다(5장).
 
 :::주의
 "한글 1글자는 약 1토큰"처럼 글자 수로 토큰 수를 어림하는 규칙은 특정 토크나이저에서 나온 값입니다. 쓰는 모델이 바뀌면 맞지 않습니다. 비용이나 길이를 계산할 때는 그 모델의 토크나이저나 토큰 세기 기능으로 직접 셉니다.
@@ -151,7 +151,7 @@ print('\n"칩"의 토큰 ID:', tokenizer.encode('칩'), '  " 칩"의 토큰 ID:'
 - [[logit]]: 맨 끝 위치의 벡터에 토큰마다 한 행씩 있는 행렬을 곱해 얻은, 토큰마다의 점수입니다.
 - [[softmax]]: logit을 합이 1인 확률로 바꾸는 계산입니다(아래 소절). 그 결과를 [[확률 분포]](probability distribution)라고 합니다.
 
-모델은 언제나 어휘 전체에 대한 확률 분포를 내놓고, 토큰 하나를 정하는 일은 샘플링이 합니다.
+자기회귀 모델은 출력 어휘의 후보별 logit을 계산합니다. 디코더는 이 값으로 확률 분포를 만들거나, 가장 높은 logit에 해당하는 토큰을 바로 선택합니다.
 
 벡터와 층의 계산에 쓰는 숫자는 학습으로 정해집니다. 이런 숫자를 [[파라미터]](parameter)라고 합니다. 예제의 모델은 약 4.9억 개이고, 파일이 공개된 큰 모델인 Llama 3.1 405B는 약 4,050억 개입니다. Anthropic과 OpenAI는 자사 모델의 파라미터 수를 공개하지 않습니다.
 
@@ -166,7 +166,7 @@ print('\n"칩"의 토큰 ID:', tokenizer.encode('칩'), '  " 칩"의 토큰 ID:'
 <figcaption>어텐션의 가중 평균. 선이 굵을수록 그 낱말의 정보를 많이 섞습니다. 실제 모델은 낱말이 아니라 토큰 단위로 계산합니다.</figcaption>
 </figure>
 
-가중치는 입력의 내용에 따라 매번 계산되므로, 같은 "공정을"이라도 앞에 무엇이 있었는지에 따라 다음 토큰의 확률 분포가 바뀝니다. 각 위치는 자기와 그 앞의 토큰만 봅니다. 학습할 때 정답인 뒤 토큰을 미리 보지 못하게 하려는 것입니다.
+가중치는 입력의 내용에 따라 매번 계산되므로, 같은 "공정을"이라도 앞에 무엇이 있었는지에 따라 다음 토큰의 확률 분포가 바뀝니다. 여기서 다루는 자기회귀 디코더에서는 각 위치가 자신과 앞 토큰만 참조합니다. 학습할 때 정답인 뒤 토큰을 미리 보지 못하게 하려는 것입니다.
 
 :::보충
 **관심이 있으면 더 공부해 볼 내용: Q, K, V.** 어텐션의 가중치는 query(Q), key(K), value(V)라는 세 벡터로 계산합니다. 각 위치의 벡터에서 Q, K, V를 만들고, 지금 위치의 Q와 앞 위치들의 K가 얼마나 비슷한지로 가중치를 정한 뒤, 그 가중치로 앞 위치들의 V를 가중 평균합니다. 어텐션 여러 개를 동시에 계산하는 것을 multi-head attention이라고 합니다. LLM을 쓰는 데는 "앞 내용 전체를 보고 다음 토큰을 정한다"는 이해로 충분합니다. 모델의 구조에 관심이 있으면 Vaswani 외(2017) "Attention Is All You Need"를 읽어 보기 바랍니다.
@@ -206,19 +206,19 @@ for probability, token_id in zip(top.values, top.indices):
 ```
 :::
 
-logit 151,936개는 어휘(151,665개)보다 조금 많은데, 모델의 출력 개수를 넉넉하게 만들어 두었기 때문입니다. 1위 " 위해"도 7.4%뿐이고 상위 10개를 합쳐도 30%가 안 됩니다. 나머지 확률은 수많은 토큰에 조금씩 나뉘어 있습니다. 깨진 글자(' �') 후보는 한글 한 글자의 첫 바이트 조각입니다.
+logit 151,936개는 어휘(151,665개)보다 조금 많은데, 모델의 출력 개수를 넉넉하게 만들어 두었기 때문입니다. 1위 " 위해"도 7.4%뿐이고 상위 10개를 합쳐도 30%가 안 됩니다. 나머지 확률은 수많은 토큰에 조금씩 나뉘어 있습니다. 대체 문자(�)가 표시된 후보는 토큰 하나의 바이트열을 따로 디코딩한 결과입니다.
 
 ## 샘플링과 temperature
 
 :::요점
-확률 분포에서 토큰을 고르는 방법은 매번 1위를 고르는 방법과 확률대로 뽑는 방법이 있습니다. temperature는 뽑기 전에 분포를 1위 쪽으로 모으거나 고르게 펴고, top-p는 확률이 낮은 후보를 잘라 냅니다.
+확률이 가장 높은 후보를 선택하는 방식과 확률 분포에서 표본을 추출하는 방식이 있습니다. temperature는 분포의 집중도를 바꾸고, top-p는 누적 확률에 따라 샘플링 후보를 제한합니다.
 :::
 
-### 1위만 고를 것인가, 확률대로 뽑을 것인가
+### Greedy decoding과 샘플링
 
-확률 분포에서 토큰을 하나 고르는 가장 단순한 방법은 언제나 확률이 가장 높은 토큰을 고르는 것입니다. 이것을 [[greedy decoding]]이라고 합니다. 이론상 같은 입력에는 언제나 같은 응답이 나옵니다(서버의 예외는 이 장 끝에서 설명합니다). Holtzman 외(2020)는 이 방법으로 긴 글을 만들면 같은 구절을 되풀이하거나 단조로운 글이 되기 쉽다고 보고했습니다.
+확률 분포에서 토큰을 하나 고르는 가장 단순한 방법은 언제나 확률이 가장 높은 토큰을 고르는 것입니다. 이것을 [[greedy decoding]]이라고 합니다. 이론상 같은 입력에는 언제나 같은 응답이 나옵니다(재현 조건은 "temperature를 0으로 해도 같지 않은 이유"에서 설명합니다). Holtzman 외(2020)는 이 방법으로 긴 글을 만들면 같은 구절을 되풀이하거나 단조로운 글이 되기 쉽다고 보고했습니다.
 
-그래서 대부분의 서비스는 확률에 따라 무작위로 뽑는 샘플링을 씁니다. 예제 1-2의 분포라면 " 위해"는 100번 중 7번쯤, " 위한"은 3~4번쯤 뽑힙니다.
+샘플링은 가장 높은 확률의 후보를 항상 고정해서 선택하는 방식과 달리 난수를 사용합니다. 예제 1-2의 분포라면 " 위해"는 100번 중 7번쯤, " 위한"은 3~4번쯤 뽑힙니다.
 
 ### temperature
 
@@ -240,7 +240,7 @@ logit 151,936개는 어휘(151,665개)보다 조금 많은데, 모델의 출력 
 T가 1보다 작으면 logit의 차이가 커진 것과 같아서 1위에 확률이 모이고, 0에 가까우면 greedy decoding과 같아집니다. T가 1보다 크면 차이가 줄어 확률이 고르게 퍼집니다.
 
 :::예제 1-3 temperature가 분포를 바꾸는 모습
-예제 1-2의 logit에 T=0.3, 1.0, 2.0을 적용해 상위 3개 토큰의 확률을 비교합니다. 이어서 같은 T로 문장을 두 번씩 생성합니다. T가 커질수록 1위의 확률과 생성한 문장이 어떻게 바뀌는지 봅니다. [[시드]](seed)는 난수를 만드는 시작값입니다. `top_k`, `top_p`는 이 절 뒤의 "top-k와 top-p"에서 설명합니다.
+예제 1-2의 logit에 T=0.3, 1.0, 2.0을 적용해 상위 3개 토큰의 확률을 비교합니다. 이어서 같은 T로 문장을 두 번씩 생성합니다. T가 커질수록 1위의 확률과 생성한 문장이 어떻게 바뀌는지 봅니다. [[시드]](seed)는 난수를 만드는 시작값입니다. `top_k`와 `top_p`는 "top-k와 top-p"에서 설명합니다. `repetition_penalty`는 이미 한 번 나온 토큰의 점수를 조정하는 반복 억제 설정입니다. 이 예에서는 1.0으로 조정을 끕니다. `pad_token_id`는 입력을 정해진 길이로 맞출 때 쓰는 토큰의 ID이며, 이 예에서는 끝 토큰 ID를 지정합니다.
 
 ```python
 for temperature in [0.3, 1.0, 2.0]:
@@ -253,7 +253,7 @@ for temperature in [0.3, 1.0, 2.0]:
 torch.manual_seed(0)                                              # 시드를 고정해 같은 PC에서는 같은 문장이 나오게 합니다
 for temperature in [0.3, 1.0, 2.0]:
     for attempt in range(2):
-        # generate()는 네 단계를 max_new_tokens번 되풀이합니다. do_sample=True는 샘플링한다는 뜻이고,
+        # do_sample=True는 샘플링을 사용합니다. 생성은 종료 토큰이나 max_new_tokens 한도에서 멈춥니다.
         # top_k=0, top_p=1.0, repetition_penalty=1.0은 이 모델의 기본 조정을 꺼서 temperature만의 효과를 봅니다
         output = model.generate(input_ids, do_sample=True, temperature=temperature, top_k=0, top_p=1.0,
                                 repetition_penalty=1.0, max_new_tokens=20, pad_token_id=tokenizer.eos_token_id)
@@ -263,11 +263,11 @@ for temperature in [0.3, 1.0, 2.0]:
 :::
 
 
-T=0.3에서는 1위가 75%로 올라가 " 위해"가 자주 뽑히고, "위해, 공정의 개선을 위해, 공정의 보호를 위해"처럼 같은 구절이 되풀이되기도 합니다. T=2.0에서는 1위도 1%가 안 되어, 다른 언어의 토큰과 기호가 섞인 문장이 나옵니다. T=1.0의 문장도 주제와 관계없는 글로 흘렀습니다.
+이 예에서는 T를 낮추면 상위 후보에 더 많은 확률이 집중됩니다. T가 높을수록 개별 후보의 확률 차이가 줄어들어 낮은 순위의 후보도 선택될 가능성이 커집니다. 샘플링으로 얻은 두 문장은 이 조건에서 가능한 출력의 예입니다.
 
 ### top-k와 top-p
 
-T=1.0과 T=2.0에서 생성한 문장의 뜻이 통하지 않는 이유는, 하나하나는 확률이 낮지만 개수가 많은 후보들이 합쳐서 큰 확률을 차지하기 때문입니다. 이런 후보를 분포의 꼬리라고 부릅니다. 꼬리를 잘라 내는 방법이 두 가지 있습니다.
+개별 확률이 낮은 후보라도 수가 많으면 합계가 클 수 있습니다. 분포의 꼬리에 있는 후보를 제한하는 방법을 두 가지 살펴봅니다.
 
 - [[top-k 샘플링]]은 확률이 높은 토큰 k개만 남기고 그 안에서 뽑습니다. k가 고정이라, 분포가 1위에 집중된 자리에서도 고르게 퍼진 자리에서도 같은 개수를 남깁니다.
 - [[top-p]](nucleus sampling)는 확률이 높은 토큰부터 차례로 더해, 누적 확률이 p에 이르는 데까지만 남기고 그 안에서 뽑습니다(Holtzman 외, 2020). 분포가 1위에 집중된 자리에서는 몇 개만 남고, 고르게 퍼진 자리에서는 많이 남습니다.
@@ -286,20 +286,13 @@ temperature로 분포를 조정한 뒤 top-p로 꼬리를 자르는 식으로 �
 ## 같은 질문에 응답이 매번 다른 이유
 
 :::요점
-API로 제공되는 모델도 샘플링으로 토큰을 고르므로, 같은 질문에 표현이 다른 응답이 돌아옵니다. 앞에서 뽑힌 토큰 하나가 달라지면 그 토큰이 다음 입력이 되므로 그 뒤의 글 전체가 달라질 수 있습니다.
+샘플링으로 생성할 때는 같은 질문에도 서로 다른 토큰이 선택될 수 있습니다. 앞부분의 토큰 하나가 달라지면 그 뒤의 토큰이 참조하는 문맥도 바뀝니다.
 :::
 
-LLM 서비스도 토큰마다 샘플링하므로 같은 질문에 다른 토큰이 뽑힐 수 있습니다. 뽑힌 토큰은 다음 계산의 입력이 되므로, 토큰 하나가 달라지면 그 뒤의 확률 분포가 모두 바뀝니다. 예제 1-3에서는 확률 0.65%인 " 제공"이 뽑히자 문장이 전혀 다른 내용으로 이어졌습니다.
-
-<figure>
-<svg viewBox="0 0 680 210" role="img" aria-label="같은 입력 웨이퍼를 개별 칩으로 자르는 공정을 에서 T=0.3으로 두 번 생성한 결과. 한 번은 확률 75.4%인 1위 토큰 위해가 뽑혀 위해, 공정의 개선을 위해, 공정의 보호를 위해로 이어졌고, 다른 한 번은 확률 0.65%인 10위 토큰 제공이 뽑혀 제공하는 기술은 2017년에 발달한 것으로 알려져 있습니다로 이어졌습니다.">
-<rect x="10" y="62" width="200" height="60" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="110" y="87" text-anchor="middle" fill="var(--ink)" font-size="13">웨이퍼를 개별 칩으로</text><text x="110" y="107" text-anchor="middle" fill="var(--ink)" font-size="13">자르는 공정을</text><path d="M 210 92 C 230 92, 225 40, 250 40" fill="none" stroke="var(--teal)" stroke-width="5"/><path d="M 210 92 C 230 92, 225 146, 250 146" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="250" y="14" width="150" height="52" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="325" y="36" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">" 위해" 75.4%</text><text x="325" y="56" text-anchor="middle" fill="var(--ink-soft)" font-size="12">1위</text><rect x="250" y="120" width="150" height="52" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="325" y="142" text-anchor="middle" fill="var(--amber)" font-size="13" font-weight="700">" 제공" 0.65%</text><text x="325" y="162" text-anchor="middle" fill="var(--ink-soft)" font-size="12">10위</text><line x1="400" y1="40" x2="412" y2="40" stroke="var(--teal)" stroke-width="2"/><polygon points="412,35 420,40 412,45" fill="var(--teal)"/><line x1="400" y1="146" x2="412" y2="146" stroke="var(--amber)" stroke-width="2"/><polygon points="412,141 420,146 412,151" fill="var(--amber)"/><rect x="420" y="14" width="250" height="52" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="434" y="36" fill="var(--ink)" font-size="13">위해, 공정의 개선을 위해,</text><text x="434" y="56" fill="var(--ink)" font-size="13">공정의 보호를 위해, 공정</text><rect x="420" y="120" width="250" height="52" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="434" y="142" fill="var(--ink)" font-size="13">제공하는 기술은 2017년에</text><text x="434" y="162" fill="var(--ink)" font-size="13">발달한 것으로 알려져 있습니다.</text><text x="340" y="198" text-anchor="middle" fill="var(--ink-soft)" font-size="12">같은 입력, 같은 T=0.3에서 첫 토큰 하나가 다르게 뽑힌 두 문장(예제 1-3의 실행 결과)</text>
-</svg>
-<figcaption>예제 1-3에서 T=0.3으로 생성한 두 문장. 첫 토큰 하나가 다르면 뒤의 글 전체가 달라집니다.</figcaption>
-</figure>
+샘플링을 지원하는 서비스에서도 같은 입력의 응답은 달라질 수 있습니다. 예제 1-3에서 T=0.3으로 두 번 생성한 글을 비교하면, 첫 토큰이 이후 생성에 어떤 문맥을 제공하는지 살펴볼 수 있습니다.
 
 :::예제 1-4 같은 질문 세 번
-같은 질문을 API로 모델에 세 번 보내 표현, 문장 순서, 덧붙인 내용이 어떻게 다른지 봅니다. `llm.ask()`는 공통 호출 함수 `llm.py`의 함수로, 질문을 API로 보내고 응답(`reply.text`)을 돌려줍니다. `model='소형'`은 [[모델 등급]] 가운데 가장 작은 모델입니다(5장 "LLM API"에서 자세히 다룹니다). 이 셀은 API를 3번 호출합니다.
+같은 질문을 API로 모델에 세 번 보내 표현, 문장 순서, 덧붙인 내용이 어떻게 다른지 봅니다. `llm.ask()`는 공통 모듈 `llm.py`에 정의되어 있으며, 질문을 API로 보내고 응답(`reply.text`)을 돌려줍니다. `model='소형'`은 [[모델 등급]] 가운데 가장 작은 모델입니다(5장 "LLM API"에서 자세히 다룹니다). 이 셀은 API를 3번 호출합니다.
 
 ```python
 question = '반도체 후공정의 다이싱 공정을 두 문장으로 설명해 주세요.'
@@ -309,7 +302,7 @@ for attempt in range(1, 4):
 ```
 :::
 
-세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 핵심 내용은 확률이 높은 토큰으로 비슷하게 이어지고, 확률이 비슷한 후보가 여럿인 자리에서 어떤 토큰이 뽑히느냐에 따라 표현이 바뀝니다.
+세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 이 세 응답은 가능한 변동의 예입니다. 응답 비교만으로 서비스가 사용한 디코딩 규칙이나 변동 원인을 특정할 수는 없습니다.
 
 ### temperature를 설정할 수 있는가
 
@@ -320,7 +313,7 @@ for attempt in range(1, 4):
 
 ### temperature를 0으로 해도 같지 않은 이유
 
-temperature를 0으로 설정하면 이론상 언제나 1위 토큰만 고르지만, 실제로는 응답이 완전히 같지 않을 때가 있습니다(Anthropic 문서에도 같은 출력을 보장하지 않는다는 설명이 있습니다). He(2025)는 원인을 서버가 여러 요청을 묶어(배치) 계산하는 방식으로 설명합니다.
+일부 API는 temperature 0을 결정적 디코딩에 가깝게 처리합니다. 설정 이름과 지원 범위는 모델별로 확인합니다. 같은 디코딩 규칙을 적용해도 서버에서 요청을 묶어 계산하는 순서가 달라지면 부동소수점 연산 결과가 조금 바뀔 수 있습니다(He, 2025).
 
 <figure>
 <svg viewBox="0 0 680 158" role="img" aria-label="같은 입력이라도 요청을 혼자 계산할 때와 8개를 묶어 계산할 때 계산 순서가 달라져 logit의 끝자리가 바뀌는 그림. 혼자 계산하면 위해가 11.5003, 위한이 11.5001이라 위해를 고르고, 묶어 계산하면 위해 11.5001, 위한 11.5002라 위한을 골라 뒤의 글이 달라집니다. 숫자는 가정한 값입니다.">
@@ -343,10 +336,10 @@ temperature를 0으로 설정하면 이론상 언제나 1위 토큰만 고르지
 
 ## 개념 확인 실습
 
-실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.
+장별 실습 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.
 
 :::실습 1-1 토큰 수를 먼저 예측하기
-후공정 문장 다섯 개의 토큰 수를 셉니다. 실행하기 전에 `my_ranking`에 토큰이 많을 것 같은 순서로 이름을 적습니다. `token_count()`는 예제 1-1의 `tokenizer`로 토큰 수를 세어 돌려주도록 작성합니다. 예측과 다른 문장의 이유를 BPE로 한 문장씩 설명하면 끝납니다. 힌트: `tokenizer.encode()`가 돌려주는 목록의 길이가 토큰 수입니다.
+후공정 문장 다섯 개의 토큰 수를 셉니다. 실행하기 전에 `my_ranking`에 토큰이 많을 것 같은 순서로 이름을 적습니다. `token_count()`는 예제 1-1의 `tokenizer`로 토큰 수를 세어 돌려주도록 작성합니다. 코드의 작은 입력 검사를 통과하고, 예측과 다른 문장의 이유를 BPE로 한 문장씩 설명합니다. 힌트: `tokenizer.encode()`가 돌려주는 목록의 길이가 토큰 수입니다.
 
 ```python
 sentences = {
@@ -363,6 +356,8 @@ def token_count(text):
     return None  # TODO: tokenizer로 text의 토큰 수를 세어 돌려줍니다
 
 
+assert sorted(my_ranking) == sorted(sentences), '다섯 문장의 예상 순서를 하나씩 적습니다.'
+assert token_count('') == 0 and token_count('175') == 3, '이 토크나이저의 토큰 수를 반환합니다.'
 counts = {name: token_count(sentence) for name, sentence in sentences.items()}
 for name, sentence in sentences.items():
     print(f'{name}: {len(sentence)}자, {counts[name]}토큰')
@@ -396,7 +391,7 @@ print('실제 순서:  ', sorted(counts, key=counts.get, reverse=True))
 print('\n숫자와 단위:', ' | '.join(tokenizer.decode([token_id]) for token_id in tokenizer.encode(sentences['숫자와 단위'])))
 ```
 
-숫자와 단위가 많은 문장은 숫자가 한 자리씩 나뉘고, " 온", " 승"처럼 앞에 공백이 붙은 한글 글자가 바이트 조각 2개로 나뉘어 글자 수보다 토큰이 조금 적은 정도입니다. 한국어 문장은 글자 수가 영어 문장의 절반 남짓인데 토큰은 두 배입니다. 파이썬 코드는 영어 낱말과 자주 쓰는 기호 조합(".id", "(chip")이 토큰 하나로 묶여 있어 글자 수에 비해 토큰이 가장 적습니다.
+"숫자와 단위" 문장은 39자, 31토큰입니다. 숫자가 한 자리씩 나뉘고, 앞에 공백이 있는 " 온", " 승"도 각각 바이트 조각으로 나뉩니다. 영어 문장은 62자에 14토큰(자당 약 0.23토큰)으로 다섯 문장 중 문자 수 대비 비율이 가장 낮습니다. 파이썬 코드는 39자에 12토큰(자당 약 0.31토큰)으로 토큰 수 자체가 가장 적습니다.
 :::
 :::
 
@@ -410,6 +405,9 @@ def top_p_filter(probabilities, p):
 
 
 my_guess = {'T=1.0, p=0.5': None, 'T=1.0, p=0.9': None, 'T=0.3, p=0.9': None}  # TODO: 남는 후보 수를 예측해 적습니다
+
+assert all(isinstance(guess, int) and guess > 0 for guess in my_guess.values()), '후보 수를 먼저 예측합니다.'
+assert top_p_filter(torch.tensor([0.5, 0.25, 0.15, 0.10]), 0.8) == [0, 1, 2], '임계값을 처음 넘는 후보까지 포함합니다.'
 
 for temperature, p in [(1.0, 0.5), (1.0, 0.9), (0.3, 0.9)]:
     kept = top_p_filter(torch.softmax(logits / temperature, dim=-1), p)
@@ -446,17 +444,17 @@ T=1.0에서는 1위의 확률이 7.4%밖에 되지 않아, 누적 확률 0.5를 
 **1.** LLM에 사내 규정의 숫자를 물었더니 그럴듯한 숫자를 답했습니다. 응답을 만드는 과정의 네 단계에 비추어, 이 숫자를 그대로 믿으면 안 되는 이유를 설명해 보세요.
 
 :::정답
-네 단계(토큰으로 나누기, 확률 계산, 하나 뽑기, 이어 붙이기) 어디에도 규정을 찾아보는 단계가 없습니다. 모델은 학습한 글의 패턴에 따라 그럴듯한 숫자 토큰을 뽑았을 뿐입니다. 사내 규정은 학습한 글에 없으므로, 숫자가 맞는지는 규정 문서와 대조해야 알 수 있습니다.
+네 단계(토큰으로 나누기, 확률 계산, 하나 선택하기, 이어 붙이기) 어디에도 규정을 찾아보는 단계가 없습니다. 모델은 학습한 글의 패턴에 따라 문맥과 연결되는 숫자 토큰을 생성했습니다. 숫자가 맞는지는 규정 문서와 대조해야 알 수 있습니다.
 :::
 
-**2.** 다음 중 BPE 토크나이저에서 같은 뜻의 한국어 문장이 영어 문장보다 토큰이 많은 이유로 가장 알맞은 것은 무엇입니까?
+**2.** 예제 1-1에서 같은 뜻의 한국어 문장이 영어 문장보다 토큰이 많은 이유로 가장 알맞은 것은 무엇입니까?
 
 - A. 한국어는 문법이 복잡해서 모델이 더 많이 계산해야 한다
-- B. 학습 데이터에 한국어가 적게 나와 한국어 조각이 덜 합쳐졌다
+- B. 이 토크나이저의 어휘에는 한국어 문장의 조각을 합칠 규칙이 상대적으로 적다
 - C. 토크나이저가 한국어를 영어로 번역한 뒤 나눈다
 
 :::정답
-**B.** BPE는 학습 데이터에서 자주 붙어 나온 조각을 합쳐 어휘를 만듭니다. 영어 낱말은 자주 나와 통째로 토큰이 되고, 한국어는 적게 나와 여러 조각으로 남습니다. 바이트 단위 BPE에서는 한글 한 글자가 바이트 조각 여러 개가 되기도 합니다.
+**B.** BPE는 토크나이저 학습 데이터에서 자주 붙어 나온 조각을 합칩니다. 같은 텍스트의 토큰 수는 사용하는 토크나이저의 어휘와 합치기 규칙을 확인해야 알 수 있습니다.
 :::
 
 **3.** 예제 1-1에서 "칩"은 토큰 하나였지만 " 칩"(앞에 공백)은 토큰 2개였습니다. 왜 이런 차이가 생깁니까?
@@ -503,3 +501,6 @@ top-k는 어느 자리에서나 후보 10개를 남깁니다. 1위의 확률이 
 - Holtzman, A. 외 (2020). The Curious Case of Neural Text Degeneration. ICLR 2020.
 - He, H. (2025). Defeating Nondeterminism in LLM Inference. Thinking Machines Lab.
 - Anthropic. Claude API 문서: 모델 이전 안내, API 버전 2026-10-21 이전 안내(2026-11 확인).
+
+- [OpenAI, Chat Completions API](https://developers.openai.com/api/reference/resources/chat)
+- [Anthropic, Haiku 5.5 이전 안내](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide)

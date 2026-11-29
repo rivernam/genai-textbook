@@ -1,8 +1,8 @@
-"""원고(Markdown)에서 장 노트북, 프로젝트 노트북, 풀이 노트북을 만든다. build.py 가 이 모듈을 쓴다.
+"""원고(Markdown)에서 장별 실습 노트북, 프로젝트 노트북, 풀이 노트북을 만든다. build.py 가 이 모듈을 쓴다.
 
-장 노트북(노트북/NN_장제목.ipynb)은 공유한다. 준비 셀, 예제 셀, 실습 빈칸 셀만 담는다.
+장별 실습 노트북(노트북/NN_장제목.ipynb)은 공유한다. 준비 셀, 예제 셀, 실습 빈칸 셀만 담는다.
 개념 설명은 HTML 교재에 있고, 노트북에는 상자마다 짧은 안내만 둔다.
-관통 프로젝트(:::실습 P3)는 장 노트북에 넣지 않고 프로젝트 노트북(노트북/프로젝트_3.ipynb)으로 만든다.
+통합 실습 프로젝트(:::실습 P3)는 장별 실습 노트북에 넣지 않고 프로젝트 노트북(노트북/프로젝트_3.ipynb)으로 만든다.
 K단계 프로젝트 노트북은 앞 단계들의 풀이 코드에서 시작한다.
 풀이 노트북(작업/풀이/<이름>_풀이.ipynb)은 공유하지 않는다. 실습 빈칸 대신 풀이 코드를 넣은 것으로,
 tools/run_nb.py 로 실행해 예제와 풀이의 실제 실행 결과를 얻는 데 쓴다.
@@ -30,7 +30,7 @@ QUOTED = ('요점', '주의', '보충')          # 노트북에서 인용 블록
 
 
 def notebook_name(manuscript_path):
-    """장 노트북 이름. 원고 '01_LLM은_어떻게_글을_만드는가.md' → '01_LLM은_어떻게_글을_만드는가.ipynb'."""
+    """장별 실습 노트북 이름. 원고 '01_LLM은_어떻게_글을_만드는가.md' → '01_LLM은_어떻게_글을_만드는가.ipynb'."""
     return f'{Path(manuscript_path).stem}.ipynb'
 
 
@@ -63,17 +63,21 @@ def parse(text):
       section: 상자가 든 절(## 제목)
       guide: 코드 밖의 글
       cells: [(역할, 순서, 코드)]. 역할은 '예제', '실습'(빈칸), '풀이'
+      tabs: 탭에 속하는 (역할, 셀 순서)와 탭 이름
     """
     chapter_title, section, boxes = '', '', []
     stack, box, in_fence, code_lines, role = [], None, False, None, None
-    counters = {}
+    counters, tab_name = {}, ''
     for line in text.split('\n'):
         stripped = line.strip()
         if code_lines is not None:                 # 상자 안의 파이썬 코드 블록
             if stripped == '```':
                 key = (role, box['code'])
                 counters[key] = counters.get(key, -1) + 1
-                box['cells'].append((role, counters[key], '\n'.join(code_lines)))
+                index = counters[key]
+                box['cells'].append((role, index, '\n'.join(code_lines)))
+                if tab_name:
+                    box['tabs'][role, index] = tab_name
                 code_lines = None
             else:
                 code_lines.append(line)
@@ -97,7 +101,9 @@ def parse(text):
                 kind, _, rest = body.partition(' ')
                 if kind in BOX_KINDS and box is None:
                     code, _, title = rest.strip().partition(' ')
-                    box = dict(kind=kind, code=code, title=title.strip(), section=section, guide=[], cells=[])
+                    box = dict(kind=kind, code=code, title=title.strip(), section=section, guide=[], cells=[], tabs={})
+                elif box and kind == '탭':
+                    tab_name = rest.strip()
                 elif box and kind != '풀이' and not in_solution:
                     box['guide'].append(line)
                 stack.append(kind)
@@ -107,6 +113,8 @@ def parse(text):
                     box['guide'] = '\n'.join(box['guide']).strip()
                     boxes.append(box)
                     box = None
+                elif box and kind == '탭':
+                    tab_name = ''
                 elif box and kind != '풀이' and '풀이' not in stack:
                     box['guide'].append(line)
             continue
@@ -188,7 +196,7 @@ def to_notebook_markdown(text):
 
 
 def setup_text(templates, chapter):
-    """준비.md를 읽고, 준비 코드를 준비 (2) 셀에 끼워 넣는다.
+    """준비.md를 읽고, 준비 코드를 준비 코드 셀에 끼워 넣는다.
 
     준비 코드는 모든 장에 공통인 준비_공통.py 와, 그 장에만 필요한 준비_<NN>.py(있을 때만)를 이어 붙인 것이다.
     """
@@ -221,10 +229,29 @@ def load_outputs(executed_path):
         tags = cell.get('metadata', {}).get('tags', [])
         if cell.cell_type != 'code' or not tags:
             continue
+        if any(output.output_type == 'error' for output in cell.outputs):
+            continue
+        if cell.execution_count is None and not cell.outputs:
+            continue
         # 표준 오류(경고, 진행 표시줄)는 싣지 않는다. 코드가 print로 출력한 것만 실행 결과다
         text = ''.join(output.get('text', '') for output in cell.outputs
                        if output.output_type == 'stream' and output.get('name') != 'stderr')
-        outputs[tags[0]] = (cell.source.strip(), text.rstrip('\n'))
+        text = text.rstrip('\n')
+        if text.startswith('[미실행]') or text in {
+            'Anthropic을 쓰지 않으므로 건너뜁니다.',
+            'OpenAI 호환 API를 쓰지 않으므로 건너뜁니다.',
+            'GPU가 없어 건너뜁니다. GPU가 있는 환경에서 실행합니다',
+        }:
+            continue
+        outputs[tags[0]] = (cell.source.strip(), text)
+    return outputs
+
+
+def load_current_outputs(root, name):
+    """개정 후 검증 결과를 우선하고, 기존 실행 기록은 그대로 읽는다."""
+    work = Path(root) / '작업'
+    outputs = load_outputs(work / '실행결과' / name)
+    outputs.update(load_outputs(work / '실행결과_개정' / name))
     return outputs
 
 
@@ -237,7 +264,7 @@ def fresh_output(outputs, tag, source):
 
 
 def box_cells(box, outputs, solution):
-    """상자 하나를 안내 셀과 코드 셀로 만든다. 장 노트북은 빈칸 셀을, 풀이 노트북은 풀이 셀을 넣는다."""
+    """상자 하나를 안내 셀과 코드 셀로 만든다. 장별 실습 노트북은 빈칸 셀을, 풀이 노트북은 풀이 셀을 넣는다."""
     head = f'## {box["kind"]} {box["code"]}. {plain(box["title"])}'
     if box['section']:
         head += f'\n\n교재의 절: "{box["section"]}"'
@@ -247,6 +274,9 @@ def box_cells(box, outputs, solution):
     for role, index, source in box['cells']:
         if (role == '실습' and solution) or (role == '풀이' and not solution):
             continue
+        tab = box['tabs'].get((role, index))
+        if tab:
+            cells.append(new_markdown_cell(f'**{plain(tab)}**'))
         cell = new_code_cell(source)
         tag = tag_of(role, box['code'], index)
         cell.metadata['tags'] = [tag]
@@ -270,12 +300,12 @@ def chapter_boxes(text):
 
 
 def has_cells(text):
-    """장 노트북을 만들 코드가 있으면 True. 관통 프로젝트 상자의 코드는 세지 않는다."""
+    """장별 실습 노트북을 만들 코드가 있으면 True. 통합 실습 프로젝트 상자의 코드는 세지 않는다."""
     return any(box['cells'] for box in chapter_boxes(text))
 
 
 def chapter_notebook(text, setup_text, outputs=None, html_name='', solution=False):
-    """장 노트북(solution=False) 또는 풀이 노트북(solution=True)을 만든다."""
+    """장별 실습 노트북(solution=False) 또는 풀이 노트북(solution=True)을 만든다."""
     title, _ = parse(text)
     if solution:
         intro = f'# {title} (풀이)\n\n검증용 풀이 노트북입니다. 공유하지 않습니다.'
@@ -296,10 +326,13 @@ def project_notebook(step, steps, setup_text, outputs=None, solution=False):
     """
     box, html_name = steps[step]
     if solution:
-        intro = f'# 관통 프로젝트 {step}단계 (풀이)\n\n검증용 풀이 노트북입니다. 공유하지 않습니다.'
+        intro = f'# 통합 실습 프로젝트 {step}단계 (풀이)\n\n검증용 풀이 노트북입니다. 공유하지 않습니다.'
     else:
-        intro = (f'# 관통 프로젝트 {step}단계: {plain(box["title"])}\n\n과제 설명은 HTML 교재 `{html_name}`의 '
+        intro = (f'# 통합 실습 프로젝트 {step}단계: {plain(box["title"])}\n\n과제 설명은 HTML 교재 `{html_name}`의 '
                  f'"실습 {box["code"]}" 상자에 있습니다. 위에서부터 차례로 실행합니다.')
+    if step > 1 and not solution:
+        intro += (' 앞 단계 풀이의 첫 셀이 참고용으로 포함됩니다. 현재 단계의 예제와 실습에 쓰는 '
+                  '함수는 이 노트북의 준비 코드로 실행할 수 있습니다.')
     cells = [new_markdown_cell(intro)] + setup_cells(setup_text)
     for earlier in sorted(number for number in steps if number < step):
         earlier_box = steps[earlier][0]
