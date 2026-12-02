@@ -50,3 +50,34 @@ def test_merge_keeps_old_outputs_of_unchanged_cells():
     merged = run_nb.merge_outputs(fresh, ran, executed, stale)
     texts = [made.outputs[0]['text'] if made.outputs else None for made in merged.cells if made.cell_type == 'code']
     assert texts == ['준비 새 출력', '1-1 옛 출력', '1-2 새 출력', '1-3 옛 출력', None]
+
+
+ENV = {'OPENAI_BASE_URL': 'https://llm.inside.example/v1', 'LLM_MODEL_SMALL': 'corp-small-7b',
+       'OPENAI_API_KEY': 'sk-secret', 'LLM_MASK': 'corp-small-7b-20261101'}
+
+
+def test_secrets_cover_url_host_model_key_and_extra_values():
+    secrets = dict(run_nb.secrets_from_env(ENV))
+    assert secrets['https://llm.inside.example/v1'] == secrets['llm.inside.example'] == '<사내 API 주소>'
+    assert secrets['corp-small-7b'] == '<사내 모델>' and secrets['sk-secret'] == '<API 키>'
+    assert secrets['corp-small-7b-20261101'] == '<사내 정보>'
+
+
+def test_mask_notebook_hides_values_in_stream_error_and_data():
+    made = cell('x', '예제:1-1:0', '모델: corp-small-7b-20261101, 주소 https://llm.inside.example/v1\n')
+    made.outputs.append(new_output('error', ename='APIError', evalue='llm.inside.example 응답 없음',
+                                   traceback=['Connect to https://llm.inside.example/v1 failed']))
+    made.outputs.append(new_output('execute_result', data={'text/plain': "'corp-small-7b'"}))
+    notebook = new_notebook(cells=[made])
+    secrets = run_nb.secrets_from_env(ENV)
+    run_nb.mask_notebook(notebook, secrets)
+    assert run_nb.leaks(notebook, secrets) == []
+    stream, error, result = notebook.cells[0].outputs
+    assert stream.text == '모델: <사내 정보>, 주소 <사내 API 주소>\n'
+    assert error.evalue == '<사내 API 주소> 응답 없음'
+    assert error.traceback == ['Connect to <사내 API 주소> failed']
+    assert result.data['text/plain'] == "'<사내 모델>'"
+
+
+def test_no_secrets_when_env_is_empty():
+    assert run_nb.secrets_from_env({}) == []

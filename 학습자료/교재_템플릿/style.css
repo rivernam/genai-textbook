@@ -173,7 +173,8 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 
 .result { margin: 0 0 1.1rem; border-left: 4px solid var(--teal); }
 .result::before { content: "실행 결과"; display: block; font-size: 0.8rem; font-weight: 600; color: var(--teal); padding: 0 0 0.25rem 0.8rem; }
-.result .codehilite, .result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
+.result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
+.result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 

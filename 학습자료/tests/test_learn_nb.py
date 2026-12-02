@@ -222,3 +222,13 @@ def test_project_notebook_takes_only_first_solution_cell_of_earlier_steps():
     steps = {1: (first, '01_시험.html'), 2: (second, '02_둘째.html')}
     assert code_of(learn_nb.project_notebook(2, steps, SETUP)) == ['import llm', "step1 = 'ok'", 'step2 = None']
     assert code_of(learn_nb.project_notebook(1, steps, SETUP, solution=True))[-2:] == ["step1 = 'ok'", 'run = step1  # 배치 실행']
+
+
+def test_run_by_is_read_from_cell_metadata(tmp_path):
+    path = executed_file(tmp_path, "print('가')", '가\n')
+    notebook = nbformat.read(path, as_version=4)
+    notebook.cells[0].metadata['run_by'] = 'openai'
+    nbformat.write(notebook, path)
+    outputs = learn_nb.load_outputs(path)
+    assert learn_nb.run_by(outputs, '예제:1-1:0') == 'openai'
+    assert learn_nb.fresh_output(outputs, '예제:1-1:0', "print('가')") == '가'

@@ -212,7 +212,10 @@ def setup_cells(setup_text):
 
 
 def load_outputs(executed_path):
-    """실행한 노트북에서 {태그: (코드, 출력 글)}을 읽는다. 파일이 없으면 빈 사전."""
+    """실행한 노트북에서 {태그: (코드, 출력 글, 실행한 API)}을 읽는다. 파일이 없으면 빈 사전.
+
+    실행한 API는 run_nb.py가 사내 OpenAI 호환 API로 실행한 셀에 적는 'openai'이고, 없으면 None이다.
+    """
     executed_path = Path(executed_path)
     if not executed_path.exists():
         return {}
@@ -224,8 +227,14 @@ def load_outputs(executed_path):
         # 표준 오류(경고, 진행 표시줄)는 싣지 않는다. 코드가 print로 출력한 것만 실행 결과다
         text = ''.join(output.get('text', '') for output in cell.outputs
                        if output.output_type == 'stream' and output.get('name') != 'stderr')
-        outputs[tags[0]] = (cell.source.strip(), text.rstrip('\n'))
+        outputs[tags[0]] = (cell.source.strip(), text.rstrip('\n'), cell.metadata.get('run_by'))
     return outputs
+
+
+def run_by(outputs, tag):
+    """그 셀을 실행한 API('openai' 또는 None)."""
+    found = outputs.get(tag)
+    return found[2] if found and len(found) > 2 else None
 
 
 def fresh_output(outputs, tag, source):

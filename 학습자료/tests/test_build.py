@@ -325,3 +325,8 @@ def test_project_results_come_from_project_run(tmp_path):
     build.build(root)
     page = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
     assert '프로젝트 출력' in page.split('id="실습-P3"')[1].split('</section>')[0]
+
+
+def test_inhouse_result_box_is_marked():
+    assert 'class="result inhouse"' in '\n'.join(build.result_markup('가', 'openai'))
+    assert 'class="result"' in '\n'.join(build.result_markup('가'))

@@ -1,4 +1,4 @@
-﻿"""노트북을 실행해 결과가 든 사본을 작업 폴더에 저장한다.
+"""노트북을 실행해 결과가 든 사본을 작업 폴더에 저장한다.
 
 사용법: python tools/run_nb.py <노트북 이름> [--changed] [--skip 예제번호,예제번호] [--also 예제번호]
 예:     python tools/run_nb.py 01_LLM은_어떻게_글을_만드는가_풀이.ipynb
@@ -15,9 +15,17 @@
 바뀐 셀이 쓰지 않는 예제(요금이 큰 모델 비교 등)를 건너뛴다. 건너뛴 예제의 변수는 만들어지지 않는다.
 --also 는 코드가 바뀌지 않았어도 결과를 새로 넣을 예제 번호다. 같은 대화를 이어 가는 예제에서 셀 하나를
 고치거나 더했을 때, 그 예제의 모든 셀을 한 번의 실행 결과로 맞추려고 쓴다.
+
+LLM_PROVIDER=openai(사내 OpenAI 호환 API)로 실행하면, 저장하기 전에 출력에서 사내 정보를 가린다.
+OPENAI_BASE_URL(주소와 호스트), LLM_MODEL_SMALL/DEFAULT/LARGE(모델 이름), API 키 값, 그리고 LLM_MASK에
+쉼표로 적은 값(서버가 응답에 돌려주는 실제 모델 이름처럼 환경 변수와 다른 값)을 자리 표시로 바꾼다.
+가린 뒤에도 남은 값이 있으면 저장하지 않고 멈춘다. 이번 실행으로 결과가 바뀐 셀에는 metadata의 run_by에
+'openai'를 적어, 교재가 그 결과 상자에 "사내 OpenAI 호환 API" 표시를 붙이게 한다.
 """
 import copy
+import os
 import shutil
+from urllib.parse import urlparse
 import sys
 from pathlib import Path
 
@@ -25,6 +33,69 @@ import nbformat
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parents[1]
+
+MASKS = {'OPENAI_BASE_URL': '<사내 API 주소>', 'LLM_MODEL_SMALL': '<사내 모델>', 'LLM_MODEL_DEFAULT': '<사내 모델>',
+         'LLM_MODEL_LARGE': '<사내 모델>', 'OPENAI_API_KEY': '<API 키>', 'ANTHROPIC_API_KEY': '<API 키>'}
+
+
+def secrets_from_env(env):
+    """가릴 (값, 자리 표시) 목록. 긴 값부터 바꿔야 주소 안의 호스트가 먼저 바뀌지 않는다."""
+    pairs = {}
+    for name, placeholder in MASKS.items():
+        value = env.get(name, '').strip()
+        if value:
+            pairs[value] = placeholder
+            if name == 'OPENAI_BASE_URL' and urlparse(value).hostname:
+                pairs[urlparse(value).hostname] = placeholder
+    for value in env.get('LLM_MASK', '').split(','):
+        if value.strip():
+            pairs[value.strip()] = '<사내 정보>'
+    return sorted(pairs.items(), key=lambda pair: -len(pair[0]))
+
+
+def mask_text(text, secrets):
+    for value, placeholder in secrets:
+        text = text.replace(value, placeholder)
+    return text
+
+
+def _texts(output):
+    """출력 하나에서 글이 든 칸의 (부모, 키) 목록."""
+    places = []
+    if 'text' in output:
+        places.append((output, 'text'))
+    if 'evalue' in output:
+        places.append((output, 'evalue'))
+    for index in range(len(output.get('traceback', []))):
+        places.append((output['traceback'], index))
+    for key in output.get('data', {}):
+        if key.startswith('text/') or key == 'application/json':
+            places.append((output['data'], key))
+    return places
+
+
+def mask_notebook(notebook, secrets):
+    """모든 코드 셀의 출력에서 사내 정보를 가린다."""
+    for cell in notebook.cells:
+        for output in cell.get('outputs', []):
+            for parent, key in _texts(output):
+                value = parent[key]
+                parent[key] = (mask_text(value, secrets) if isinstance(value, str)
+                               else [mask_text(part, secrets) for part in value] if isinstance(value, list)
+                               else value)
+    return notebook
+
+
+def leaks(notebook, secrets):
+    """가린 뒤에도 출력에 남은 값의 자리 표시 목록(값 자체는 화면에 찍지 않는다)."""
+    found = set()
+    for cell in notebook.cells:
+        for output in cell.get('outputs', []):
+            for parent, key in _texts(output):
+                value = parent[key]
+                text = value if isinstance(value, str) else ''.join(map(str, value))
+                found |= {placeholder for secret, placeholder in secrets if secret in text}
+    return sorted(found)
 
 
 def tag_of(cell):
@@ -97,6 +168,16 @@ def main():
         print(f'{name}: 바뀐 셀 {len(stale)}개의 결과를 새로 넣음 {stale}')
     else:
         execute(notebook)
+    if os.environ.get('LLM_PROVIDER', 'anthropic').strip().lower() == 'openai':
+        secrets = secrets_from_env(os.environ)
+        mask_notebook(notebook, secrets)
+        if leaks(notebook, secrets):
+            print(f'{name}: 출력에 사내 정보가 남아 저장하지 않습니다: {leaks(notebook, secrets)}')
+            sys.exit(1)
+        ran_tags = {tag_of(cell) for cell in ran.cells if tag_of(cell)}
+        for cell in notebook.cells:
+            if tag_of(cell) in ran_tags:
+                cell.metadata['run_by'] = 'openai'
     nbformat.write(notebook, out_dir / name)
     errors = [(index, output.get('ename'), output.get('evalue', '')[:200])
               for index, cell in enumerate(ran.cells) if cell.cell_type == 'code'
