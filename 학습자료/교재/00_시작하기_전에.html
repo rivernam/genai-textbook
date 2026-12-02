@@ -481,7 +481,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <tr>
 <td>3</td>
 <td>사내 문서를 검색해 근거를 붙여 답합니다</td>
-<td>7, 8장</td>
+<td>8장(7장의 검색을 씁니다)</td>
 </tr>
 <tr>
 <td>4</td>
@@ -549,7 +549,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </tr>
 </tbody>
 </table></div>
-<p>모델 이름은 설정하지 않아도 됩니다. <code>llm.py</code>에 소형 <code>claude-haiku-5-5</code>, 기본 <code>claude-sonnet-5-5</code>, 대형 <code>claude-opus-5-5</code>가 들어 있습니다(2026-11 확인).</p>
+<p><code>LLM_PROVIDER</code>는 설정하지 않습니다. 이 값이 비어 있으면 <code>llm.py</code>는 Anthropic API로 요청을 보냅니다. 모델 이름도 설정하지 않아도 됩니다. <code>llm.py</code>에 소형 <code>claude-haiku-5-5</code>, 기본 <code>claude-sonnet-5-5</code>, 대형 <code>claude-opus-5-5</code>가 들어 있습니다(2026-11 확인).</p>
 </div>
 <div class="tab" data-tab="사내 API(OpenAI 호환)">
 <div class="table-wrap"><table>
@@ -603,7 +603,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <span class="n">setx</span> <span class="n">OPENAI_API_KEY</span> <span class="s2">"사내_API_키"</span>
 </code></pre></div>
 
-<p>환경 변수를 미리 설정하지 못했다면 노트북의 "준비 (1)" 셀이 키, 주소, 모델 이름을 물어봅니다. 입력한 값은 화면에 보이지 않고 노트북 파일에도 저장되지 않습니다. 이 값은 커널이 살아 있는 동안만 쓰이므로, 노트북을 새로 열거나 커널을 다시 시작하면 다시 입력합니다. 단, 사내 API를 쓰려면 <code>LLM_PROVIDER=openai</code>만은 Jupyter를 시작하기 전에 설정해야 합니다. "준비 (1)" 셀이 이 값을 보고 어떤 값을 물을지 정하기 때문입니다. 이 값이 없으면 <code>llm.py</code>는 Anthropic API로 요청을 보냅니다.</p>
+<p>환경 변수를 미리 설정하지 못했다면 노트북의 "준비 (1)" 셀이 키, 주소, 모델 이름을 물어봅니다. 입력한 값은 화면에 보이지 않고 노트북 파일에도 저장되지 않습니다. 이 값은 커널이 살아 있는 동안만 쓰이므로, 노트북을 새로 열거나 커널을 다시 시작하면 다시 입력합니다. 단, 사내 API를 쓰려면 <code>LLM_PROVIDER=openai</code>만은 Jupyter를 시작하기 전에 설정해야 합니다. "준비 (1)" 셀이 이 값을 보고 어떤 값을 물을지 정하기 때문입니다.</p>
 <h2 id="연결-확인">연결 확인</h2>
 <div class="gist">
 <p>노트북 첫머리의 "준비 (1)", "준비 (2)" 셀을 차례로 실행해 마지막 줄에 모델의 응답이 나오면 연결된 것입니다. 오류가 나면 오류 문구로 원인을 찾습니다.</p>
@@ -668,7 +668,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <div class="gist">
 <p>몇몇 장은 PC에서 공개 모델이나 임베딩 모델을 실행하므로, 패키지를 더 설치하고 처음 한 번 모델 파일을 내려받습니다. 사내에서는 사내 Hugging Face 프록시에서 내려받습니다.</p>
 </div>
-<p>Anthropic API는 토큰마다의 확률을 돌려주지 않고, 어느 API도 모델 내부의 계산이나 학습 과정은 보여 주지 않습니다. 그래서 확률과 학습을 다루는 1, 2, 6, 11, 12장의 일부 예제는 공개 LLM인 Qwen2.5-0.5B-Instruct(파라미터 약 5억 개)를 PC에서 실행합니다. 3, 13, 14장은 토큰 수를 세는 데 그 모델의 토크나이저(1장)만 씁니다. 7~10장은 <span class="term" tabindex="0" data-def="글을 입력받아 임베딩을 출력하는 모델. 글을 생성하지 않는다">임베딩 모델</span>(embedding model)을 PC에서 실행합니다(7장). 장 노트북의 "준비 (2)" 셀 안에 <code># 설치:</code>로 시작하는 주석이 있으면 그 명령을 터미널에서 실행하고 커널을 다시 시작합니다.</p>
+<p>Anthropic API는 토큰마다의 확률을 돌려주지 않고, 어느 API도 모델 내부의 계산이나 학습 과정은 보여 주지 않습니다. 그래서 확률과 학습을 다루는 1, 2, 6, 11, 12장의 일부 예제는 공개 LLM인 Qwen2.5-0.5B-Instruct를 PC에서 실행합니다. 파라미터(모델 내부의 숫자, 1장)가 약 5억 개인 작은 모델입니다. 3, 13, 14장은 토큰 수를 세는 데 그 모델의 토크나이저(1장)만 씁니다. 7~10장은 <span class="term" tabindex="0" data-def="글을 입력받아 임베딩을 출력하는 모델. 글을 생성하지 않는다">임베딩 모델</span>(embedding model)을 PC에서 실행합니다(7장). 장 노트북의 "준비 (2)" 셀 안에 <code># 설치:</code>로 시작하는 주석이 있으면 그 명령을 터미널에서 실행하고 커널을 다시 시작합니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -706,7 +706,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <tr>
 <td>11</td>
 <td><code>transformers torch peft</code></td>
-<td>Qwen2.5-0.5B-Instruct. 실습 11-3은 GPU가 있는 환경에서 Qwen2.5-1.5B-Instruct</td>
+<td>Qwen2.5-0.5B-Instruct. 실습 11-3은 GPU(graphics processing unit)가 있는 환경에서 Qwen2.5-1.5B-Instruct</td>
 </tr>
 <tr>
 <td>12</td>
@@ -714,8 +714,13 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <td>Qwen2.5-0.5B-Instruct</td>
 </tr>
 <tr>
-<td>4, 5, 15</td>
+<td>4, 5</td>
 <td>없음</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>15</td>
+<td>없음. 관통 프로젝트 6단계만 <code>pypdf beautifulsoup4</code></td>
 <td>없음</td>
 </tr>
 </tbody>

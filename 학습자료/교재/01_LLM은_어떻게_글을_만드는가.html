@@ -462,18 +462,18 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>LLM(large language model)의 응답은 어딘가에서 찾아 온 답이 아니라, 모델이 토큰을 하나씩 골라 이어 붙인 글입니다. 이 장은 글이 토큰으로 나뉘고, 다음 토큰의 확률이 계산되고, 그중 하나가 뽑히는 과정을 차례로 설명합니다.</p>
 <h2 id="학습-목표">학습 목표</h2>
 <ol>
-<li>LLM이 응답을 만드는 과정을 "토큰으로 나누기, 다음 토큰의 확률 계산, 하나 뽑기, 이어 붙이기"의 반복으로 설명할 수 있습니다. 이 과정에 사실을 찾아보는 단계가 없다는 것도 설명할 수 있습니다.</li>
+<li>LLM이 응답을 만드는 과정을, 입력을 토큰으로 나눈 뒤 "다음 토큰의 확률 계산, 하나 뽑기, 이어 붙이기"를 되풀이하는 과정으로 설명할 수 있습니다. 이 과정에 사실을 찾아보는 단계가 없다는 것도 설명할 수 있습니다.</li>
 <li>토크나이저가 BPE(byte pair encoding)로 어휘를 만드는 방법을 설명하고, 같은 뜻의 한국어 문장이 영어 문장보다 토큰이 많은 이유를 설명할 수 있습니다.</li>
 <li>모델이 어휘 전체에 대한 logit을 내고 softmax로 확률 분포를 만드는 과정을 설명할 수 있습니다.</li>
 <li>같은 질문에 응답이 매번 다른 이유를 샘플링으로 설명하고, temperature와 top-p가 확률 분포를 어떻게 바꾸는지 계산으로 보일 수 있습니다.</li>
 </ol>
-<p>예제 1-1~1-3은 PC에서 공개 LLM인 Qwen2.5-0.5B-Instruct(파라미터 약 5억 개)를 실행합니다. API로 제공되는 모델은 토큰마다의 확률을 돌려주지 않으므로, 확률을 직접 보려면 PC에서 실행하는 모델이 필요합니다. 예제 1-4만 API(application programming interface)로 모델을 호출합니다. 생성한 문장과 소수점 아래 숫자는 PC, 라이브러리 버전, 실행할 때마다 교재와 다를 수 있습니다.</p>
+<p>예제 1-1~1-3은 PC에서 공개 LLM인 Qwen2.5-0.5B-Instruct(파라미터 약 5억 개, 파라미터는 "토큰에서 점수까지"에서 설명합니다)를 실행합니다. Anthropic API(application programming interface)는 토큰마다의 확률을 돌려주지 않고, OpenAI API는 토큰마다 확률이 높은 후보를 20개까지만 돌려줍니다(<code>top_logprobs</code>, 2026-12 확인). 어휘 전체의 확률 분포를 보려면 PC에서 실행하는 모델이 필요합니다. 예제 1-4만 API로 모델을 호출합니다. 생성한 문장과 소수점 아래 숫자는 PC, 라이브러리 버전, 실행할 때마다 교재와 다를 수 있습니다.</p>
 <h2 id="LLM이-응답을-만드는-과정">LLM이 응답을 만드는 과정</h2>
 <div class="gist">
 <p>LLM은 입력 끝에 올 토큰 하나를 확률로 고르고, 그 토큰을 붙여 다시 다음 토큰을 고르는 일을 되풀이해 응답을 만듭니다. 이 반복 어디에도 사실을 찾아보는 단계는 없습니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="대량의 글로 학습해, 주어진 글 다음에 올 토큰을 예측하는 방식으로 글을 생성하는 모델">LLM</span>(large language model)은 대량의 글로 학습해, 주어진 글 다음에 올 내용을 예측하는 방식으로 글을 생성하는 모델입니다. 모델은 글을 글자 단위로 다루지 않고 <span class="term" tabindex="0" data-def="모델이 글을 읽고 쓰는 단위. 단어보다 작은 조각인 경우가 많고, 길이 제한과 요금을 토큰 수로 계산한다">토큰</span>(token)이라는 조각으로 나눠 다룹니다. 토큰은 단어 하나일 때도 있고, 단어의 일부나 글자 하나의 일부일 때도 있습니다(다음 절 "토큰과 토크나이저"에서 설명합니다).</p>
-<p>모델이 한 번에 하는 일은 지금까지의 토큰을 보고 다음에 올 수 있는 토큰마다 확률을 계산하는 것 하나뿐입니다. 이것을 <span class="term" tabindex="0" data-def="지금까지의 토큰을 보고 다음에 올 토큰의 확률을 계산하는 것. LLM이 글을 생성하는 방식이다">다음 토큰 예측</span>(next-token prediction)이라고 하고, 확률에 따라 토큰 하나를 뽑는 것을 <span class="term" tabindex="0" data-def="모델이 다음 토큰을 확률 분포에 따라 무작위로 뽑는 과정. 같은 입력에도 응답이 달라지는 원인이다">샘플링</span>(sampling)이라고 합니다. 응답이 300토큰이면 아래 그림의 2~4를 300번 되풀이합니다.</p>
+<p>모델이 한 번에 하는 일은 지금까지의 토큰을 보고 다음에 올 수 있는 토큰마다 확률을 계산하는 것 하나뿐입니다. 이것을 <span class="term" tabindex="0" data-def="지금까지의 토큰을 보고 다음에 올 토큰의 확률을 계산하는 것. LLM이 글을 생성하는 방식이다">다음 토큰 예측</span>(next-token prediction)이라고 하고, 확률에 따라 토큰 하나를 뽑는 것을 <span class="term" tabindex="0" data-def="모델이 다음 토큰을 확률 분포에 따라 무작위로 뽑는 과정. 같은 입력에도 응답이 달라지는 원인이다">샘플링</span>(sampling)이라고 합니다. 응답이 300토큰이면 아래 그림의 2~4를 300번 되풀이합니다. 그림의 어휘와 토큰 ID는 다음 절에서 설명합니다.</p>
 <figure>
 <svg viewBox="0 0 680 220" role="img" aria-label="입력한 글을 토큰 ID로 바꾸고, 어휘의 토큰마다 확률을 계산하고, 확률에 따라 토큰 하나를 뽑아 입력 끝에 붙인 뒤, 끝 토큰이 나오거나 최대 출력 토큰에 닿을 때까지 확률 계산부터 되풀이하는 그림">
 <rect x="10" y="14" width="150" height="84" rx="8" fill="var(--sheet)" stroke="var(--line)"/>
@@ -502,7 +502,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <polygon points="250,106 255,98 260,106" fill="var(--teal)"/>
 <text x="425" y="144" text-anchor="middle" fill="var(--ink-soft)" font-size="13">끝 토큰이 나오거나 최대 출력 토큰에 닿을 때까지 2~4를 되풀이합니다</text>
 <text x="20" y="182" fill="var(--ink)" font-size="13">예(예제 1-2): "웨이퍼를 개별 칩으로 자르는 공정을" 다음에 올 토큰의 확률</text>
-<text x="20" y="204" fill="var(--ink-soft)" font-size="13">" 위해" 7.4%, " 위한" 3.5%, " 보" 2.9%, " �" 2.5%, … 어휘의 모든 토큰에 확률이 붙습니다</text>
+<text x="20" y="204" fill="var(--ink-soft)" font-size="13">" 위해" 7.4%, " 위한" 3.5%, " 보" 2.9%, " 수행" 2.4%, … 어휘의 모든 토큰에 확률이 붙습니다</text>
 </svg>
 <figcaption>LLM이 응답을 만드는 과정. 2~4는 토큰 하나를 만들 때마다 되풀이합니다.</figcaption>
 </figure>
@@ -524,7 +524,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <figcaption>BPE의 합치기. 단계마다 가장 자주 붙어 나온 쌍(청록색 칸)을 하나의 조각으로 합칩니다. 괄호 안은 학습할 글에 나온 횟수입니다.</figcaption>
 </figure>
 
-<p>자주 나온 낱말일수록 적은 토큰으로 나뉩니다. 어휘에 없는 글자("아", "몬", "드")를 나눌 수 없는 문제는 다음 소절의 바이트 단위 BPE가 해결합니다. 실제 토크나이저는 합치기를 십수만 번 되풀이합니다(예제 1-1의 토크나이저는 151,387번).</p>
+<p>자주 나온 낱말일수록 적은 토큰으로 나뉩니다. 어휘에 없는 글자("아", "몬", "드")를 나눌 수 없는 문제는 다음 소절의 바이트 단위 BPE가 해결합니다. 실제 토크나이저는 합치기를 수만에서 십수만 번 되풀이합니다(GPT-2의 토크나이저는 50,000번, 예제 1-1의 토크나이저는 151,387번).</p>
 <p>같은 뜻의 한국어 문장에 토큰이 많은 이유도 여기에 있습니다. 어휘를 만들 때 쓴 글에 한국어가 영어보다 훨씬 적어서, 한국어 조각은 덜 합쳐진 채 남습니다.</p>
 <h3 id="바이트-단위-BPE와-한글">바이트 단위 BPE와 한글</h3>
 <p>글자에서 시작하면 어휘에 없는 글자를 나눌 수 없습니다. 그래서 GPT 계열, Llama 3, Qwen 같은 많은 LLM은 글자 대신 바이트에서 시작합니다. 이것을 <span class="term" tabindex="0" data-def="글자 대신 UTF-8 바이트에서 시작하는 BPE. 어떤 글이든 토큰으로 나눌 수 있지만, 어휘에 없는 글자는 바이트 조각 여러 개가 된다">바이트 단위 BPE</span>(byte-level BPE)라고 합니다(Radford 외, 2019). 컴퓨터는 글을 UTF-8 규칙으로 바이트에 저장하는데, 바이트는 256가지뿐이므로 모두 어휘에 넣고 시작하면 어떤 글이든 나눌 수 있습니다.</p>
@@ -574,7 +574,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 </div>
 </section>
 <p>한국어 문장은 영어 문장의 절반 길이인데 토큰은 더 많습니다. 손으로 따라간 예와 달리 실제 토크나이저에서 "다이싱"은 토큰 3개인데, 이 어휘를 만든 글에 "다이싱"이 합쳐질 만큼 자주 나오지 않았다는 뜻입니다.</p>
-<p>토크나이저는 모델마다 따로 있어서 같은 글도 모델에 따라 토큰 수가 다릅니다. Anthropic은 Claude Opus 4.7부터 새 토크나이저를 쓰는데, 같은 글이 이전 모델보다 토큰으로 1~1.35배가 된다고 안내합니다(2026-11 확인). Claude의 토크나이저는 공개되어 있지 않아서, 토큰 수는 API의 토큰 세기 기능으로 셉니다(5장 "LLM API"에서 다룹니다).</p>
+<p>토크나이저는 모델마다 따로 있어서 같은 글도 모델에 따라 토큰 수가 다릅니다. Anthropic은 Claude Opus 4.7부터 새 토크나이저를 쓰는데, 같은 글의 토큰 수가 이전 모델보다 약 30% 많고 늘어나는 정도는 글의 내용에 따라 다르다고 안내합니다(2026-12 확인). Claude의 토크나이저는 공개되어 있지 않아서, 토큰 수는 API의 토큰 세기 기능으로 셉니다(5장 "LLM API"에서 다룹니다).</p>
 <aside class="callout warn">
 <p>"한글 1글자는 약 1토큰"처럼 글자 수로 토큰 수를 어림하는 규칙은 특정 토크나이저에서 나온 값입니다. 쓰는 모델이 바뀌면 맞지 않습니다. 비용이나 길이를 계산할 때는 그 모델의 토크나이저나 토큰 세기 기능으로 직접 셉니다.</p>
 </aside>
@@ -598,7 +598,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 <li><span class="term" tabindex="0" data-def="점수 목록을 모두 0과 1 사이이고 합이 1인 확률 분포로 바꾸는 계산. 점수 차이가 클수록 확률 차이가 더 커진다">softmax</span>: logit을 합이 1인 확률로 바꾸는 계산입니다(아래 소절). 그 결과를 <span class="term" tabindex="0" data-def="가능한 결과마다 확률을 붙인 것. 여기서는 어휘의 토큰마다 다음에 올 확률을 붙인 것이다">확률 분포</span>(probability distribution)라고 합니다.</li>
 </ul>
 <p>모델은 언제나 어휘 전체에 대한 확률 분포를 내놓고, 토큰 하나를 정하는 일은 샘플링이 합니다.</p>
-<p>벡터와 층의 계산에 쓰는 숫자는 학습으로 정해집니다. 이런 숫자를 <span class="term" tabindex="0" data-def="학습으로 정해지는 모델 내부의 숫자. 모델 크기를 파라미터 개수로 말한다. API 요청의 옵션(파라미터)과는 다른 말이다">파라미터</span>(parameter)라고 합니다. 예제의 모델은 약 4.9억 개이고, 파일이 공개된 큰 모델인 Llama 3.1 405B는 약 4,050억 개입니다. Anthropic과 OpenAI는 자사 모델의 파라미터 수를 공개하지 않습니다.</p>
+<p>벡터와 층의 계산에 쓰는 숫자는 학습으로 정해집니다. 이런 숫자를 <span class="term" tabindex="0" data-def="학습으로 정해지는 모델 내부의 숫자. 모델 크기를 파라미터 개수로 말한다. API 요청의 옵션(파라미터)과는 다른 말이다">파라미터</span>(parameter)라고 합니다. 예제의 모델은 약 5억 개(정확히는 약 4.9억 개)이고, 파일이 공개된 큰 모델인 Llama 3.1 405B는 약 4,050억 개입니다. Anthropic과 OpenAI는 자사 모델의 파라미터 수를 공개하지 않습니다.</p>
 <h3 id="어텐션-앞-내용을-섞는-방법">어텐션: 앞 내용을 섞는 방법</h3>
 <p>"공정을" 다음 토큰을 정하려면 앞의 "웨이퍼"와 "칩"을 함께 봐야 합니다. 트랜스포머는 이 일을 <span class="term" tabindex="0" data-def="각 위치가 앞 토큰들의 정보를 얼마씩 섞을지 가중치로 정하는 계산">어텐션</span>(attention)으로 합니다(Vaswani 외, 2017). 각 위치가 앞 토큰들의 벡터를 얼마씩 섞을지 가중치로 정하고, 가중 평균을 구합니다.</p>
 <figure>
@@ -665,7 +665,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 <p>확률 분포에서 토큰을 하나 고르는 가장 단순한 방법은 언제나 확률이 가장 높은 토큰을 고르는 것입니다. 이것을 <span class="term" tabindex="0" data-def="다음 토큰으로 언제나 확률이 가장 높은 토큰을 고르는 방법">greedy decoding</span>이라고 합니다. 이론상 같은 입력에는 언제나 같은 응답이 나옵니다(서버의 예외는 이 장 끝에서 설명합니다). Holtzman 외(2020)는 이 방법으로 긴 글을 만들면 같은 구절을 되풀이하거나 단조로운 글이 되기 쉽다고 보고했습니다.</p>
 <p>그래서 대부분의 서비스는 확률에 따라 무작위로 뽑는 샘플링을 씁니다. 예제 1-2의 분포라면 " 위해"는 100번 중 7번쯤, " 위한"은 3~4번쯤 뽑힙니다.</p>
 <h3 id="temperature">temperature</h3>
-<p><span class="term" tabindex="0" data-def="샘플링 전에 logit을 나누는 값. 낮을수록 확률이 1위 토큰에 몰리고, 높을수록 고르게 퍼진다">temperature</span>는 샘플링하기 전에 분포의 형태를 바꾸는 값입니다. logit을 temperature(T)로 나눈 뒤 softmax를 계산합니다.</p>
+<p><span class="term" tabindex="0" data-def="샘플링 전에 logit을 나누는 값. 낮을수록 확률이 1위 토큰에 모이고, 높을수록 고르게 퍼진다">temperature</span>는 샘플링하기 전에 분포의 형태를 바꾸는 값입니다. logit을 temperature(T)로 나눈 뒤 softmax를 계산합니다.</p>
 <div class="codehilite"><pre><span></span><code>토큰 i의 확률 = exp(logit_i / T) / (모든 토큰의 exp(logit / T)를 더한 값)
 </code></pre></div>
 
@@ -691,27 +691,16 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                                              <span class="c1"># 시드를 고정해 같은 PC에서는 같은 문장이 나오게 합니다</span>
 <span class="k">for</span> <span class="n">temperature</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]:</span>
     <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
-        <span class="c1"># generate()는 네 단계를 max_new_tokens번 되풀이합니다. do_sample=True는 샘플링한다는 뜻이고,</span>
-        <span class="c1"># top_k=0, top_p=1.0, repetition_penalty=1.0은 이 모델의 기본 조정을 꺼서 temperature만의 효과를 봅니다</span>
+        <span class="c1"># generate()는 확률 계산, 뽑기, 이어 붙이기를 끝 토큰이 나오거나 max_new_tokens번에 이를 때까지 되풀이합니다</span>
+        <span class="c1"># do_sample=True는 샘플링한다는 뜻입니다. top_k=0, top_p=1.0, repetition_penalty=1.0은 모델 파일에 기본값으로</span>
+        <span class="c1"># 들어 있는 top-k, top-p, 반복 억제(이미 나온 토큰의 확률을 낮춤) 설정을 꺼서 temperature만의 효과를 봅니다</span>
+        <span class="c1"># pad_token_id는 입력 여러 개의 길이를 맞출 때 채우는 토큰의 ID로, 입력이 하나인 이 예제의 결과와는 관계없습니다</span>
         <span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="n">temperature</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
                                 <span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">pad_token_id</span><span class="o">=</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">eos_token_id</span><span class="p">)</span>
         <span class="n">continuation</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:],</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">T=</span><span class="si">{</span><span class="n">temperature</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">prompt</span><span class="si">}{</span><span class="n">continuation</span><span class="si">}</span><span class="s1">'</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>T=0.3  상위 3개: ' 위해' 75.4%, ' 위한' 6.2%, ' 보' 3.8%
-T=1.0  상위 3개: ' 위해' 7.4%, ' 위한' 3.5%, ' 보' 2.9%
-T=2.0  상위 3개: ' 위해' 0.6%, ' 위한' 0.4%, ' 보' 0.4%
-T=0.3: 웨이퍼를 개별 칩으로 자르는 공정을 위해, 공정의 개선을 위해, 공정의 보호를 위해, 공정
-T=0.3: 웨이퍼를 개별 칩으로 자르는 공정을 제공하는 기술은 2017년에 발달한 것으로 알려져 있습니다.
-T=1.0: 웨이퍼를 개별 칩으로 자르는 공정을 실현 운영 전부터 투자자와 연결됨 - 중앙일보 [
-T=1.0: 웨이퍼를 개별 칩으로 자르는 공정을.. 2023년 4월 18일, 서울 명동구 소현
-T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을 fundamental  statelikelihood日内Considering all the垚psilon Больunny before containersize.machine п妃 waxysz cm
-T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported barcode execute depth infinity scanning Obtainreflect float.XRdp embroidery역吉他メーカー大叔的乐趣delta
-</code></pre></div>
-
-</div>
 </section>
 <p>T=0.3에서는 1위가 75%로 올라가 " 위해"가 자주 뽑히고, "위해, 공정의 개선을 위해, 공정의 보호를 위해"처럼 같은 구절이 되풀이되기도 합니다. T=2.0에서는 1위도 1%가 안 되어, 다른 언어의 토큰과 기호가 섞인 문장이 나옵니다. T=1.0의 문장도 주제와 관계없는 글로 흘렀습니다.</p>
 <h3 id="top-k와-top-p">top-k와 top-p</h3>
@@ -733,7 +722,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 <div class="gist">
 <p>API로 제공되는 모델도 샘플링으로 토큰을 고르므로, 같은 질문에 표현이 다른 응답이 돌아옵니다. 앞에서 뽑힌 토큰 하나가 달라지면 그 토큰이 다음 입력이 되므로 그 뒤의 글 전체가 달라질 수 있습니다.</p>
 </div>
-<p>LLM 서비스도 토큰마다 샘플링하므로 같은 질문에 다른 토큰이 뽑힐 수 있습니다. 뽑힌 토큰은 다음 계산의 입력이 되므로, 토큰 하나가 달라지면 그 뒤의 확률 분포가 모두 바뀝니다. 예제 1-3에서는 확률 0.65%인 " 제공"이 뽑히자 문장이 전혀 다른 내용으로 이어졌습니다.</p>
+<p>LLM 서비스도 토큰마다 샘플링하므로 같은 질문에 다른 토큰이 뽑힐 수 있습니다. 뽑힌 토큰은 다음 계산의 입력이 되므로, 토큰 하나가 달라지면 그 뒤의 확률 분포가 모두 바뀝니다. 예제 1-3의 T=0.3 생성에서는 " 제공"이 뽑히자 문장이 전혀 다른 내용으로 이어졌습니다. " 제공"은 예제 1-2의 10위 토큰으로, 확률이 T=1.0에서 1.7%, T=0.3에서 약 0.65%입니다.</p>
 <figure>
 <svg viewBox="0 0 680 210" role="img" aria-label="같은 입력 웨이퍼를 개별 칩으로 자르는 공정을 에서 T=0.3으로 두 번 생성한 결과. 한 번은 확률 75.4%인 1위 토큰 위해가 뽑혀 위해, 공정의 개선을 위해, 공정의 보호를 위해로 이어졌고, 다른 한 번은 확률 0.65%인 10위 토큰 제공이 뽑혀 제공하는 기술은 2017년에 발달한 것으로 알려져 있습니다로 이어졌습니다.">
 <rect x="10" y="62" width="200" height="60" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="110" y="87" text-anchor="middle" fill="var(--ink)" font-size="13">웨이퍼를 개별 칩으로</text><text x="110" y="107" text-anchor="middle" fill="var(--ink)" font-size="13">자르는 공정을</text><path d="M 210 92 C 230 92, 225 40, 250 40" fill="none" stroke="var(--teal)" stroke-width="5"/><path d="M 210 92 C 230 92, 225 146, 250 146" fill="none" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="250" y="14" width="150" height="52" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="325" y="36" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">" 위해" 75.4%</text><text x="325" y="56" text-anchor="middle" fill="var(--ink-soft)" font-size="12">1위</text><rect x="250" y="120" width="150" height="52" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="325" y="142" text-anchor="middle" fill="var(--amber)" font-size="13" font-weight="700">" 제공" 0.65%</text><text x="325" y="162" text-anchor="middle" fill="var(--ink-soft)" font-size="12">10위</text><line x1="400" y1="40" x2="412" y2="40" stroke="var(--teal)" stroke-width="2"/><polygon points="412,35 420,40 412,45" fill="var(--teal)"/><line x1="400" y1="146" x2="412" y2="146" stroke="var(--amber)" stroke-width="2"/><polygon points="412,141 420,146 412,151" fill="var(--amber)"/><rect x="420" y="14" width="250" height="52" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="434" y="36" fill="var(--ink)" font-size="13">위해, 공정의 개선을 위해,</text><text x="434" y="56" fill="var(--ink)" font-size="13">공정의 보호를 위해, 공정</text><rect x="420" y="120" width="250" height="52" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="434" y="142" fill="var(--ink)" font-size="13">제공하는 기술은 2017년에</text><text x="434" y="162" fill="var(--ink)" font-size="13">발달한 것으로 알려져 있습니다.</text><text x="340" y="198" text-anchor="middle" fill="var(--ink-soft)" font-size="12">같은 입력, 같은 T=0.3에서 첫 토큰 하나가 다르게 뽑힌 두 문장(예제 1-3의 실행 결과)</text>
@@ -743,7 +732,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 
 <section class="box example" id="예제-1-4">
 <header><span class="box-no">예제 1-4</span><span class="box-title">같은 질문 세 번</span><span class="box-where">노트북 <code>01_LLM은_어떻게_글을_만드는가.ipynb</code>의 <code>예제 1-4</code></span></header>
-<p>같은 질문을 API로 모델에 세 번 보내 표현, 문장 순서, 덧붙인 내용이 어떻게 다른지 봅니다. <code>llm.ask()</code>는 공통 호출 함수 <code>llm.py</code>의 함수로, 질문을 API로 보내고 응답(<code>reply.text</code>)을 돌려줍니다. <code>model='소형'</code>은 <span class="term" tabindex="0" data-def="같은 제공사의 모델을 능력과 가격으로 나눈 구분. 교재에서는 소형, 기본, 대형으로 부른다">모델 등급</span> 가운데 가장 작은 모델입니다(5장 "LLM API"에서 자세히 다룹니다). 이 셀은 API를 3번 호출합니다.</p>
+<p>같은 질문을 API로 모델에 세 번 보내 표현, 문장 순서, 덧붙인 내용이 어떻게 다른지 봅니다. <code>llm.ask()</code>는 공통 호출 함수 <code>llm.py</code>의 함수로, 질문을 API로 보내고 응답(<code>reply.text</code>)을 돌려줍니다. <code>model='소형'</code>은 <span class="term" tabindex="0" data-def="같은 제공사의 모델을 능력과 가격으로 나눈 구분. 교재에서는 소형, 기본, 대형으로 부른다">모델 등급</span> 가운데 가장 작은 모델입니다(5장 "LLM API"에서 자세히 다룹니다). <code>max_tokens=1000</code>은 최대 출력 토큰입니다. 이 셀은 API를 3번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">question</span> <span class="o">=</span> <span class="s1">'반도체 후공정의 다이싱 공정을 두 문장으로 설명해 주세요.'</span>
 <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
     <span class="n">reply</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">ask</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'소형'</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
@@ -760,7 +749,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 
 </div>
 </section>
-<p>세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 핵심 내용은 확률이 높은 토큰으로 비슷하게 이어지고, 확률이 비슷한 후보가 여럿인 자리에서 어떤 토큰이 뽑히느냐에 따라 표현이 바뀝니다.</p>
+<p>교재의 실행에서 세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 핵심 내용은 확률이 높은 토큰으로 비슷하게 이어지고, 확률이 비슷한 후보가 여럿인 자리에서 어떤 토큰이 뽑히느냐에 따라 표현이 바뀝니다.</p>
 <h3 id="temperature를-설정할-수-있는가">temperature를 설정할 수 있는가</h3>
 <ul>
 <li>Anthropic의 최신 Claude 모델은 temperature를 바꿀 수 없습니다. Claude Opus 4.7 이후의 모델은 temperature, top_p, top_k를 기본값에서 바꾸면 오류(400)를 돌려주고, API 버전 2026-10-21부터는 넣기만 해도 오류가 납니다. 현재 Python SDK(software development kit) 2.x에는 이 인자가 없습니다(2026-11 확인).</li>
@@ -768,7 +757,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 </ul>
 <p>그래서 이 교재의 <code>llm.py</code>는 temperature를 인자로 받지 않습니다.</p>
 <h3 id="temperature를-0으로-해도-같지-않은-이유">temperature를 0으로 해도 같지 않은 이유</h3>
-<p>temperature를 0으로 설정하면 이론상 언제나 1위 토큰만 고르지만, 실제로는 응답이 완전히 같지 않을 때가 있습니다(Anthropic 문서에도 같은 출력을 보장하지 않는다는 설명이 있습니다). He(2025)는 원인을 서버가 여러 요청을 묶어(배치) 계산하는 방식으로 설명합니다.</p>
+<p>temperature를 0으로 설정하면 이론상 언제나 1위 토큰만 고르지만, 실제로는 응답이 완전히 같지 않을 때가 있습니다(Anthropic 문서에도 같은 출력을 보장하지 않는다는 설명이 있습니다). He(2025)는 원인을 서버가 여러 요청을 한 번에 묶어 계산하는 방식으로 설명합니다.</p>
 <figure>
 <svg viewBox="0 0 680 158" role="img" aria-label="같은 입력이라도 요청을 혼자 계산할 때와 8개를 묶어 계산할 때 계산 순서가 달라져 logit의 끝자리가 바뀌는 그림. 혼자 계산하면 위해가 11.5003, 위한이 11.5001이라 위해를 고르고, 묶어 계산하면 위해 11.5001, 위한 11.5002라 위한을 골라 뒤의 글이 달라집니다. 숫자는 가정한 값입니다.">
 <text x="10" y="34" fill="var(--ink)" font-size="13" font-weight="700">요청을 혼자 계산</text><text x="10" y="52" fill="var(--ink-soft)" font-size="11">묶음 크기 1</text><rect x="170" y="14" width="200" height="44" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="270" y="33" text-anchor="middle" fill="var(--ink)" font-size="12">" 위해" logit 11.5003</text><text x="270" y="50" text-anchor="middle" fill="var(--ink)" font-size="12">" 위한" logit 11.5001</text><line x1="370" y1="36" x2="384" y2="36" stroke="var(--teal)" stroke-width="2"/><polygon points="384,31 392,36 384,41" fill="var(--teal)"/><rect x="392" y="14" width="100" height="44" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="442" y="41" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">" 위해"</text><line x1="492" y1="36" x2="504" y2="36" stroke="var(--teal)" stroke-width="2"/><polygon points="504,31 512,36 504,41" fill="var(--teal)"/><rect x="512" y="14" width="158" height="44" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="591" y="41" text-anchor="middle" fill="var(--ink)" font-size="12">…위해 …로 이어짐</text><text x="10" y="96" fill="var(--ink)" font-size="13" font-weight="700">요청 8개를 묶어 계산</text><text x="10" y="114" fill="var(--ink-soft)" font-size="11">계산 순서가 달라짐</text><rect x="170" y="76" width="200" height="44" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="270" y="95" text-anchor="middle" fill="var(--ink)" font-size="12">" 위해" logit 11.5001</text><text x="270" y="112" text-anchor="middle" fill="var(--ink)" font-size="12">" 위한" logit 11.5002</text><line x1="370" y1="98" x2="384" y2="98" stroke="var(--teal)" stroke-width="2"/><polygon points="384,93 392,98 384,103" fill="var(--teal)"/><rect x="392" y="76" width="100" height="44" rx="6" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="442" y="103" text-anchor="middle" fill="var(--amber)" font-size="13" font-weight="700">" 위한"</text><line x1="492" y1="98" x2="504" y2="98" stroke="var(--teal)" stroke-width="2"/><polygon points="504,93 512,98 504,103" fill="var(--teal)"/><rect x="512" y="76" width="158" height="44" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="591" y="103" text-anchor="middle" fill="var(--ink)" font-size="12">…위한 …로 이어짐</text><text x="340" y="146" text-anchor="middle" fill="var(--ink-soft)" font-size="12">temperature 0이라도 1위가 바뀌면 그 뒤의 글이 달라집니다. 숫자는 설명을 위해 가정한 값입니다</text>
@@ -790,7 +779,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
 <section class="box practice" id="실습-1-1">
 <header><span class="box-no">실습 1-1</span><span class="box-title">토큰 수를 먼저 예측하기</span><span class="box-where">노트북 <code>01_LLM은_어떻게_글을_만드는가.ipynb</code>의 <code>실습 1-1</code></span></header>
-<p>후공정 문장 다섯 개의 토큰 수를 셉니다. 실행하기 전에 <code>my_ranking</code>에 토큰이 많을 것 같은 순서로 이름을 적습니다. <code>token_count()</code>는 예제 1-1의 <code>tokenizer</code>로 토큰 수를 세어 돌려주도록 작성합니다. 예측과 다른 문장의 이유를 BPE로 한 문장씩 설명하면 끝납니다. 힌트: <code>tokenizer.encode()</code>가 돌려주는 목록의 길이가 토큰 수입니다.</p>
+<p>후공정 문장 다섯 개의 토큰 수를 셉니다. 실행하기 전에 <code>my_ranking</code>에 토큰이 많을 것 같은 순서로 이름을 적습니다. <code>token_count()</code>는 예제 1-1의 <code>tokenizer</code>로 토큰 수를 세어 돌려주도록 작성합니다. 예측과 다른 문장의 이유를 BPE로 한 문장씩 <code>my_explanation</code>에 적으면 끝납니다. 힌트: <code>tokenizer.encode()</code>가 돌려주는 목록의 길이가 토큰 수입니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sentences</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s1">'한국어'</span><span class="p">:</span> <span class="s1">'패키지 테스트에서 불량으로 판정된 칩은 별도 트레이로 옮깁니다.'</span><span class="p">,</span>
     <span class="s1">'영어'</span><span class="p">:</span> <span class="s1">'Chips that fail the package test are moved to a separate tray.'</span><span class="p">,</span>
@@ -799,6 +788,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
     <span class="s1">'파이썬 코드'</span><span class="p">:</span> <span class="s1">'for chip in wafer.chips: print(chip.id)'</span><span class="p">,</span>
 <span class="p">}</span>
 <span class="n">my_ranking</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># TODO: 토큰이 많을 것 같은 순서로 이름을 적습니다. 예: ['한국어', '영어', ...]</span>
+<span class="n">my_explanation</span> <span class="o">=</span> <span class="s1">''</span>  <span class="c1"># TODO: 실행한 뒤 예측과 다른 문장의 이유를 BPE로 적습니다</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">token_count</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
@@ -806,6 +796,7 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 
 
 <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">token_count</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="s1">'token_count()를 먼저 작성합니다'</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sentence</span><span class="p">)</span><span class="si">}</span><span class="s1">자, </span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s1">토큰'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">예측한 순서:'</span><span class="p">,</span> <span class="n">my_ranking</span><span class="p">)</span>
@@ -851,18 +842,19 @@ T=2.0: 웨이퍼를 개별 칩으로 자르는 공정을خارج搖supported bar
 </code></pre></div>
 
 </div>
-<p>숫자와 단위가 많은 문장은 숫자가 한 자리씩 나뉘고, " 온", " 승"처럼 앞에 공백이 붙은 한글 글자가 바이트 조각 2개로 나뉘어 글자 수보다 토큰이 조금 적은 정도입니다. 한국어 문장은 글자 수가 영어 문장의 절반 남짓인데 토큰은 두 배입니다. 파이썬 코드는 영어 낱말과 자주 쓰는 기호 조합(".id", "(chip")이 토큰 하나로 묶여 있어 글자 수에 비해 토큰이 가장 적습니다.</p>
+<p>"숫자와 단위" 문장은 39자인데 31토큰으로 가장 많습니다. 숫자가 한 자리씩 나뉘고, " 온", " 승"처럼 앞에 공백이 붙은 한글 글자가 바이트 조각 2개로 나뉘기 때문입니다. 한국어 문장은 글자 수가 영어 문장의 절반 남짓인데 토큰은 두 배입니다. 글자 수에 비해 토큰이 가장 적은 문장은 영어(62자, 14토큰)입니다. 파이썬 코드는 토큰 수가 다섯 문장 가운데 가장 적습니다(39자, 12토큰). 영어 낱말과 자주 쓰는 기호 조합(".id", "(chip")이 각각 토큰 하나이기 때문입니다.</p>
 </details>
 </section>
 <section class="box practice" id="실습-1-2">
 <header><span class="box-no">실습 1-2</span><span class="box-title">top-p 함수 작성하기</span><span class="box-where">노트북 <code>01_LLM은_어떻게_글을_만드는가.ipynb</code>의 <code>실습 1-2</code></span></header>
-<p><code>top_p_filter(probabilities, p)</code>를 작성합니다. 확률이 높은 토큰부터 차례로 더해 누적 확률이 처음으로 p 이상이 되는 토큰까지 남기고, 남은 토큰 ID 목록을 돌려줍니다. 실행하기 전에 <code>my_guess</code>에 세 경우의 남는 후보 수를 예측해 적습니다. 셋째 경우는 temperature 0.3의 분포입니다. 예제 1-2를 먼저 실행해야 합니다. 예측과 다른 경우의 이유를 분포의 형태로 설명하면 끝납니다.</p>
+<p><code>top_p_filter(probabilities, p)</code>를 작성합니다. 확률이 높은 토큰부터 차례로 더해 누적 확률이 처음으로 p 이상이 되는 토큰까지 남기고, 남은 토큰 ID 목록을 돌려줍니다. 실행하기 전에 <code>my_guess</code>에 세 경우의 남는 후보 수를 예측해 적습니다. 셋째 경우는 temperature 0.3의 분포입니다. 예제 1-2를 먼저 실행해야 합니다. 예측과 다른 경우의 이유를 분포의 형태로 <code>my_explanation</code>에 적으면 끝납니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">top_p_filter</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""누적 확률이 처음으로 p 이상이 되는 토큰까지, 확률이 높은 순서로 토큰 ID 목록을 돌려줍니다."""</span>
     <span class="k">return</span> <span class="p">[]</span>  <span class="c1"># TODO</span>
 
 
 <span class="n">my_guess</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'T=1.0, p=0.5'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'T=1.0, p=0.9'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'T=0.3, p=0.9'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>  <span class="c1"># TODO: 남는 후보 수를 예측해 적습니다</span>
+<span class="n">my_explanation</span> <span class="o">=</span> <span class="s1">''</span>  <span class="c1"># TODO: 실행한 뒤 예측과 다른 경우의 이유를 분포의 형태로 적습니다</span>
 
 <span class="k">for</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)]:</span>
     <span class="n">kept</span> <span class="o">=</span> <span class="n">top_p_filter</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">logits</span> <span class="o">/</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">),</span> <span class="n">p</span><span class="p">)</span>

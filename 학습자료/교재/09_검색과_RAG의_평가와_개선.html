@@ -465,7 +465,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <div class="gist">
 <p>실제로 들어올 질문의 유형을 고루 넣고, 문서에 답이 없는 질문도 넣어야 검색기나 프롬프트를 바꿀 때마다 같은 기준으로 비교할 수 있습니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="결과를 측정하려고 따로 떼어 둔 입력과 정답의 묶음. 검색과 RAG에서는 질문마다 정답 문서와 정답을 적는다. 학습이나 프롬프트 수정에 쓰지 않는다">평가셋</span>(evaluation set)은 질문, 정답 문서, 정답을 짝지어 둔 묶음입니다. 검색기, 청크 크기, top-k, 프롬프트를 바꿀 때마다 같은 평가셋으로 측정해야 바꾼 것의 효과를 숫자로 비교할 수 있습니다. 이 교재의 평가셋(<code>evalset.json</code>)은 질문 62개이고, 질문마다 다음을 적어 두었습니다.</p>
+<p><span class="term" tabindex="0" data-def="결과를 측정하려고 따로 떼어 둔 입력과 정답의 묶음. 검색과 RAG에서는 질문마다 정답 문서와 정답을 적는다. 학습 데이터나 프롬프트 예시로 넣지 않는다. 설정을 고르는 데까지 쓰면 그 결과는 실제보다 좋게 나올 수 있다">평가셋</span>(evaluation set)은 질문, 정답 문서, 정답을 짝지어 둔 묶음입니다. 검색기, 청크 크기, top-k, 프롬프트를 바꿀 때마다 같은 평가셋으로 측정해야 바꾼 것의 효과를 숫자로 비교할 수 있습니다. 이 교재의 평가셋(<code>evalset.json</code>)은 질문 62개이고, 질문마다 다음을 적어 두었습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -492,7 +492,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </tr>
 <tr>
 <td><code>need_all</code></td>
-<td>참이면 정답 문서를 모두 찾아야 답할 수 있습니다</td>
+<td>참이면 정답 문서를 모두 찾아야 답할 수 있습니다. 이 장의 지표는 그중 하나만 찾아도 찾은 것으로 셉니다</td>
 </tr>
 <tr>
 <td><code>type</code></td>
@@ -511,9 +511,14 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <div class="gist">
 <p>recall@k는 정답 문서가 상위 k건 안에 든 질문의 비율이고, MRR은 정답 문서가 처음 나온 순위의 역수를 평균한 값입니다. RAG에서는 상위 k건만 모델에 넣으므로, 정답 문서가 k건 안에 들지 않은 질문은 검색 결과를 근거로 답할 수 없습니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율">recall@k</span>는 정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율입니다. 질문 10개 가운데 7개에서 정답 문서가 상위 3건 안에 있으면 recall@3은 0.7입니다. RAG가 청크 4개를 모델에 넣는다면, 정답 문서의 청크가 상위 4개 안에 없는 질문은 프롬프트를 어떻게 고쳐도 검색 결과를 근거로 답할 수 없습니다.</p>
+<p><span class="term" tabindex="0" data-def="정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율. 이 교재는 정답 문서가 여러 건이면 하나만 들어도 센다(hit rate@k라고도 부른다)">recall@k</span>는 정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율입니다. 정답 문서가 여러 건인 질문은 그중 하나만 상위 k건에 들어도 들어 있는 것으로 셉니다. 정보 검색에서 쓰는 원래의 recall@k는 질문마다 정답 문서 가운데 상위 k건에 든 문서의 비율이고, 이 장의 방식은 hit rate@k라고도 부릅니다. 두 값은 정답 문서가 하나인 질문에서는 같고, <code>need_all</code>이 참인 질문 7개에서는 이 장의 방식이 더 높게 나옵니다. 질문 10개 가운데 7개에서 정답 문서가 상위 3건 안에 있으면 recall@3은 0.7입니다. RAG가 청크 4개를 모델에 넣는다면, 정답 문서의 청크가 상위 4개 안에 없는 질문은 프롬프트를 어떻게 고쳐도 검색 결과를 근거로 답할 수 없습니다.</p>
 <p><span class="term" tabindex="0" data-def="질문마다 정답 문서가 처음 나온 순위의 역수를 구해 평균한 값. 찾지 못한 질문은 0으로 센다">MRR</span>(mean reciprocal rank)은 질문마다 정답 문서가 처음 나온 순위의 역수(1위 1, 2위 0.5, 3위 0.33)를 구해 평균한 값입니다. 정답 문서를 찾지 못한 질문은 0으로 셉니다. recall@k가 k건 안에 들었는지만 보는 것과 달리, MRR은 1위와 3위를 구분합니다. 세 질문에서 정답 문서가 1위, 2위, 찾지 못함이면 MRR은 (1 + 0.5 + 0) / 3 = 0.5입니다.</p>
-<p>청크 단위로 검색하면 한 문서의 청크 여러 개가 상위에 함께 나옵니다. 정답은 문서 단위로 적혀 있으므로, 청크 순위를 문서 순위로 바꾼 뒤(같은 문서의 청크는 처음 나온 순위만 남김) 지표를 계산합니다. 한 문서의 청크 여러 개가 상위를 차지하므로, 문서 단위 recall@4는 청크 4개 안에 답이 든 비율보다 높게 나옵니다. <code>docs_of()</code>가 이 일을 합니다.</p>
+<p>청크 단위로 검색하면 한 문서의 청크 여러 개가 상위에 함께 나옵니다. 정답은 문서 단위로 적혀 있으므로, 청크 순위를 문서 순위로 바꾼 뒤(같은 문서의 청크는 처음 나온 순위만 남김) 지표를 계산합니다. 문서 순위 4위까지에는 청크가 4개보다 많이 들어 있으므로, 문서 단위 recall@4는 "모델에 넣는 청크 4개 안에 정답 문서가 있는 비율"보다 높게 나옵니다. 예제는 준비 셀에 있는 다음 함수 세 개를 호출합니다.</p>
+<ul>
+<li><code>searcher.ranking(question, method, where)</code>: 조건(<code>where</code>)에 맞는 청크 전체의 번호를 점수 순으로 돌려줍니다. <code>method</code>는 <code>'embedding'</code>(임베딩 검색), <code>'keyword'</code>(BM25 키워드 검색), <code>'hybrid'</code>("하이브리드 검색과 RRF" 절)입니다.</li>
+<li><code>docs_of(indices)</code>: 청크 번호의 순위를 문서 id의 순위로 바꿉니다.</li>
+<li><code>first_hit(order, gold)</code>: 문서 순위에서 정답 문서 가운데 하나가 처음 나온 순위를 돌려주고, 없으면 <code>None</code>을 돌려줍니다.</li>
+</ul>
 <section class="box example" id="예제-9-1">
 <header><span class="box-no">예제 9-1</span><span class="box-title">두 검색의 recall@k와 MRR</span><span class="box-where">노트북 <code>09_검색과_RAG의_평가와_개선.ipynb</code>의 <code>예제 9-1</code></span></header>
 <p>정답 문서가 있는 평가 질문 54개를 임베딩 검색과 키워드 검색으로 찾아, 문서 순위로 바꾼 뒤 recall@1, recall@3, recall@5, MRR을 계산합니다. 7장 예제 7-2는 질문 16개로 1위만 셌습니다. 질문 전체에서 두 검색의 차이가 얼마인지, 어느 지표에서 차이가 나는지 봅니다. API를 호출하지 않습니다.</p>
@@ -549,7 +554,7 @@ keyword: recall@1 0.67, recall@3 0.87, recall@5 0.93, MRR 0.775
 <div class="gist">
 <p>하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 검색의 점수는 단위가 달라 더할 수 없으므로, RRF는 점수 대신 각 목록의 순위로 1/(60+순위)를 계산해 더합니다.</p>
 </div>
-<p>두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 <span class="term" tabindex="0" data-def="키워드 검색과 임베딩 검색의 결과를 합치는 검색">하이브리드 검색</span>(hybrid search)이라고 합니다. 점수를 그대로 더할 수는 없습니다. 임베딩의 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다.</p>
+<p>두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 <span class="term" tabindex="0" data-def="키워드 검색과 임베딩 검색의 결과를 합치는 검색">하이브리드 검색</span>(hybrid search)이라고 합니다. 점수를 그대로 더할 수는 없습니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다.</p>
 <p><span class="term" tabindex="0" data-def="여러 검색 결과에서 문서의 순위 r로 1/(60+r)을 계산해 더하고, 합이 큰 순서로 결과를 합치는 방법">RRF</span>(reciprocal rank fusion)는 점수를 버리고 순위만 씁니다(Cormack 외, 2009). 목록마다 문서의 순위 r로 1/(k + r)을 계산해 더하고, 합이 큰 순서로 줄 세웁니다. 이 k는 순위 차이를 줄이는 상수로, 검색 건수 top-k의 k와 다른 값입니다. 논문은 k=60을 썼고 이 교재의 <code>corpus.rrf()</code>도 60을 씁니다.</p>
 <figure>
 <svg viewBox="0 0 680 196" role="img" aria-label="RRF 계산 예. 문서 A는 임베딩 검색 1위, 키워드 검색 10위로 1/61 + 1/70 = 0.0307입니다. 문서 B는 임베딩 3위, 키워드 2위로 1/63 + 1/62 = 0.0320입니다. 문서 C는 임베딩 2위이고 키워드 결과에 없어 1/62 = 0.0161입니다. 두 목록에서 모두 상위인 B가 1위, A가 2위, C가 3위가 됩니다.">
@@ -650,7 +655,8 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
 <p>가장 단순한 채점은 문자열 비교입니다. 평가셋의 <code>key</code>의 핵심어(예: "97%")가 모두 답에 들어 있으면 맞은 것으로 셉니다. 빠르고 매번 같은 결과가 나오지만, "97퍼센트"처럼 표기가 다르면 틀린 것으로 셉니다. 충실도는 문자열로 비교할 수 없습니다.</p>
 <p><span class="term" tabindex="0" data-def="모델에게 다른 응답을 채점하게 하는 평가 방법">LLM-as-a-judge</span>는 모델에게 채점 기준과 답을 주고 채점하게 하는 방법입니다(4장). 이 장의 채점 프롬프트(<code>JUDGE_PROMPT</code>)는 검색 결과, 질문, 기준 답, 답을 넣고 <code>faithful</code>, <code>correct</code>, <code>reason</code>을 6장의 구조화 출력으로 받습니다. 채점하는 모델도 틀리므로 다음을 지킵니다.</p>
 <ul>
-<li>기준을 둘로 나눠 따로 판정하게 합니다. 하나로 물으면 맞지만 근거 없는 답과, 근거는 있지만 틀린 답을 구분할 수 없습니다. Zheng 외(2023)는 LLM 채점이 더 긴 답을 선호하는 경향(verbosity bias)이 있다고 보고했습니다.</li>
+<li>기준을 둘로 나눠 따로 판정하게 합니다. 하나로 물으면 맞지만 근거 없는 답과, 근거는 있지만 틀린 답을 구분할 수 없습니다.</li>
+<li>답의 길이가 다른 두 설정을 비교할 때는 표본을 사람이 확인합니다. Zheng 외(2023)는 LLM 채점이 더 긴 답을 선호하는 경향(verbosity bias)이 있다고 보고했습니다.</li>
 <li>기준 답을 함께 줍니다. 채점하는 모델도 사내 기준값을 모르기 때문입니다.</li>
 <li>채점 모델에게 생성 모델이 받은 것과 같은 검색 결과를 줍니다. 채점 모델이 받은 검색 결과에 메타데이터가 없으면, 답에 적힌 개정 번호와 날짜를 근거 없는 내용으로 채점합니다. 예제 9-3은 생성과 같은 <code>context_of()</code>를 씁니다.</li>
 <li>채점 결과 일부를 사람이 다시 채점해, 채점 모델과 사람의 판정이 얼마나 일치하는지 확인합니다. Zheng 외(2023)는 강한 모델의 채점이 사람과 80% 넘게 일치했다고 보고했지만, 사내 문서와 질문에서도 그런지는 직접 확인해야 합니다.</li>
@@ -658,7 +664,7 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
 </ul>
 <section class="box example" id="예제-9-3">
 <header><span class="box-no">예제 9-3</span><span class="box-title">정답성과 충실도 채점하기</span><span class="box-where">노트북 <code>09_검색과_RAG의_평가와_개선.ipynb</code>의 <code>예제 9-3</code></span></header>
-<p>평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(<code>key</code>)도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 이 셀은 API를 16번 호출합니다.</p>
+<p>평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(<code>key</code>), 검색한 청크의 번호와 절 제목도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 이 셀은 API를 16번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">judged_rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">qid</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'E06'</span><span class="p">,</span> <span class="s1">'E13'</span><span class="p">,</span> <span class="s1">'E23'</span><span class="p">,</span> <span class="s1">'E31'</span><span class="p">,</span> <span class="s1">'E41'</span><span class="p">,</span> <span class="s1">'E45'</span><span class="p">,</span> <span class="s1">'E47'</span><span class="p">,</span> <span class="s1">'E55'</span><span class="p">]:</span>
     <span class="n">item</span> <span class="o">=</span> <span class="n">questions</span><span class="p">[</span><span class="n">qid</span><span class="p">]</span>
@@ -670,39 +676,12 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
     <span class="n">judged_rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'id'</span><span class="p">:</span> <span class="n">qid</span><span class="p">,</span> <span class="s1">'type'</span><span class="p">:</span> <span class="n">item</span><span class="p">[</span><span class="s1">'type'</span><span class="p">],</span> <span class="s1">'found'</span><span class="p">:</span> <span class="n">found</span><span class="p">,</span> <span class="s1">'key'</span><span class="p">:</span> <span class="n">has_key</span><span class="p">,</span> <span class="o">**</span><span class="n">verdict</span><span class="p">})</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qid</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span><span class="si">}</span><span class="s2">) 찾음 </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">, 핵심어 </span><span class="si">{</span><span class="n">has_key</span><span class="si">}</span><span class="s2">, 정답성 </span><span class="si">{</span><span class="n">verdict</span><span class="p">[</span><span class="s1">'correct'</span><span class="p">]</span><span class="si">}</span><span class="s2">, 충실도 </span><span class="si">{</span><span class="n">verdict</span><span class="p">[</span><span class="s1">'faithful'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  답: </span><span class="si">{</span><span class="n">reply</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="s1">' '</span><span class="p">)[:</span><span class="mi">110</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">  채점 근거: </span><span class="si">{</span><span class="n">verdict</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">][:</span><span class="mi">110</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'  검색한 청크:'</span><span class="p">,</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">hit</span><span class="p">[</span><span class="s1">'chunk_id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hit</span><span class="p">[</span><span class="s1">'section'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">])</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>E06(사실) 찾음 True, 핵심어 True, 정답성 True, 충실도 True
-  답: 로트 수율이 **97% 미만**이면 로트를 홀드하고 테스트기술팀과 품질보증팀에 알립니다 [SOP-PT-001#4].
-  채점 근거: 답의 내용인 97% 미만 시 로트 홀드 및 테스트기술팀·품질보증팀 통보는 SOP-PT-001#4 검색 결과에 그대로 있고, 기준 답과 같은 사실이다.
-E13(바꿔 말함) 찾음 True, 핵심어 True, 정답성 True, 충실도 True
-  답: 검색 결과에 따르면, 다이 뒷면 가장자리 칩핑의 기준은 **40μm 이하**입니다[QIR-2025-044#2]. 한 사례에서는 62μm가 측정되어 이 기준을 넘었고, 불량은 웨이퍼 후반부 절단 줄에
-  채점 근거: 답의 40μm 이하 기준, 62μm 측정, 후반부 절단 줄 집중, SOP의 수치 없는 절차 내용이 모두 검색 결과에 있고, 핵심 수치 40μm 이하가 기준 답과 일치한다.
-E23(코드) 찾음 True, 핵심어 False, 정답성 False, 충실도 True
-  답: 검색한 문서에서 찾지 못했습니다
-  채점 근거: [답]은 '찾지 못했다'는 내용뿐이라 검색 결과에 없는 사실을 덧붙이지 않아 faithful하지만, [기준 답]은 플라즈마 세정 후 9시간 경과로 패드에 유기물이 재부착됐다는 구체적 원인이므로 문서
-E31(개정) 찾음 True, 핵심어 True, 정답성 True, 충실도 True
-  답: QX48의 리드 코플래너리티는 **0.08mm를 초과하면 불량**입니다 [SOP-VI-001#3]. 리드 코플래너리티는 패키지를 평면에 놓았을 때 가장 높이 뜬 리드와 평면 사이의 거리입니다 [SO
-  채점 근거: 답의 0.08mm 초과 불량 기준과 리드 코플래너리티 정의는 SOP-VI-001#3에 있고, 회의록의 0.08mm 요구와 SOP가 회의록보다 늦은 날짜라는 설명도 검색 결과로 뒷받침되며, 기준 답과
-E41(충돌) 찾음 True, 핵심어 True, 정답성 True, 충실도 True
-  답: QX48의 몰딩 트랜스퍼 시간은 **14초**입니다[MTG-20261116#4]. 이 결정은 11월 23일부터 적용됩니다[MTG-20261116#4].  검색 결과끼리 내용이 다릅니다. 2025년 
-  채점 근거: 답의 핵심 사실인 14초와 11월 23일 적용은 MTG-20261116#4에서 확인되고, 2025년 12초와 2026년 14초 평가 내용도 검색 결과에 있으며, 기준 답과 같은 결론이다.
-E45(집계) 찾음 False, 핵심어 False, 정답성 False, 충실도 True
-  답: 검색한 문서에서 찾지 못했습니다
-  채점 근거: [답]은 문서를 찾지 못했다는 내용뿐이라 검색 결과에 없는 사실을 포함하지 않지만, [기준 답]은 유효한 설비 매뉴얼이 5건이라는 구체적 사실이고 기준 답이 '문서에 답이 없다'가 아니므로 corr
-E47(스캔) 찾음 False, 핵심어 False, 정답성 False, 충실도 True
-  답: 검색한 문서에서 찾지 못했습니다
-  채점 근거: [답]은 문서를 찾지 못했다는 진술뿐이라 검색 결과에 없는 내용을 담지 않았지만, 기준 답은 문서에 있는 구체적 번호 4110이므로 사실이 일치하지 않는다.
-E55(답 없음) 찾음 None, 핵심어 True, 정답성 True, 충실도 True
-  답: 검색한 문서에서 찾지 못했습니다
-  채점 근거: [답]은 문서를 찾지 못했다는 내용만 말하며 검색 결과에 없는 사실을 추가하지 않았고, 기준 답이 문서에 답이 없다고 본 것과 일치한다.
-</code></pre></div>
-
-</div>
 </section>
 <p>교재의 실행에서 8개 가운데 정답성이 참인 것은 E06, E13, E31, E41, E55의 다섯 개였고, 채점 모델의 정답성 판정은 핵심어 비교와 모두 같았습니다. 충실도는 8개 모두 참이었습니다.</p>
-<p>틀린 세 개는 원인이 다릅니다. E45(집계)와 E47(스캔)은 정답 문서를 찾지 못했고, 모델은 근거 없음 규칙대로 찾지 못했다고 답했습니다. 지어낸 답보다는 낫지만 질문에 답하지 못했으므로 정답성은 거짓입니다. E23은 "찾음"이 참인데도 찾지 못했다고 답했습니다. 검색 결과에 QIR-2026-014의 청크가 있었지만 원인 절 청크는 상위 4개에 들지 못했기 때문입니다. 문서 단위로 채점한 "찾음"은 필요한 절을 찾았는지까지는 알려 주지 않습니다. 평가셋의 <code>evidence</code>(답이 적힌 문장)가 검색한 청크에 들어 있는지를 보면 이 경우도 구분할 수 있습니다.</p>
+<p>틀린 세 개는 원인이 다릅니다. E45(집계)와 E47(스캔)은 정답 문서를 찾지 못했고, 모델은 근거 없음 규칙대로 찾지 못했다고 답했습니다. 지어낸 답보다는 낫지만 질문에 답하지 못했으므로 정답성은 거짓입니다. E23은 "찾음"이 참인데도 찾지 못했다고 답했습니다. 검색한 청크에 QIR-2026-014의 청크는 있었지만, 원인을 적은 "원인" 절 청크는 상위 4개에 없었습니다. 문서 단위로 채점한 "찾음"은 필요한 절을 찾았는지까지는 알려 주지 않습니다. 평가셋의 <code>evidence</code>(답이 적힌 문장)가 검색한 청크에 들어 있는지를 보면 이 경우도 구분할 수 있습니다.</p>
 <h2 id="다음에-고칠-곳-고르기">다음에 고칠 곳 고르기</h2>
 <div class="gist">
 <p>실패한 질문을 "검색 결과에 정답 문서가 있었는가"와 "답이 맞았는가"로 나누면 네 칸이 됩니다. 건수가 가장 많은 실패 칸부터 그 칸에 맞는 단계를 고치고, 한 번에 하나만 바꿔 같은 평가셋으로 다시 측정합니다.</p>
@@ -736,6 +715,7 @@ E55(답 없음) 찾음 None, 핵심어 True, 정답성 True, 충실도 True
 <p>하이브리드 검색에서 정답 문서가 1위에 오지 못한 질문 세 개(E13, E23, E44)를 LLM으로 검색어 세 개로 바꾸고, 원래 질문과 검색어 세 개의 검색 결과를 RRF로 합칩니다. <code>REWRITE_PROMPT</code>에 LLM에게 줄 지시를 작성하고, 질문마다 정답 문서의 순위가 오를지 <code>my_guess</code>에 먼저 적은 뒤 실행합니다. 순위가 오르거나 내린 이유를 LLM이 만든 검색어로 설명하면 끝납니다. 이 셀은 API를 3번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">REWRITE_PROMPT</span> <span class="o">=</span> <span class="s1">''</span>  <span class="c1"># TODO: {question}을 사내 문서 검색에 쓸 검색어 세 개로 바꾸라는 지시. 한 줄에 하나씩만 출력하게 합니다</span>
 <span class="n">my_guess</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'E13'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'E23'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'E44'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>  <span class="c1"># TODO: 정답 문서의 순위가 오를지('오름', '같음', '내림')</span>
+<span class="k">assert</span> <span class="s1">'</span><span class="si">{question}</span><span class="s1">'</span> <span class="ow">in</span> <span class="n">REWRITE_PROMPT</span><span class="p">,</span> <span class="s1">'REWRITE_PROMPT를 먼저 작성합니다. </span><span class="si">{question}</span><span class="s1"> 자리에 질문이 들어갑니다'</span>
 
 <span class="k">for</span> <span class="n">qid</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'E13'</span><span class="p">,</span> <span class="s1">'E23'</span><span class="p">,</span> <span class="s1">'E44'</span><span class="p">]:</span>
     <span class="n">item</span> <span class="o">=</span> <span class="n">questions</span><span class="p">[</span><span class="n">qid</span><span class="p">]</span>
@@ -778,14 +758,18 @@ E44 SP8 백 그라인딩 두께 미달 건에서 야간 교대가 두께 측정�
 </code></pre></div>
 
 </div>
-<p>교재의 실행에서 E13은 3위에서 1위, E23은 4위에서 2위로 올랐고, E44는 4위 그대로였습니다. E13에서 LLM은 "칩 테두리가 깨지는"을 문서가 쓰는 "칩핑"으로 바꾼 검색어("백사이드 칩핑 허용 기준")를 만들었습니다. 칩핑은 업계에서 널리 쓰는 말이라 LLM이 알고 있었습니다. E23의 검색어는 모두 "QIR-2026-014 원인"을 반복해 문서 번호를 여러 번 넣은 효과를 냈습니다. E44의 검색어("두께 측정기 캘리브레이션 누락 야간 교대")는 정답 문서인 회의록의 표현과 가까워지지 않았습니다. 정답 문서인 회의록에는 원인이 "야간 교대 작업자가 보정 절차를 몰랐다"처럼 사람의 행동으로 적혀 있어, 설비 용어로 바꾼 검색어와 겹치는 낱말이 적었습니다. 질의 재작성은 LLM이 아는 말로만 바꿀 수 있습니다.</p>
+<p>교재의 실행에서 E13은 3위에서 1위, E23은 4위에서 2위로 올랐고, E44는 4위 그대로였습니다. E13에서 LLM은 "칩 테두리가 깨지는"을 문서가 쓰는 "칩핑"으로 바꾼 검색어("백사이드 칩핑 허용 기준")를 만들었습니다. 칩핑은 업계에서 널리 쓰는 말이라 LLM이 알고 있었습니다. E23의 검색어는 모두 "QIR-2026-014 원인"을 반복해 문서 번호를 여러 번 넣은 효과를 냈습니다. E44의 검색어("두께 측정기 캘리브레이션 누락 야간 교대")는 정답 문서인 회의록의 표현과 가까워지지 않았습니다. 회의록에는 원인이 "야간 교대 작업자가 보정 절차를 몰랐다"처럼 사람의 행동으로 적혀 있어, 설비 용어로 바꾼 검색어와 겹치는 낱말이 적었습니다. 질의 재작성은 LLM이 아는 말로만 바꿀 수 있습니다.</p>
 </details>
 </section>
 <h2 id="관통-프로젝트-4단계">관통 프로젝트 4단계</h2>
 <p>3단계의 도우미는 질문 다섯 개에서 그럴듯하게 답했습니다. 4단계에서는 평가 질문 12개로 도우미를 측정하고, 실패를 네 칸으로 나눈 뒤, 검색 결과의 건수(k)를 바꿔 다시 측정합니다.</p>
 <section class="box practice" id="실습-P4">
 <header><span class="box-no">실습 P4</span><span class="box-title">평가셋으로 측정하고 고치기</span><span class="box-where">노트북 <code>프로젝트_4.ipynb</code></span></header>
-<p><code>evaluate(qids, k)</code>를 작성합니다. 질문마다 3단계의 <code>answer_with_documents(question, k)</code>로 답하고, 검색한 청크에 정답 문서가 있었는지(<code>found</code>)와 답이 맞았는지(<code>correct</code>)를 기록한 행의 목록을 돌려줍니다. 답이 맞았는지는 핵심어(<code>key</code>)가 모두 답에 들어 있는지로, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다. <code>cells()</code>는 행을 네 칸과 답 없음 두 칸(맞음, 틀림)으로 나눠 <code>{칸 이름: [질문 id]}</code>로 돌려줍니다. 칸 이름은 그림의 칸 이름을 씁니다. k=4와 k=8의 네 칸 건수와 요금이 출력되면 끝납니다. 이 셀은 API를 24번 호출합니다.</p>
+<p>평가 질문 12개로 도우미를 측정하는 함수 두 개를 작성합니다. k=4와 k=8에서 칸별 건수와 요금이 출력되면 끝납니다. 이 셀은 API를 24번 호출합니다.</p>
+<ul>
+<li><code>evaluate(qids, k)</code>: 질문마다 3단계의 <code>answer_with_documents(question, k)</code>로 답하고, 행 <code>{'id', 'found', 'correct', 'cost'}</code>의 목록을 돌려줍니다. <code>found</code>는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 <code>None</code>입니다. <code>correct</code>는 핵심어(<code>key</code>)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다.</li>
+<li><code>cells(rows)</code>: 행을 여섯 칸으로 나눠 <code>{칸 이름: [질문 id]}</code>로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림"입니다.</li>
+</ul>
 <p>완료 기준</p>
 <ul>
 <li>k마다 네 칸과 답 없음 질문의 건수, 요금 합계가 출력됩니다.</li>
@@ -876,8 +860,8 @@ k=8: 요금 0.0069달러
 </code></pre></div>
 
 </div>
-<p>교재의 실행에서 k=4는 답이 있는 질문 10개 가운데 7개가 "찾고 맞음", E23이 "찾고 틀림", E40과 E44가 "못 찾고 틀림"이었고, 답이 없는 두 질문은 모두 찾지 못했다고 답했습니다. k=8로 늘리자 E23이 맞음으로 바뀌었습니다. 원인 절 청크가 5~8위에 있어서 k=4에서는 프롬프트에 들어가지 못했던 것입니다. 요금은 0.0045달러에서 0.0069달러로 약 50% 늘었습니다.</p>
-<p>E40(고객사 B의 요구로 강화된 기준 두 가지)과 E44는 k=8에서도 정답 문서를 찾지 못했습니다. E40은 예제 9-1의 임베딩 검색에서 정답 문서가 5위 안에 없었고 하이브리드에서 4위, 리랭킹 뒤 3위였습니다. E44는 하이브리드 4위에서 리랭킹 뒤 2위로 올랐습니다. 3단계의 <code>answer_with_documents()</code>는 임베딩 검색만 쓰므로, 다음에 고칠 곳은 검색 방법(하이브리드 검색과 리랭킹)입니다. 그다음 같은 12개로 다시 측정합니다.</p>
+<p>교재의 실행에서 k=4는 답이 있는 질문 10개 가운데 7개가 "찾고 맞음", E23이 "찾고 틀림", E40과 E44가 "못 찾고 틀림"이었고, 답이 없는 두 질문은 모두 찾지 못했다고 답했습니다. k=8로 늘리자 E23이 맞음으로 바뀌었습니다. k=4의 검색 결과에는 원인 절 청크가 없었고(예제 9-3의 검색한 청크), k=8의 검색 결과에 들어간 것입니다. 요금은 0.0045달러에서 0.0069달러로 약 50% 늘었습니다.</p>
+<p>E40(고객사 B의 요구로 강화된 기준 두 가지)과 E44는 k=8에서도 정답 문서를 찾지 못했습니다. E40은 예제 9-1의 임베딩 검색에서 정답 문서가 5위 안에 없었고 하이브리드에서 4위, 리랭킹 뒤 3위였습니다. 이 순위는 정답 문서 두 건 가운데 먼저 나온 문서의 순위이고, E40은 두 문서를 모두 찾아야 답할 수 있습니다. E44는 하이브리드 4위에서 리랭킹 뒤 2위로 올랐습니다. 3단계의 <code>answer_with_documents()</code>는 임베딩 검색만 쓰므로, 다음에 고칠 곳은 검색 방법(하이브리드 검색과 리랭킹)입니다. 그다음 같은 12개로 다시 측정합니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>
@@ -894,7 +878,7 @@ k=8: 요금 0.0069달러
 <p><strong>3.</strong> 임베딩 검색의 유사도(0.84)와 BM25 점수(12.7)를 더해 하이브리드 검색을 만들었더니 결과가 키워드 검색과 거의 같았습니다. 왜 그렇습니까? RRF는 이 문제를 어떻게 피합니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>BM25 점수는 0부터 수십까지 퍼지고 유사도는 대부분 0.7~0.9 사이에 있으므로, 그대로 더하면 BM25 점수의 차이가 합계를 정합니다. RRF는 점수를 버리고 각 목록의 순위 r로 1/(60+r)을 계산해 더하므로, 두 검색의 점수 단위와 관계없이 두 목록이 같은 비중으로 합쳐집니다.</p>
+<p>BM25 점수는 0부터 수십까지 퍼지고 이 교재의 임베딩 모델이 내는 유사도는 대부분 0.7~0.9 사이에 있으므로, 그대로 더하면 BM25 점수의 차이가 합계를 정합니다. RRF는 점수를 버리고 각 목록의 순위 r로 1/(60+r)을 계산해 더하므로, 두 검색의 점수 단위와 관계없이 두 목록이 같은 비중으로 합쳐집니다.</p>
 </details>
 <p><strong>4.</strong> 리랭킹을 넣었더니 recall@1은 올랐지만 질문 하나의 처리 시간이 몇 초 늘었습니다. 리랭킹이 느린 이유는 무엇이고, 모든 문서를 리랭킹하지 않는 이유는 무엇입니까?</p>
 <details class="answer">

@@ -1,54 +1,20 @@
-# 설치: python -m pip install pypdf sentence-transformers
-# 10장의 예제와 실습이 쓰는 문서 코퍼스(가상 회사 문서 120건)와 검색 함수입니다
-import csv
-import html
+# 설치: python -m pip install sentence-transformers rank-bm25 pypdf
+# 10장의 예제와 실습이 쓰는 문서 코퍼스(가상 회사 문서 120건)와 검색기입니다.
+# 문서를 읽고, 청크로 나누고, 검색하는 함수는 8장과 같은 corpus.py에 있습니다
 import re
 from collections import Counter
-from pathlib import Path
 
-import numpy as np
-from pypdf import PdfReader
+import corpus
 
-import embed
-
-CORPUS = Path(DATA) / 'corpus'
-with open(f'{DATA}/corpus_목록.csv', encoding='utf-8-sig') as file:
-    CATALOG = {row['id']: row for row in csv.DictReader(file)}    # 문서 번호별 메타데이터(제목, 종류, 관리 부서, 상태 등)
+CATALOG = corpus.catalog()                     # {문서 id: 메타데이터(제목, 종류, 관리 부서, 상태 등)}. 문서 120건
+read_doc = corpus.read_text                    # 문서 하나의 본문 글. 형식마다 파서가 다릅니다(8장 "문서 파싱")
+chunks, unreadable = corpus.load_chunks()      # 8장과 같은 절 단위 청크. unreadable은 글을 뽑지 못한 문서
+searcher = corpus.Search(chunks)               # 8장과 같은 검색기. 처음 한 번 1~2분 걸립니다
 
 
-def read_doc(doc_id):
-    """문서 하나의 본문 글을 돌려줍니다. Markdown은 front matter를 빼고, PDF와 HTML은 글만 뽑습니다(8장)"""
-    path = CORPUS / CATALOG[doc_id]['file']
-    if path.suffix == '.pdf':
-        return '\n'.join(page.extract_text() for page in PdfReader(path).pages)
-    text = path.read_text(encoding='utf-8')
-    if path.suffix == '.html':
-        text = re.sub(r'<(script|style|nav|footer)\b.*?</\1>', ' ', text, flags=re.S)   # 메뉴와 꼬리말을 뺍니다
-        text = re.sub(r'<[^>]+>', ' ', text)
-        return html.unescape(re.sub(r'[ \t]+', ' ', re.sub(r'\n\s*\n+', '\n', text)).strip())
-    return re.sub(r'^---\n.*?\n---\n', '', text, flags=re.S).strip()
-
-
-def make_chunks(size=500, overlap=100):
-    """유효한 문서를 글자 수 기준으로 잘라 청크 목록을 만듭니다. 청크마다 문서 번호와 제목을 붙입니다"""
-    chunks = []
-    for doc_id, row in CATALOG.items():
-        if row['status'] != '유효':                   # 폐기된 구판은 검색 대상에서 뺍니다(8장 메타데이터 필터)
-            continue
-        text = read_doc(doc_id)
-        for start in range(0, max(len(text) - overlap, 1), size - overlap):
-            chunks.append({'id': doc_id, 'text': f"{row['title']}\n{text[start:start + size]}"})
-    return chunks
-
-
-CHUNKS = make_chunks()
-VECTORS = embed.passages([chunk['text'] for chunk in CHUNKS])     # 처음 한 번 1~2분 걸립니다
-
-
-def search(question, k=5):
-    """질문과 코사인 유사도가 높은 청크 k개를 돌려줍니다(7장 임베딩 검색)"""
-    scores = VECTORS @ embed.query(question)
-    return [dict(CHUNKS[index], score=float(scores[index])) for index in np.argsort(-scores)[:k]]
+def is_valid(chunk):
+    """메타데이터 필터(8장). 폐기된 구판의 청크를 검색 대상에서 뺍니다"""
+    return chunk['status'] == '유효'
 
 
 RAG_SYSTEM = '너는 후공정 라인의 사내 문서 도우미다. 주어진 문서에 근거가 있는 것만 답하고, 근거 문서 번호를 적는다.'
@@ -111,4 +77,33 @@ ANSWER_TRIPLES = {(report, relation, target)
                   for target in ([targets] if relation in ('제품', '담당 부서', '상태') else targets.split())}
 
 
-print(f'문서 {len(CATALOG)}건, 청크 {len(CHUNKS)}개')
+def extract(doc_id):
+    """보고서 하나에서 온톨로지에 맞는 트리플을 뽑아 (주어, 관계, 대상)의 목록으로 돌려줍니다"""
+    prompt = f'{ONTOLOGY}\n\n<원본 id="{doc_id}">\n{read_doc(doc_id)}\n</원본>\n\n이 원본에서 트리플을 모두 뽑아 주세요.'
+    reply = llm.ask(prompt, model='소형', max_tokens=4000, schema=TRIPLE_SCHEMA)   # 관계 이름은 enum으로 제한
+    if reply.stop_reason != 'end':          # 잘렸거나 거절한 응답은 파싱하지 않습니다(6장)
+        raise ValueError(f'종료 이유 {reply.stop_reason}')
+    return [(item['주어'], item['관계'], item['대상']) for item in json.loads(reply.text)['triples']]
+
+
+def extract_triples(reports):
+    """예제 10-3용. 보고서마다 extract()를 호출해 (트리플 목록, 실패 목록)을 돌려줍니다.
+
+    한 번에 4건까지 병렬로 보냅니다(5장). 실패한 보고서는 (보고서, 사유)로 실패 목록에 남기고 빈 목록을 씁니다.
+    예외를 여기서 잡지 않으면 pool.map의 결과를 꺼낼 때 다시 발생해 받은 결과까지 잃습니다(5장).
+    """
+    failed = []
+
+    def extract_or_record(doc_id):
+        try:
+            return extract(doc_id)
+        except (llm.CallError, ValueError, KeyError) as error:   # API 오류, 정상 종료가 아님, 파싱 오류, 필드 누락
+            failed.append((doc_id, str(error)))
+            return []
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        triples = [triple for found in pool.map(extract_or_record, reports) for triple in found]
+    return triples, failed
+
+
+print(f'문서 {len(CATALOG)}건, 청크 {len(chunks)}개, 글을 뽑지 못한 문서 {unreadable}')
