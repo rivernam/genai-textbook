@@ -8,7 +8,7 @@ with open(f'{DATA}/문의.csv', encoding='utf-8') as file:
     inquiries = list(csv.DictReader(file))        # 문의 60건. 열: 번호, 문의, 라벨, 긴급, 비고
 LABELS = ['설비 이상', '품질', '안전', '문서와 데이터 요청']
 
-# 100만 토큰당 단가(달러). 5장과 같습니다(Anthropic API의 기본 모델, 2026-11 확인)
+# 100만 토큰당 단가(달러). 5장과 같습니다(`llm.py`가 쓰는 Anthropic 모델, 2026-11 확인)
 PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, 'output': 10.00},
           '대형': {'input': 4.00, 'output': 20.00}}
 
