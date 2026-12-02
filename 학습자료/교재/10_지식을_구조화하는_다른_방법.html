@@ -180,7 +180,8 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 
 .result { margin: 0 0 1.1rem; border-left: 4px solid var(--teal); }
 .result::before { content: "실행 결과"; display: block; font-size: 0.8rem; font-weight: 600; color: var(--teal); padding: 0 0 0.25rem 0.8rem; }
-.result .codehilite, .result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
+.result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
+.result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
@@ -924,7 +925,7 @@ A-01 → QIR-2026-016 → SOP-BA-001 → ['조립기술팀']
 </code></pre></div>
 
 </div>
-<p>교재의 실행에서 갱신한 페이지는 트랜스퍼 시간 항목에 작업 표준의 12초와 회의의 14초 결정을 출처와 함께 나란히 적고 [검토 필요]를 붙였습니다. SOP 개정이 끝났는지는 원본에서 확인할 수 없다고도 적었습니다. 회의 결정의 날짜가 작업 표준보다 늦지만, 모델은 규칙 3에 따라 한쪽으로 정하지 않고 값을 모두 적었습니다. 판정은 사람이 합니다. 담당자가 문서관리시스템에서 SOP-MD-001의 개정 여부를 확인하고, SOP-MD-001이 개정되었으면 14초를 현재 기준으로 적고 [검토 필요]를 지웁니다. 빌드한 페이지가 실행마다 다르므로 [검토 필요]의 개수도 실행마다 다를 수 있습니다.</p>
+<p>교재의 실행에서 갱신한 페이지는 트랜스퍼 시간 항목에 작업 표준의 12초와 회의의 14초 결정을 출처와 함께 나란히 적고 [검토 필요]를 붙였습니다. SOP 개정이 끝났는지는 원본에서 확인할 수 없다고도 적었습니다. 회의 결정의 날짜가 작업 표준보다 늦지만, 모델은 규칙 3에 따라 한쪽으로 정하지 않고 값을 모두 적었습니다. 판정은 사람이 합니다. 담당자가 문서관리시스템에서 SOP-MD-001의 개정 여부를 확인하고, SOP-MD-001이 개정되었으면 14초를 현재 기준으로 적고 [검토 필요]를 지웁니다. 예제 10-2에서 빌드한 페이지에 트랜스퍼 시간 항목과 [검토 필요]가 이미 있으면, 갱신은 그 항목에 회의 결정(MTG-20261116)을 더합니다. 교재의 실행에서는 빌드한 페이지에 이미 "[검토 필요] 트랜스퍼 시간" 항목이 있었습니다. 그래서 갱신의 효과는 [검토 필요]의 개수가 아니라 회의록 출처가 적혔는지로 봅니다. 빌드한 페이지가 실행마다 다르므로 [검토 필요]의 개수도 실행마다 다를 수 있습니다.</p>
 </details>
 </section>
 <section class="box practice" id="실습-10-2">
@@ -1007,7 +1008,7 @@ BG256 예측: 3행
 <summary>정답 보기</summary>
 <p>RAG는 질문이 올 때마다 검색해 그 질문에 쓸 청크를 모으고, 답한 뒤에는 아무것도 남기지 않습니다. LLM Wiki는 문서가 들어올 때 관련 페이지를 고쳐, 여러 문서의 내용을 주제별 페이지에 미리 모아 둡니다. 경과를 묻는 질문은 2025년 보고서, 2026년 보고서, 공지, 작업 표준, 회의록을 모두 읽어야 하므로, 이미 모아 둔 페이지 하나를 읽는 위키가 유리합니다.</p>
 </details>
-<p><strong>4.</strong> 위키를 갱신했더니 "트랜스퍼 시간"에 [검토 필요]가 새로 붙었습니다. 이 표시를 어떻게 처리합니까? 위키의 규칙에 출처 표기를 넣는 이유는 무엇입니까?</p>
+<p><strong>4.</strong> 위키를 회의록으로 갱신했더니 [검토 필요]가 붙은 "트랜스퍼 시간" 항목에 작업 표준의 12초와 회의에서 정한 14초가 함께 적혔습니다. 이 표시를 어떻게 처리합니까? 위키의 규칙에 출처 표기를 넣는 이유는 무엇입니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
 <p>모델은 원본끼리 값이 다르다는 것만 찾았으므로, 정해 둔 담당자가 양쪽 출처의 원본을 열어 어느 값이 지금 기준인지(개정 예정인지, 임시 조치인지) 판정하고 페이지에 반영합니다. 위키의 페이지는 LLM이 생성한 글이라 틀린 정리가 남을 수 있으므로, 문장마다 출처를 붙여 사람이 원본까지 따라가 확인하고 바로잡을 수 있게 합니다.</p>

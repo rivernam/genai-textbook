@@ -180,7 +180,8 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 
 .result { margin: 0 0 1.1rem; border-left: 4px solid var(--teal); }
 .result::before { content: "실행 결과"; display: block; font-size: 0.8rem; font-weight: 600; color: var(--teal); padding: 0 0 0.25rem 0.8rem; }
-.result .codehilite, .result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
+.result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
+.result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
@@ -832,7 +833,8 @@ Q60 설비 알람이 계속 울립니다.
 
 <span class="k">def</span><span class="w"> </span><span class="nf">answer_structured</span><span class="p">(</span><span class="n">question</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""1단계의 answer()에 구조화 출력을 더합니다. 결과 dict에 data(파싱한 dict)와 status, reason을 넣습니다"""</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s1">'question'</span><span class="p">:</span> <span class="n">question</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">:</span> <span class="s1">'실패'</span><span class="p">,</span> <span class="s1">'data'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'reason'</span><span class="p">:</span> <span class="s1">'작성하지 않음'</span><span class="p">}</span>  <span class="c1"># TODO</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s1">'question'</span><span class="p">:</span> <span class="n">question</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">:</span> <span class="s1">'실패'</span><span class="p">,</span> <span class="s1">'answer'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'input_tokens'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'output_tokens'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s1">'cost'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s1">'model'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'data'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s1">'reason'</span><span class="p">:</span> <span class="s1">'작성하지 않음'</span><span class="p">}</span>  <span class="c1"># TODO</span>
 
 
 <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">inquiries</span> <span class="k">if</span> <span class="n">item</span><span class="p">[</span><span class="s1">'번호'</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'Q21'</span><span class="p">,</span> <span class="s1">'Q24'</span><span class="p">,</span> <span class="s1">'Q31'</span><span class="p">,</span> <span class="s1">'Q43'</span><span class="p">,</span> <span class="s1">'Q49'</span><span class="p">,</span> <span class="s1">'Q56'</span><span class="p">)]:</span>

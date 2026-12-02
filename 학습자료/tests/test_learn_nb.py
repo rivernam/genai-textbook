@@ -232,3 +232,12 @@ def test_run_by_is_read_from_cell_metadata(tmp_path):
     outputs = learn_nb.load_outputs(path)
     assert learn_nb.run_by(outputs, '예제:1-1:0') == 'openai'
     assert learn_nb.fresh_output(outputs, '예제:1-1:0', "print('가')") == '가'
+
+
+def test_earlier_step_keeps_definitions_and_drops_trial_runs():
+    source = ('import re\n\nSYSTEM = "도우미"\n\n\ndef answer(question):\n    # 보내기\n    return llm.ask(question)\n\n\n'
+              "no_wait = lambda seconds: None\nresults = [answer(q) for q in ['a', 'b']]\n"
+              "for result in results:\n    print(result)\nprint('끝')")
+    kept = learn_nb.definitions_only(source)
+    assert kept == ('import re\n\nSYSTEM = "도우미"\n\ndef answer(question):\n    # 보내기\n    return llm.ask(question)'
+                    '\n\nno_wait = lambda seconds: None')

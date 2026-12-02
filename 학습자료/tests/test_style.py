@@ -233,3 +233,14 @@ def test_abbreviation_is_spelled_out_first(path):
         if not expanded:
             problems.append(f'{path.name}:{number}: {short} → 처음 나오는 곳에 "{short}({full})"로 씁니다: {line.strip()[:60]}')
     assert not problems, '\n'.join(problems)
+
+
+def test_css_variables_in_manuscripts_are_defined():
+    """원고의 그림이 쓰는 var(--이름)은 교재 style.css에 정의돼 있어야 한다(없으면 어두운 화면에서 글자가 검게 남는다)."""
+    css = (ROOT / '교재_템플릿' / 'style.css').read_text(encoding='utf-8')
+    defined = set(re.findall(r'(--[\w-]+)\s*:', css))
+    used = {}
+    for path in sorted((ROOT / '원고').glob('[0-9][0-9]_*.md')):
+        for name in set(re.findall(r'var\((--[\w-]+)\)', path.read_text(encoding='utf-8'))):
+            used.setdefault(name, []).append(path.name)
+    assert {name: files for name, files in used.items() if name not in defined} == {}

@@ -180,7 +180,8 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 
 .result { margin: 0 0 1.1rem; border-left: 4px solid var(--teal); }
 .result::before { content: "실행 결과"; display: block; font-size: 0.8rem; font-weight: 600; color: var(--teal); padding: 0 0 0.25rem 0.8rem; }
-.result .codehilite, .result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
+.result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
+.result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
@@ -840,7 +841,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </code></pre></div>
 
 </div>
-<p>세 쌍 모두 맞는 문장의 합이 낮을 것으로 예측했지만, 웨이퍼 쌍은 틀린 문장("유리로")의 합이 더 낮았습니다. 이 모델에게는 "웨이퍼는 주로 유리로 만듭니다"도 글로서 자연스러운 이어짐이고, 어느 쪽이 사실인지는 손실에 드러나지 않았습니다. 사전 학습의 목표가 사실이 아니라 실제로 이어진 글이기 때문입니다. 몰딩과 반도체 칩 쌍은 맞는 문장의 합이 낮았지만, 차이는 크지 않습니다.</p>
+<p>세 쌍 모두 맞는 문장의 합이 낮을 것으로 예측했지만, 웨이퍼 쌍은 틀린 문장("유리로")의 합이 더 낮았습니다. 이 모델에게는 "웨이퍼는 주로 유리로 만듭니다"도 글로서 자연스러운 이어짐이고, 어느 쪽이 사실인지는 손실에 드러나지 않았습니다. 사전 학습의 목표가 사실이 아니라 실제로 이어진 글이기 때문입니다. 몰딩과 반도체 칩 쌍은 맞는 문장의 합이 낮았고, 교재의 실행에서 반도체 칩 쌍의 차이는 세 쌍 가운데 가장 컸습니다. 모델이 사실과 어긋난 문장을 전혀 구분하지 못하는 것은 아니지만, 손실이 낮은 쪽이 늘 사실인 것은 아닙니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>

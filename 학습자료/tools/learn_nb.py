@@ -13,6 +13,7 @@ tools/run_nb.py 로 실행해 예제와 풀이의 실제 실행 결과를 얻는
     :::풀이          실습 상자 안에 둔다. ```python 블록이 풀이 셀이 된다. 태그 '풀이:1-2:0'
 상자 안에서 코드 밖의 글(풀이 상자 안은 제외)은 노트북의 안내 셀이 된다.
 """
+import ast
 import base64
 import re
 from pathlib import Path
@@ -297,11 +298,43 @@ def chapter_notebook(text, setup_text, outputs=None, html_name='', solution=Fals
     return finish(cells)
 
 
+def definitions_only(source):
+    """풀이 셀에서 뒤 단계가 쓰는 정의만 남긴다. 정의를 확인하려고 실행하는 줄(출력, 반복, 호출)은 뺀다.
+
+    남기는 것: import, 함수와 클래스 정의, 그리고 그 셀의 함수를 부르지 않는 대입문과 with 문.
+    그 셀의 함수를 부르는 줄(예: 문의 몇 건을 보내 보는 반복문)과 print 같은 식 문장은 뺀다. 앞 단계의 첫 풀이 셀은
+    정의 뒤에 문의 몇 건을 실제로 보내 보는 줄이 있어서, 그대로 넣으면 노트북을 위에서부터 실행할 때
+    앞 단계마다 API를 다시 부른다.
+    """
+    tree = ast.parse(source)
+    lines = source.splitlines()
+    defined = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+
+    def calls_defined(node):
+        return any(isinstance(child, ast.Call) and isinstance(child.func, ast.Name) and child.func.id in defined
+                   for child in ast.walk(node))
+
+    def keep(node):
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return True
+        if isinstance(node, (ast.With, ast.Assign, ast.AnnAssign)):
+            return not calls_defined(node)
+        return False
+
+    kept = []
+    for node in tree.body:
+        if keep(node):
+            start = min([node.lineno] + [decorator.lineno for decorator in getattr(node, 'decorator_list', [])])
+            kept.append('\n'.join(lines[start - 1:node.end_lineno]))
+    return '\n\n'.join(kept)
+
+
 def project_notebook(step, steps, setup_text, outputs=None, solution=False):
     """K단계 프로젝트 노트북. steps는 {단계 번호: (상자, HTML 이름)}이다. 앞 단계들의 풀이 코드에서 시작한다.
 
-    앞 단계마다 첫 풀이 셀(그 단계의 함수 정의)만 넣는다. 둘째 이후 풀이 셀은 그 단계의 배치 실행이나 평가처럼
-    결과를 확인하는 셀이라, 넣으면 뒤 단계 노트북을 열 때마다 API를 다시 부른다.
+    앞 단계마다 첫 풀이 셀(그 단계의 함수 정의)만 넣고, 그 셀에서도 definitions_only()로 정의만 남긴다.
+    둘째 이후 풀이 셀과 첫 셀의 확인용 실행은 그 단계의 결과를 보는 코드라, 넣으면 뒤 단계 노트북을
+    위에서부터 실행할 때마다 API를 다시 부른다.
     """
     box, html_name = steps[step]
     if solution:
@@ -315,9 +348,10 @@ def project_notebook(step, steps, setup_text, outputs=None, solution=False):
         solved = [(index, source) for role, index, source in earlier_box['cells'] if role == '풀이' and index == 0]
         if not solved:
             continue
-        cells.append(new_markdown_cell(f'## 앞 단계의 코드: {earlier}단계 풀이'))
+        cells.append(new_markdown_cell(f'## 앞 단계의 코드: {earlier}단계 풀이\n\n'
+                                       '뒤 단계가 쓰는 함수와 상수만 남겼습니다. 이 셀은 API를 호출하지 않습니다.'))
         for index, source in solved:
-            cell = new_code_cell(source)
+            cell = new_code_cell(definitions_only(source))
             cell.metadata['tags'] = [tag_of('풀이', earlier_box['code'], index)]
             cells.append(cell)
     cells += box_cells(box, outputs or {}, solution)
