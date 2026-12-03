@@ -924,7 +924,14 @@ SSC가 뭔가요?&lt;|im_end|&gt;
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
 <section class="box practice" id="실습-13-1">
 <header><span class="box-no">실습 13-1</span><span class="box-title">도구 정의가 도구 선택을 바꾼다</span><span class="box-where">노트북 <code>13_AI_에이전트.ipynb</code>의 <code>실습 13-1</code></span></header>
-<p>문서 내용을 찾는 <code>search_docs</code>와, 문서 목록을 종류, 부서, 상태 조건으로 필터링해 세는 <code>list_docs</code> 두 도구를 줍니다. 이름, 설명, 인자가 모두 모호한 정의(<code>VAGUE</code>)와 구체적인 정의(<code>CLEAR</code>)로 질문 6개를 보내고, 모델이 처음 요청한 도구가 기대한 도구와 같은 질문 수를 셉니다. 시스템 프롬프트로 예제 13-3의 <code>SYSTEM</code>을 함께 보내고, 도구는 실행하지 않습니다. <code>list_docs</code>의 구체적인 설명과 <code>first_tool()</code>을 작성하고, 두 정의의 맞은 수를 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, 두 정의에서 모델이 무엇을 단서로 도구를 골랐는지 한 문장으로 설명하면 끝납니다. 이 셀은 질문 6개를 두 정의로 한 번씩 보내므로 API를 12번 호출합니다.</p>
+<p>문서 내용을 찾는 <code>search_docs</code>와, 문서 목록을 종류, 부서, 상태 조건으로 필터링해 세는 <code>list_docs</code> 두 도구를 주고, 도구 정의에 따라 모델이 고르는 도구가 달라지는지 확인합니다.</p>
+<ol>
+<li><code>list_docs</code>의 구체적인 설명과 <code>first_tool()</code>을 작성합니다. <code>first_tool()</code>은 질문을 한 번 보내고 모델이 처음 요청한 도구의 이름을 돌려줍니다. 시스템 프롬프트로 예제 13-3의 <code>SYSTEM</code>을 함께 보내고, 도구는 실행하지 않습니다.</li>
+<li>이름, 설명, 인자가 모두 모호한 정의(<code>VAGUE</code>)와 구체적인 정의(<code>CLEAR</code>)에서 질문 6개 가운데 몇 개가 맞을지 먼저 <code>my_guess</code>에 적습니다.</li>
+<li>셀을 실행해 두 정의로 질문 6개를 보내고, 모델이 처음 요청한 도구가 기대한 도구와 같은 질문 수를 셉니다.</li>
+<li>결과를 보고, 두 정의에서 모델이 무엇을 단서로 도구를 골랐는지 한 문장으로 설명하면 끝납니다.</li>
+</ol>
+<p>질문 6개를 두 정의로 한 번씩 보내므로 API를 12번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">LIST_SCHEMA</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'object'</span><span class="p">,</span> <span class="s1">'properties'</span><span class="p">:</span> <span class="p">{</span>
     <span class="s1">'doc_type'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'string'</span><span class="p">,</span> <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'문서 종류. 예: 설비 매뉴얼'</span><span class="p">},</span>
     <span class="s1">'dept'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'string'</span><span class="p">,</span> <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'관리 부서. 예: 조립기술팀'</span><span class="p">},</span>
@@ -1000,7 +1007,15 @@ CLEAR: 6/6 (예측 6) ['search_docs', 'search_docs', 'search_docs', 'list_docs',
 </section>
 <section class="box practice" id="실습-13-2">
 <header><span class="box-no">실습 13-2</span><span class="box-title">단계 상한과 사람 승인</span><span class="box-where">노트북 <code>13_AI_에이전트.ipynb</code>의 <code>실습 13-2</code></span></header>
-<p>예제 13-3의 <code>run_agent()</code>에 사람 승인과 오류 결과를 더하고, 사용한 단계 수를 답과 함께 돌려주는 <code>run_guarded()</code>를 작성합니다. 설비 작업 요청을 등록하는 쓰기 도구 <code>request_work</code>를 더하되, 이 도구는 실행 전에 <code>approve()</code>를 거쳐 승인된 경우에만 실행합니다. 도구에서 예외가 발생하면 오류 내용을 <code>is_error=True</code>인 도구 결과로 돌려줍니다. 단계 상한(<code>max_steps</code>)에 닿으면 멈추는 부분은 <code>run_agent()</code>와 같습니다. 질문 두 개로 확인합니다. 하나는 문서를 찾고 작업 요청까지 시키는 질문이고, 하나는 문서에 답이 없는 질문(평가셋 E57)을 단계 상한 2로 묻는 것입니다. 모델이 <code>request_work</code>를 요청할지, 거절당한 뒤 무엇이라고 답할지, E57이 상한 안에 끝날지를 먼저 <code>my_guess</code>에 적습니다. 출력에 <code>[승인 요청] … → 거절</code>이 한 번 이상 나오고, 실제로 등록된 요청(<code>registered</code>)이 비어 있고, E57이 2단계에서 "(단계 상한에 닿아 멈췄습니다)"로 끝나면 완료입니다. 모델이 <code>request_work</code>를 요청하지 않았으면 한 번 더 실행합니다. <code>run_guarded()</code>는 단계마다 API를 한 번 호출하므로, 이 셀은 첫 질문에 기본 단계 상한(<code>max_steps=6</code>)인 6번까지, E57에 2번까지, 모두 최대 8번 호출합니다(재시도하면 더).</p>
+<p>예제 13-3의 <code>run_agent()</code>에 사람 승인과 오류 결과를 더하고, 사용한 단계 수를 답과 함께 돌려주는 <code>run_guarded()</code>를 작성합니다.</p>
+<ol>
+<li>설비 작업 요청을 등록하는 쓰기 도구 <code>request_work</code>를 도구에 더하되, 이 도구는 실행 전에 <code>approve()</code>를 거쳐 승인된 경우에만 실행합니다.</li>
+<li>도구에서 예외가 발생하면 오류 내용을 <code>is_error=True</code>인 도구 결과로 돌려줍니다. 단계 상한(<code>max_steps</code>)에 닿으면 멈추는 부분은 <code>run_agent()</code>와 같습니다.</li>
+<li>모델이 <code>request_work</code>를 요청할지, 거절당한 뒤 무엇이라고 답할지, E57이 상한 안에 끝날지를 먼저 <code>my_guess</code>에 적습니다.</li>
+<li>셀을 실행해 질문 두 개로 확인합니다. 하나는 문서를 찾고 작업 요청까지 시키는 질문이고, 하나는 문서에 답이 없는 질문(평가셋 E57)을 단계 상한 2로 묻는 것입니다. 모델이 <code>request_work</code>를 요청하지 않았으면 한 번 더 실행합니다.</li>
+<li>출력에 <code>[승인 요청] … → 거절</code>이 한 번 이상 나오고, 실제로 등록된 요청(<code>registered</code>)이 비어 있고, E57이 2단계에서 "(단계 상한에 닿아 멈췄습니다)"로 끝나면 완료입니다.</li>
+</ol>
+<p><code>run_guarded()</code>는 단계마다 API를 한 번 호출합니다. 첫 질문은 기본 단계 상한(<code>max_steps=6</code>)인 6번까지, E57은 2번까지이므로 API를 최대 8번 호출합니다(다시 실행하면 더).</p>
 <div class="codehilite"><pre><span></span><code><span class="n">WORK_TOOL</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span> <span class="s1">'request_work'</span><span class="p">,</span>
              <span class="s1">'description'</span><span class="p">:</span> <span class="s1">'설비보전팀에 설비 점검이나 수리 작업 요청을 등록한다. 등록하면 작업자가 배정되고 설비 일정이 바뀐다.'</span><span class="p">,</span>
              <span class="s1">'input_schema'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'object'</span><span class="p">,</span> <span class="s1">'required'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'equipment'</span><span class="p">,</span> <span class="s1">'content'</span><span class="p">],</span> <span class="s1">'properties'</span><span class="p">:</span> <span class="p">{</span>
@@ -1129,13 +1144,19 @@ CLEAR: 6/6 (예측 6) ['search_docs', 'search_docs', 'search_docs', 'list_docs',
 <p>1단계의 <code>answer()</code>는 모델에 한 번 묻고 끝났고, 3단계(8장)에서는 코드가 질문으로 한 번 검색해 결과를 프롬프트에 넣었습니다. 5단계에서는 검색과 읽기를 도구로 주고 검색어와 횟수를 모델이 정하게 합니다. 에이전트는 읽지 않은 문서의 번호를 근거로 적을 수도 있으므로, 답에 적힌 문서 번호가 실제로 도구 결과에 나왔는지 코드로 대조합니다.</p>
 <section class="box practice" id="실습-P5">
 <header><span class="box-no">실습 P5</span><span class="box-title">검색을 도구로 쓰는 에이전트</span><span class="box-where">노트북 <code>프로젝트_5.ipynb</code></span></header>
-<p><code>answer_agent()</code>를 작성합니다. 예제 13-3의 <code>run_agent()</code>에 오류 결과를 더하고, 상태(<code>status</code>), 단계 수, 실행 기록(<code>trace</code>), 도구 결과에 나온 문서 번호(<code>seen</code>), 답에 적힌 문서 번호(<code>cited</code>)를 결과 dict에 남깁니다. <code>cited</code>에서 <code>seen</code>을 뺀 것이 근거 없는 인용입니다. 두 번째 셀이 평가셋의 다섯 문항을 실행하고, 질문을 그대로 한 번 검색했을 때와 에이전트가 정답 문서를 찾았는지 비교합니다. 정답 문서가 둘인 질문은 그 가운데 하나라도 결과에 나오면 "찾음"으로 셉니다. 이 실습은 API를 최대 30번(다섯 문항 × 단계 상한 6) 호출하고, 교재의 실행에서는 15번 호출했습니다(재시도하면 더).</p>
+<p>검색과 읽기를 도구로 쓰는 에이전트 <code>answer_agent()</code>를 만들고, 답에 적힌 문서 번호가 실제로 도구 결과에 나왔는지 코드로 대조합니다.</p>
+<p>할 일</p>
+<ol>
+<li>첫 번째 셀에서 <code>answer_agent()</code>를 작성합니다. 예제 13-3의 <code>run_agent()</code>에 오류 결과를 더하고, 상태(<code>status</code>), 단계 수, 실행 기록(<code>trace</code>), 도구 결과에 나온 문서 번호(<code>seen</code>), 답에 적힌 문서 번호(<code>cited</code>)를 결과 dict에 남깁니다. <code>cited</code>에서 <code>seen</code>을 뺀 것이 근거 없는 인용입니다.</li>
+<li>두 번째 셀을 실행합니다. 평가셋의 다섯 문항을 실행하고, 질문을 그대로 한 번 검색했을 때와 에이전트가 정답 문서를 찾았는지 비교합니다. 정답 문서가 둘인 질문은 그 가운데 하나라도 결과에 나오면 "찾음"으로 셉니다.</li>
+</ol>
 <p>완료 기준</p>
 <ul>
 <li>다섯 문항 모두 상태, 단계 수, 실행 기록이 출력됩니다.</li>
 <li>근거 없는 인용이 0건입니다. 0건이 아닌 답은 사람이 확인할 대상으로 표시합니다.</li>
 <li>문서에 답이 없는 E57에 찾지 못했다고 답합니다.</li>
 </ul>
+<p>에이전트는 단계마다 API를 한 번 호출합니다. 교재의 실행에서는 문항마다 3단계를 써 15번이었고, API를 최대 30번(다섯 문항 × 단계 상한 6) 호출합니다.</p>
 <details class="answer">
 <summary>힌트 보기</summary>
 <p>예제 13-3의 <code>run_agent()</code>에서 시작합니다. 도구 결과(<code>output</code>)와 답에서 <code>DOC_ID.findall()</code>로 문서 번호를 뽑아 집합으로 모으고, 집합의 차(<code>cited - seen</code>)로 근거 없는 인용을 구합니다. 모델에 요청을 보낼 때마다 <code>reply.input_tokens + reply.output_tokens</code>를 더하면 질문 하나에 쓴 토큰이 됩니다.</p>

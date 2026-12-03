@@ -748,7 +748,7 @@ QX48은 몰딩 후 X선 검사에서 와이어 스윕 비율이 기준(5% 이하
 <p>문서에서 트리플을 뽑는 일은 LLM에 맡길 수 있습니다. 온톨로지를 프롬프트에 넣고, 출력 형식은 JSON(JavaScript Object Notation) 스키마로 정합니다(6장 "구조화 출력"). 관계 이름을 enum으로 적으면 제약 디코딩이 온톨로지에 없는 관계 이름을 만들지 못하게 합니다(서버가 <code>json_schema</code> 방식을 지원할 때. 6장). 대상의 이름이 규칙대로인지, 원본에 실제로 있는 사실인지는 스키마가 보장하지 않으므로, 사람이 정한 정답 트리플과 비교해 확인합니다.</p>
 <section class="box example" id="예제-10-3">
 <header><span class="box-no">예제 10-3</span><span class="box-title">온톨로지로 트리플 뽑기</span><span class="box-where">노트북 <code>10_지식을_구조화하는_다른_방법.ipynb</code>의 <code>예제 10-3</code></span></header>
-<p>품질 이슈 보고서 18건에서 준비 코드의 온톨로지(<code>ONTOLOGY</code>)에 맞는 트리플을 뽑습니다. 관계별로 몇 개가 나왔는지, 사람이 원본을 읽고 정한 정답 트리플(<code>ANSWER_TRIPLES</code>)과 몇 개가 같은지 봅니다. <code>extract_triples()</code>는 준비 셀의 함수로, 보고서마다 온톨로지와 원본을 넣은 프롬프트를 스키마(<code>TRIPLE_SCHEMA</code>)와 함께 소형 모델에 보내고, 실패한 보고서는 사유와 함께 <code>failed</code>로 돌려줍니다. 이 셀은 API를 18번(재시도하면 더) 호출합니다.</p>
+<p>품질 이슈 보고서 18건에서 준비 코드의 온톨로지(<code>ONTOLOGY</code>)에 맞는 트리플을 뽑습니다. 관계별로 몇 개가 나왔는지, 사람이 원본을 읽고 정한 정답 트리플(<code>ANSWER_TRIPLES</code>)과 몇 개가 같은지 봅니다. <code>extract_triples()</code>는 준비 셀의 함수로, 보고서마다 온톨로지와 원본을 넣은 프롬프트를 스키마(<code>TRIPLE_SCHEMA</code>)와 함께 소형 모델에 보내고, 실패한 보고서는 사유와 함께 <code>failed</code>로 돌려줍니다. 이 셀은 API를 18번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">ONTOLOGY</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s1">'</span><span class="se">\n\n</span><span class="s1">'</span><span class="p">)</span>
 <span class="n">reports</span> <span class="o">=</span> <span class="p">[</span><span class="n">doc_id</span> <span class="k">for</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">CATALOG</span> <span class="k">if</span> <span class="n">doc_id</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'QIR'</span><span class="p">)]</span>         <span class="c1"># 품질 이슈 보고서 18건</span>
 <span class="n">triples</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">extract_triples</span><span class="p">(</span><span class="n">reports</span><span class="p">)</span>                                  <span class="c1"># failed: 뽑지 못한 보고서와 사유</span>
@@ -867,7 +867,7 @@ A-01 → QIR-2026-016 → SOP-BA-001 → ['조립기술팀']
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다. 실습 10-1은 API를 1번 호출하고, 실습 10-2는 API를 호출하지 않습니다.</p>
 <section class="box practice" id="실습-10-1">
 <header><span class="box-no">실습 10-1</span><span class="box-title">새 문서로 위키 갱신하기</span><span class="box-where">노트북 <code>10_지식을_구조화하는_다른_방법.ipynb</code>의 <code>실습 10-1</code></span></header>
-<p>예제 10-2의 페이지(<code>page</code>)에 2026-11-16 주간 품질 회의록(MTG-20261116)을 넣어 갱신하는 <code>update_page()</code>를 작성합니다. 이 회의록에는 QX48 트랜스퍼 시간을 11월 23일부터 14초로 바꾸기로 한 결정이 있고, 작업 표준 SOP-MD-001에는 아직 12초가 적혀 있습니다. 갱신한 페이지의 "현재 기준" 절에 트랜스퍼 시간이 어떻게 적히고 [검토 필요]가 붙을지 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, 붙은 [검토 필요]를 사람이 어떻게 판정할지 노트북에 Markdown 셀을 더해 한 문장으로 적으면 끝납니다.</p>
+<p>예제 10-2의 페이지(<code>page</code>)에 2026-11-16 주간 품질 회의록(MTG-20261116)을 넣어 갱신하는 <code>update_page()</code>를 작성합니다. 이 회의록에는 QX48 트랜스퍼 시간을 11월 23일부터 14초로 바꾸기로 한 결정이 있고, 작업 표준 SOP-MD-001에는 아직 12초가 적혀 있습니다. 갱신한 페이지의 "현재 기준" 절에 트랜스퍼 시간이 어떻게 적히고 [검토 필요]가 붙을지 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, 붙은 [검토 필요]를 사람이 어떻게 판정할지 노트북에 Markdown 셀을 더해 한 문장으로 적으면 끝납니다. API를 1번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">update_page</span><span class="p">(</span><span class="n">page</span><span class="p">,</span> <span class="n">doc_id</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""위키 페이지와 새 원본 하나를 WIKI_RULES와 함께 보내, 고친 페이지 전체를 돌려받습니다"""</span>
     <span class="k">return</span> <span class="n">page</span>  <span class="c1"># TODO</span>
@@ -932,7 +932,7 @@ A-01 → QIR-2026-016 → SOP-BA-001 → ['조립기술팀']
 </section>
 <section class="box practice" id="실습-10-2">
 <header><span class="box-no">실습 10-2</span><span class="box-title">그래프로 멀티홉 질문에 답하기</span><span class="box-where">노트북 <code>10_지식을_구조화하는_다른_방법.ipynb</code>의 <code>실습 10-2</code></span></header>
-<p>예제 10-4의 <code>find()</code>로 "제품 → 보고서 → 개정 문서 → 관리 부서"를 따라가는 <code>revised_docs()</code>를 작성합니다. 제품 하나를 받아 (보고서, 개정 문서, 관리 부서)의 목록을 돌려줍니다. BG256의 결과가 몇 행일지 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, QX48의 결과에 와이어 스윕이 재발한 QIR-2026-019가 없는 이유를 설명하면 끝납니다.</p>
+<p>예제 10-4의 <code>find()</code>로 "제품 → 보고서 → 개정 문서 → 관리 부서"를 따라가는 <code>revised_docs()</code>를 작성합니다. 제품 하나를 받아 (보고서, 개정 문서, 관리 부서)의 목록을 돌려줍니다. BG256의 결과가 몇 행일지 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, QX48의 결과에 와이어 스윕이 재발한 QIR-2026-019가 없는 이유를 설명하면 끝납니다. API를 호출하지 않습니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">revised_docs</span><span class="p">(</span><span class="n">product</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""제품 → 보고서 → 개정 문서 → 관리 부서를 따라가 (보고서, 문서, 관리 부서)의 목록을 돌려줍니다"""</span>
     <span class="k">return</span> <span class="p">[]</span>  <span class="c1"># TODO: find()로 세 관계를 차례로 따라갑니다</span>

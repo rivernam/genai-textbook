@@ -779,8 +779,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
 <section class="box practice" id="실습-2-1">
 <header><span class="box-no">실습 2-1</span><span class="box-title">베이스 모델에게 답하게 하기</span><span class="box-where">노트북 <code>02_모델은_어떻게_만들어지는가.ipynb</code>의 <code>실습 2-1</code></span></header>
-<p>베이스 모델에 "질문: …" "답: …" 예를 하나 붙이고 새 질문을 넣으면 무엇을 생성할지 먼저 <code>my_guess</code>에 적습니다. <code>few_shot_prompt()</code>는 이 형식의 글을 "답:"으로 끝나게 만들도록 작성합니다. 실행한 뒤 답 뒤에 무엇을 이어 썼는지 확인하고, 이유를 사전 학습으로 설명하면 끝납니다.</p>
-<p>힌트: 예 하나는 <code>f'질문: {example_question}\n답: {example_answer}'</code>로 만들고, 줄들을 <code>'\n'.join()</code>으로 잇습니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다.</p>
+<p><code>few_shot_prompt()</code>는 "질문: …" "답: …" 형식의 예 목록과 새 질문으로, "답:"으로 끝나는 글을 만들도록 작성합니다. 힌트: 예 하나는 <code>f'질문: {example_question}\n답: {example_answer}'</code>로 만들고, 줄들을 <code>'\n'.join()</code>으로 잇습니다. 베이스 모델에 예를 하나 붙이고 새 질문을 넣으면 무엇을 생성할지 먼저 <code>my_guess</code>에 적습니다. 실행한 뒤 답 뒤에 무엇을 이어 썼는지 확인하고, 이유를 사전 학습으로 <code>my_explanation</code>에 설명하면 끝납니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다. API를 호출하지 않습니다(PC에서 실행하는 베이스 모델만 씁니다).</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">few_shot_prompt</span><span class="p">(</span><span class="n">examples</span><span class="p">,</span> <span class="n">question</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""(질문, 답) 예 목록과 새 질문으로 '질문: …' '답: …' 형식의 글을 만듭니다"""</span>
     <span class="k">return</span> <span class="s1">''</span>  <span class="c1"># TODO</span>
@@ -831,8 +830,14 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </section>
 <section class="box practice" id="실습-2-2">
 <header><span class="box-no">실습 2-2</span><span class="box-title">그럴듯함과 사실 구분해 보기</span><span class="box-where">노트북 <code>02_모델은_어떻게_만들어지는가.ipynb</code>의 <code>실습 2-2</code></span></header>
-<p>맞는 문장과 낱말 하나만 바꾼 틀린 문장의 쌍을 세 개 만듭니다. -log p의 합은 -log(문장 전체의 확률)이므로, 두 문장의 토큰 수가 달라도 모델이 어느 문장을 더 생성하기 쉬운지 비교할 수 있습니다. 그래서 평균 대신 합으로 비교합니다. <code>total_loss()</code>는 예제 2-3의 <code>sentence_loss()</code>(평균)에 예측한 위치의 수(토큰 수 - 1)를 곱하도록 작성합니다. 어느 쪽의 합이 낮을지 먼저 <code>my_guess</code>에 적고, 예측과 다른 쌍의 이유를 <code>my_explanation</code>에 적으면 끝납니다.</p>
-<p>힌트: 토큰 수는 <code>len(tokenizer(text).input_ids)</code>로 구합니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다.</p>
+<p>-log p의 합은 -log(문장 전체의 확률)이므로, 두 문장의 토큰 수가 달라도 모델이 어느 문장을 더 생성하기 쉬운지 비교할 수 있습니다. 그래서 평균 대신 합으로 비교합니다.</p>
+<ol>
+<li><code>pairs</code>에 맞는 문장과 낱말 하나만 바꾼 틀린 문장의 쌍을 세 개 만듭니다.</li>
+<li><code>total_loss()</code>는 예제 2-3의 <code>sentence_loss()</code>(평균)에 예측한 위치의 수(토큰 수 - 1)를 곱하도록 작성합니다. 힌트: 토큰 수는 <code>len(tokenizer(text).input_ids)</code>로 구합니다.</li>
+<li>쌍마다 어느 쪽의 합이 낮을지 먼저 <code>my_guess</code>에 적고 실행합니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다.</li>
+<li>예측과 다른 쌍의 이유를 <code>my_explanation</code>에 적으면 끝납니다.</li>
+</ol>
+<p>API를 호출하지 않습니다(PC에서 실행하는 베이스 모델만 씁니다).</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">total_loss</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""문장 전체의 -log p 합. 평균 손실에 예측한 위치의 수(토큰 수 - 1)를 곱합니다"""</span>
     <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># TODO</span>

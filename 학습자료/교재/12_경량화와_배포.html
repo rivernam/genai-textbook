@@ -691,7 +691,13 @@ int4, 64개 블록마다: 평균 손실 4.655, 답: 물이 냈다면 섭씨 100�
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다. 실습 12-1은 API를 호출하지 않고, 실습 12-2는 API를 5번 호출합니다.</p>
 <section class="box practice" id="실습-12-1">
 <header><span class="box-no">실습 12-1</span><span class="box-title">학습 방법별 GPU 메모리</span><span class="box-where">노트북 <code>12_경량화와_배포.ipynb</code>의 <code>실습 12-1</code></span></header>
-<p>파라미터 수와 학습 방법(<code>full</code>, <code>lora</code>, <code>qlora</code>)을 받아 학습에 드는 메모리(GB, 활성화값 제외)를 돌려주는 <code>training_memory_gb()</code>를 작성합니다. 전체 파인튜닝은 파라미터마다 16바이트, LoRA는 bf16 가중치 2바이트, QLoRA는 4비트 가중치 0.5바이트로 계산하고, LoRA와 QLoRA는 여기에 LoRA 행렬의 파라미터(모델 파라미터의 0.5%로 가정)마다 16바이트를 더합니다. 활성화값을 둘 메모리가 남을 때만 들어간다고 판정하고, 1.5B, 7B, 14B, 70B 모델이 방법마다 24GB GPU 한 장에 들어갈지 먼저 <code>my_guess</code>에 적습니다. 결과를 보고, 70B 모델을 QLoRA로 학습하려면 GPU 메모리가 얼마나 필요한지 설명하면 끝납니다.</p>
+<p>모델 크기마다 24GB GPU 한 장으로 학습할 수 있는 방법을 메모리 계산으로 찾습니다.</p>
+<ol>
+<li>파라미터 수와 학습 방법(<code>full</code>, <code>lora</code>, <code>qlora</code>)을 받아 학습에 드는 메모리(GB, 활성화값 제외)를 돌려주는 <code>training_memory_gb()</code>를 작성합니다. 전체 파인튜닝은 파라미터마다 16바이트, LoRA는 bf16 가중치 2바이트, QLoRA는 4비트 가중치 0.5바이트로 계산하고, LoRA와 QLoRA는 여기에 LoRA 행렬의 파라미터(모델 파라미터의 0.5%로 가정)마다 16바이트를 더합니다.</li>
+<li>활성화값을 둘 메모리가 남을 때만 들어간다고 판정하고, 1.5B, 7B, 14B, 70B 모델이 방법마다 24GB GPU 한 장에 들어갈지 먼저 <code>my_guess</code>에 적습니다.</li>
+<li>결과를 보고, 70B 모델을 QLoRA로 학습하려면 GPU 메모리가 얼마나 필요한지 설명하면 끝납니다.</li>
+</ol>
+<p>API를 호출하지 않습니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">training_memory_gb</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">lora_ratio</span><span class="o">=</span><span class="mf">0.005</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""학습에 드는 메모리(GB, 활성화값 제외). method는 'full', 'lora', 'qlora'"""</span>
     <span class="k">return</span> <span class="mf">0.0</span>  <span class="c1"># TODO</span>
@@ -733,7 +739,14 @@ int4, 64개 블록마다: 평균 손실 4.655, 답: 물이 냈다면 섭씨 100�
 </section>
 <section class="box practice" id="실습-12-2">
 <header><span class="box-no">실습 12-2</span><span class="box-title">상용 API와 GPU의 손익분기점</span><span class="box-where">노트북 <code>12_경량화와_배포.ipynb</code>의 <code>실습 12-2</code></span></header>
-<p>11장의 알람 다섯 건을 규칙을 적은 시스템 프롬프트(<code>RULES</code>)와 함께 소형 모델에 보내, 요청 하나의 평균 입력 토큰과 출력 토큰을 측정합니다. 5장의 소형 단가(<code>PRICES</code>)로 요청 하나의 요금을 계산하고, GPU 한 장의 하루 비용 <code>GPU_COST_PER_DAY</code>와 같아지는 하루 요청 수를 <code>break_even()</code>으로 계산합니다. <code>GPU_COST_PER_DAY</code>는 계산을 위해 예로 든 값이므로 사내 기준으로 바꿔 넣습니다. 서버가 토큰 수를 돌려주지 않으면 <code>reply.output_tokens</code>가 <code>None</code>이어서 <code>sum()</code>에서 <code>TypeError</code>가 나므로, 이 실습은 토큰 수를 돌려주는 API에서 실행합니다. 손익분기점을 먼저 <code>my_guess</code>에 어림해 적습니다. 결과를 보고, 하루 1,000건인 업무와 하루 10만 건인 업무에 각각 무엇을 검토할지 설명하면 끝납니다. 이 셀은 API를 5번 호출합니다.</p>
+<p>요청 하나의 요금을 측정해, 상용 API의 하루 요금이 GPU 한 장의 하루 비용과 같아지는 하루 요청 수(손익분기점)를 계산합니다.</p>
+<ol>
+<li>요청 하나의 요금을 받아 GPU 한 장의 하루 비용 <code>GPU_COST_PER_DAY</code>와 같아지는 하루 요청 수를 돌려주는 <code>break_even()</code>을 작성합니다. <code>GPU_COST_PER_DAY</code>는 계산을 위해 예로 든 값이므로 사내 기준으로 바꿔 넣습니다.</li>
+<li>손익분기점을 먼저 <code>my_guess</code>에 어림해 적습니다.</li>
+<li>셀을 실행합니다. 11장의 알람 다섯 건을 규칙을 적은 시스템 프롬프트(<code>RULES</code>)와 함께 소형 모델에 보내 요청 하나의 평균 입력 토큰과 출력 토큰을 측정하고, 5장의 소형 단가(<code>PRICES</code>)로 요청 하나의 요금을 계산합니다. 서버가 토큰 수를 돌려주지 않으면 <code>reply.output_tokens</code>가 <code>None</code>이어서 <code>sum()</code>에서 <code>TypeError</code>가 나므로, 이 실습은 토큰 수를 돌려주는 API에서 실행합니다.</li>
+<li>결과를 보고, 하루 1,000건인 업무와 하루 10만 건인 업무에 각각 무엇을 검토할지 설명하면 끝납니다.</li>
+</ol>
+<p>알람 다섯 건을 한 번씩 보내므로 API를 5번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">RULES</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'설비 알람을 사내 표준 형식 "설비코드 | 분류 | 담당"으로 바꿔 답한다. 다른 말은 쓰지 않는다.</span><span class="se">\n</span><span class="s1">'</span>
          <span class="s1">'설비코드: 다이싱 소 DS, 다이 본더 DB, 와이어 본더 WB, 몰딩기 MD, 마킹기 MK, 테스트 핸들러 TH 뒤에 '</span>
          <span class="s1">'호기 두 자리를 붙인다. 예: 3호기 와이어 본더 → WB-03</span><span class="se">\n</span><span class="s1">'</span>

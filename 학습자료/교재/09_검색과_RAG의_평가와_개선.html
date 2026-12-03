@@ -803,16 +803,19 @@ E44 SP8 백 그라인딩 두께 미달 건에서 야간 교대가 두께 측정�
 <p>3단계의 도우미는 질문 다섯 개에 출처를 붙여 답했지만, 답이 정확한지는 측정하지 않았습니다. 4단계에서는 평가 질문 12개로 도우미를 측정하고, 실패를 네 칸으로 나눈 뒤, 검색 결과의 건수(k)를 바꿔 다시 측정합니다.</p>
 <section class="box practice" id="실습-P4">
 <header><span class="box-no">실습 P4</span><span class="box-title">평가셋으로 측정하고 고치기</span><span class="box-where">노트북 <code>프로젝트_4.ipynb</code></span></header>
-<p>평가 질문 12개로 도우미를 측정하는 함수 두 개를 작성합니다. k=4와 k=8에서 칸별 건수와 요금이 출력되면 끝납니다. 이 셀은 API를 24번 호출합니다.</p>
-<ul>
-<li><code>evaluate(qids, k)</code>: 질문마다 3단계의 <code>answer_with_documents(question, k)</code>로 답하고, 행 <code>{'id', 'found', 'correct', 'cost'}</code>의 목록을 돌려줍니다. <code>found</code>는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 <code>None</code>입니다. <code>correct</code>는 핵심어(<code>key</code>)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다.</li>
-<li><code>cells(rows)</code>: 행을 여섯 칸으로 나눠 <code>{칸 이름: [질문 id]}</code>로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림"입니다.</li>
-</ul>
+<p>평가 질문 12개로 3단계의 도우미를 측정하고 실패를 칸별로 나눈 뒤, 검색 결과의 건수(k)를 4와 8로 바꿔 다시 측정합니다. 네 칸의 뜻은 이 장의 "다음에 고칠 곳 고르기" 절을 봅니다.</p>
+<p>할 일</p>
+<ol>
+<li><code>evaluate(qids, k)</code>를 작성합니다. 질문마다 3단계의 <code>answer_with_documents(question, k)</code>로 답하고, 행 <code>{'id', 'found', 'correct', 'cost'}</code>의 목록을 돌려줍니다. <code>found</code>는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 <code>None</code>입니다. <code>correct</code>는 핵심어(<code>key</code>)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다.</li>
+<li><code>cells(rows)</code>를 작성합니다. 행을 여섯 칸으로 나눠 <code>{칸 이름: [질문 id]}</code>로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림"입니다.</li>
+<li>셀을 실행해 k=4와 k=8의 결과를 출력합니다.</li>
+</ol>
 <p>완료 기준</p>
 <ul>
 <li>k마다 네 칸과 답 없음 질문의 건수, 요금 합계가 출력됩니다.</li>
 <li>실패한 질문의 id가 칸별로 출력됩니다.</li>
 </ul>
+<p>질문 12개를 k 두 가지로 한 번씩 답하므로 API를 24번 호출합니다.</p>
 <details class="answer">
 <summary>힌트 보기</summary>
 <p>청크 번호의 <code>#</code> 앞이 문서 id입니다(<code>'SOP-WB-001#4'.split('#')[0]</code>). 3단계의 결과 dict에는 <code>hits</code>(검색한 청크 번호)와 <code>cost</code>(1단계에서 계산한 요금)가 있습니다.</p>

@@ -817,7 +817,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
 <section class="box practice" id="실습-1-1">
 <header><span class="box-no">실습 1-1</span><span class="box-title">토큰 수를 먼저 예측하기</span><span class="box-where">노트북 <code>01_LLM은_어떻게_글을_만드는가.ipynb</code>의 <code>실습 1-1</code></span></header>
-<p>후공정 문장 다섯 개의 토큰 수를 셉니다. 실행하기 전에 <code>my_ranking</code>에 토큰이 많을 것 같은 순서로 이름을 적습니다. <code>token_count()</code>는 예제 1-1의 <code>tokenizer</code>로 토큰 수를 세어 돌려주도록 작성합니다. 예측과 다른 문장의 이유를 BPE로 한 문장씩 <code>my_explanation</code>에 적으면 끝납니다. 힌트: <code>tokenizer.encode()</code>가 돌려주는 목록의 길이가 토큰 수입니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다.</p>
+<p>후공정 문장 다섯 개의 토큰 수를 셉니다. <code>token_count()</code>는 예제 1-1의 <code>tokenizer</code>로 토큰 수를 세어 돌려주도록 작성합니다. 힌트: <code>tokenizer.encode()</code>가 돌려주는 목록의 길이가 토큰 수입니다. 실행하기 전에 <code>my_ranking</code>에 토큰이 많을 것 같은 순서로 이름을 적습니다. 실행해 실제 순서와 비교하고, 예측과 다른 문장의 이유를 BPE로 한 문장씩 <code>my_explanation</code>에 적으면 끝납니다. 빈칸을 채우기 전에 실행하면 <code>assert</code> 줄에서 멈춥니다. API를 호출하지 않습니다(PC에서 실행하는 공개 LLM의 토크나이저만 씁니다).</p>
 <div class="codehilite"><pre><span></span><code><span class="n">sentences</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s1">'한국어'</span><span class="p">:</span> <span class="s1">'패키지 테스트에서 불량으로 판정된 칩은 별도 트레이로 옮깁니다.'</span><span class="p">,</span>
     <span class="s1">'영어'</span><span class="p">:</span> <span class="s1">'Chips that fail the package test are moved to a separate tray.'</span><span class="p">,</span>
@@ -885,7 +885,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 </section>
 <section class="box practice" id="실습-1-2">
 <header><span class="box-no">실습 1-2</span><span class="box-title">top-p 함수 작성하기</span><span class="box-where">노트북 <code>01_LLM은_어떻게_글을_만드는가.ipynb</code>의 <code>실습 1-2</code></span></header>
-<p><code>top_p_filter(probabilities, p)</code>를 작성합니다. 확률이 높은 토큰부터 차례로 더해 누적 확률이 처음으로 p 이상이 되는 토큰까지 남기고, 남은 토큰 ID 목록을 돌려줍니다. 실행하기 전에 <code>my_guess</code>에 세 경우의 남는 후보 수를 예측해 적습니다. 셋째 경우는 temperature 0.3의 분포입니다. 예제 1-2를 먼저 실행해야 합니다. 예측과 다른 경우의 이유를 분포의 형태로 <code>my_explanation</code>에 적으면 끝납니다.</p>
+<p><code>top_p_filter(probabilities, p)</code>를 작성합니다. 확률이 높은 토큰부터 차례로 더해 누적 확률이 처음으로 p 이상이 되는 토큰까지 남기고, 남은 토큰 ID 목록을 돌려줍니다. 실행하기 전에 <code>my_guess</code>에 세 경우의 남는 후보 수를 예측해 적습니다. 셋째 경우는 temperature 0.3의 분포입니다. 예제 1-2를 먼저 실행해야 합니다. 실행한 뒤 예측과 다른 경우의 이유를 분포의 형태로 <code>my_explanation</code>에 적으면 끝납니다. API를 호출하지 않습니다(PC에서 실행하는 공개 LLM만 씁니다).</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">top_p_filter</span><span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""누적 확률이 처음으로 p 이상이 되는 토큰까지, 확률이 높은 순서로 토큰 ID 목록을 돌려줍니다."""</span>
     <span class="k">return</span> <span class="p">[]</span>  <span class="c1"># TODO</span>

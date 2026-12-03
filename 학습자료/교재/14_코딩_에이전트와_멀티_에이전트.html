@@ -1001,7 +1001,7 @@ tools: Read, Grep, Glob
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다. 두 실습 모두 API를 호출하지 않습니다.</p>
 <section class="box practice" id="실습-14-1">
 <header><span class="box-no">실습 14-1</span><span class="box-title">차단 훅 작성</span><span class="box-where">노트북 <code>14_코딩_에이전트와_멀티_에이전트.ipynb</code>의 <code>실습 14-1</code></span></header>
-<p><code>PreToolUse</code> 훅의 판단 부분 <code>guard(event)</code>를 작성합니다. <code>event</code>는 Claude Code가 훅의 표준 입력에 넘기는 JSON을 dict로 읽은 것으로, 작업 폴더(<code>cwd</code>)와 도구 입력이 들어 있습니다. 파일 도구의 <code>file_path</code>는 절대 경로입니다. 파일 도구(Edit, Write)로 <code>기록/</code>의 파일을 바꾸는 요청과, <code>기록</code>이 나오면서 <code>rm</code>, <code>del</code>, <code>remove</code>, <code>&gt;</code>, <code>mv</code> 중 하나가 든 셸 명령을 막습니다. 도구 요청 일곱 건마다 종료 코드가 0일지 2일지 먼저 <code>my_guess</code>에 적고, 막지 못한 요청이 있다면 그 이유를 <code>my_explanation</code>에 한 문장으로 적으면 끝납니다.</p>
+<p><code>PreToolUse</code> 훅의 판단 부분 <code>guard(event)</code>를 작성합니다. <code>event</code>는 Claude Code가 훅의 표준 입력에 넘기는 JSON을 dict로 읽은 것으로, 작업 폴더(<code>cwd</code>)와 도구 입력이 들어 있습니다. 파일 도구의 <code>file_path</code>는 절대 경로입니다. 파일 도구(Edit, Write)로 <code>기록/</code>의 파일을 바꾸는 요청과, <code>기록</code>이 나오면서 <code>rm</code>, <code>del</code>, <code>remove</code>, <code>&gt;</code>, <code>mv</code> 중 하나가 든 셸 명령을 막습니다. 도구 요청 일곱 건마다 종료 코드가 0일지 2일지 먼저 <code>my_guess</code>에 적고, 막지 못한 요청이 있다면 그 이유를 <code>my_explanation</code>에 한 문장으로 적으면 끝납니다. API를 호출하지 않습니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">guard</span><span class="p">(</span><span class="n">event</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""PreToolUse 훅의 판단 부분. 막으면 (2, 이유)를, 통과시키면 (0, '')을 돌려줍니다"""</span>
     <span class="k">return</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">''</span>  <span class="c1"># TODO</span>
@@ -1063,7 +1063,7 @@ tools: Read, Grep, Glob
 </section>
 <section class="box practice" id="실습-14-2">
 <header><span class="box-no">실습 14-2</span><span class="box-title">나누면 토큰이 줄어드는가</span><span class="box-where">노트북 <code>14_코딩_에이전트와_멀티_에이전트.ipynb</code>의 <code>실습 14-2</code></span></header>
-<p>에이전트가 요청할 때마다 기본 묶음(<code>BASE</code>, 시스템 프롬프트와 도구 정의와 규칙 파일)과 앞 단계의 도구 결과(단계마다 <code>TOOL_OUTPUT</code>)를 모두 다시 보낸다고 가정합니다. 에이전트 하나가 <code>steps</code>번 요청할 때 보낸 입력 토큰의 합을 돌려주는 <code>agent_input()</code>을 작성합니다. 3단계 일과 24단계 일을 혼자 할 때와 서브에이전트 셋에 나눌 때 어느 쪽이 클지 먼저 <code>my_guess</code>에 적고, 결과가 일의 길이에 따라 왜 뒤집히는지 <code>my_explanation</code>에 한두 문장으로 적으면 끝납니다.</p>
+<p>에이전트가 요청할 때마다 기본 묶음(<code>BASE</code>, 시스템 프롬프트와 도구 정의와 규칙 파일)과 앞 단계의 도구 결과(단계마다 <code>TOOL_OUTPUT</code>)를 모두 다시 보낸다고 가정합니다. 에이전트 하나가 <code>steps</code>번 요청할 때 보낸 입력 토큰의 합을 돌려주는 <code>agent_input()</code>을 작성합니다. 3단계 일과 24단계 일을 혼자 할 때와 서브에이전트 셋에 나눌 때 어느 쪽이 클지 먼저 <code>my_guess</code>에 적고, 결과가 일의 길이에 따라 왜 뒤집히는지 <code>my_explanation</code>에 한두 문장으로 적으면 끝납니다. 토큰 수를 계산만 하므로 API를 호출하지 않습니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">BASE</span> <span class="o">=</span> <span class="mi">20_000</span>        <span class="c1"># 요청마다 다시 보내는 시스템 프롬프트, 도구 정의, 규칙 파일</span>
 <span class="n">TOOL_OUTPUT</span> <span class="o">=</span> <span class="mi">3_000</span>  <span class="c1"># 단계마다 대화에 더해지는 도구 결과</span>
 <span class="n">SUMMARY</span> <span class="o">=</span> <span class="mi">500</span>        <span class="c1"># 서브에이전트가 메인에 돌려주는 요약</span>
