@@ -244,3 +244,54 @@ def test_css_variables_in_manuscripts_are_defined():
         for name in set(re.findall(r'var\((--[\w-]+)\)', path.read_text(encoding='utf-8'))):
             used.setdefault(name, []).append(path.name)
     assert {name: files for name, files in used.items() if name not in defined} == {}
+
+
+def figure_texts(path):
+    """그림(<figure>…</figure>) 안의 사람이 읽는 글자: SVG 글자, aria-label, figcaption."""
+    text = path.read_text(encoding='utf-8')
+    for figure in re.finditer(r'<figure.*?</figure>', text, re.S):
+        number = text.count('\n', 0, figure.start()) + 1
+        body = figure.group(0)
+        parts = re.findall(r'aria-label="([^"]*)"', body)
+        parts += [re.sub(r'<[^>]+>', '', part) for part in re.findall(r'>([^<>]+)<', body)]
+        yield number, ' '.join(part.strip() for part in parts if part.strip())
+
+
+# 그림이 모델의 출력을 그대로 옮긴 곳. 출력을 바꿔 쓰면 실행 결과와 어긋난다.
+QUOTED_OUTPUT_IN_FIGURES = {
+    ('01', '것으로 알려져'),  # 예제 1-3이 생성한 문장
+    ('04', '전·환'),  # 모델이 만든 라벨 "안전·환경"
+}
+
+
+@pytest.mark.parametrize('path', MANUSCRIPTS, ids=lambda path: path.name)
+def test_no_discouraged_expressions_in_figures(path):
+    problems = []
+    for number, text in figure_texts(path):
+        for kind, pattern in load_patterns():
+            found = pattern.search(text)
+            if found and (path.name[:2], found.group(0)) not in QUOTED_OUTPUT_IN_FIGURES:
+                problems.append(f'{path.name}:{number}: [{kind}] "{found.group(0)}"')
+    assert not problems, '그림 글자에 작성규칙의 피할 표현이 있습니다:\n' + '\n'.join(problems)
+
+
+@pytest.mark.parametrize('path', MANUSCRIPTS, ids=lambda path: path.name)
+def test_figcaption_is_one_sentence(path):
+    """작성규칙 4절: 그림 설명은 한 문장. 나머지는 본문에 쓴다."""
+    text = path.read_text(encoding='utf-8')
+    problems = []
+    for caption in re.finditer(r'<figcaption>(.*?)</figcaption>', text, re.S):
+        plain = re.sub(r'<[^>]+>', '', caption.group(1)).strip()
+        if re.search(r'[다요)]\.\s+\S', plain):
+            problems.append(f'{path.name}:{text.count(chr(10), 0, caption.start()) + 1}: {plain[:70]}')
+    assert not problems, '그림 설명이 두 문장 이상입니다:\n' + '\n'.join(problems)
+
+
+@pytest.mark.parametrize('path', MANUSCRIPTS, ids=lambda path: path.name)
+def test_chapter_does_not_refer_to_itself_by_number(path):
+    """장 안에서 자기 장을 "N장 '절 제목'"으로 가리키지 않는다. "이 장의 '절 제목'"으로 쓴다."""
+    chapter = int(path.name[:2])
+    problems = [f'{path.name}:{number}: {line.strip()[:70]}'
+                for number, line in prose_of(path)
+                if re.search(rf'(?<![\d-]){chapter}장 "', line)]
+    assert not problems, '자기 장을 번호로 가리킵니다:\n' + '\n'.join(problems)
