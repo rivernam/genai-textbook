@@ -473,7 +473,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <div class="gist">
 <p>RAG는 질문이 올 때마다 관련 문서를 검색해 입력에 넣고, 모델이 그 글을 근거로 답하게 하는 방식입니다. 문서를 검색할 수 있게 준비하는 인덱싱은 문서가 바뀔 때만 하고, 검색과 생성은 질문마다 합니다.</p>
 </div>
-<p>모델은 <span class="term" tabindex="0" data-def="모델이 학습한 글의 마지막 시점. 그 뒤의 일은 모델이 알지 못한다">지식 기준일</span>(knowledge cutoff)까지 학습한 글로 답합니다. 사내 문서는 학습한 글에 없으므로, "패키지 테스트에서 로트 수율이 몇 % 미만이면 홀드하나요?"라고 물으면 모델은 업계의 일반론을 말하거나, 확인할 수 없다고 답하거나, 그럴듯한 숫자를 지어냅니다(<span class="term" tabindex="0" data-def="근거가 없는 내용을 사실처럼 생성하는 현상. 사실과 다른 내용을 지어내는 경우와, 입력한 원문에 없는 내용을 덧붙이는 경우가 있다">환각</span>(hallucination), 2장). 답에 필요한 글을 입력에 넣어 주면, 모델은 1장의 다음 토큰 예측 그대로 입력에 있는 값을 이어 씁니다. 이처럼 입력에 넣은 글을 근거로 응답하게 하는 것을 <span class="term" tabindex="0" data-def="검색 결과나 문서 같은 글을 입력에 넣어, 모델이 그 글을 근거로 응답하게 하는 것">그라운딩</span>(grounding)이라고 합니다.</p>
+<p>모델은 <span class="term" tabindex="0" data-def="모델이 학습한 글의 마지막 시점. 그 뒤의 일은 모델이 알지 못한다">지식 기준일</span>(knowledge cutoff)까지 학습한 글로 답합니다. 사내 문서는 학습한 글에 없으므로, "패키지 테스트에서 로트 수율이 몇 % 미만이면 홀드하나요?"라고 물으면 모델은 업계의 일반론을 말하거나, 확인할 수 없다고 답하거나, 그럴듯한 숫자를 지어냅니다(<span class="term" tabindex="0" data-def="근거가 없는 내용을 사실처럼 생성하는 현상. 사실과 다른 내용을 지어내는 경우와, 입력한 원문에 없는 내용을 덧붙이는 경우가 있다">환각</span>(hallucination), 2장). 답에 필요한 글을 입력에 넣어 주면, 모델은 입력에 있는 값을 다음 토큰으로 이어 쓸 확률이 높습니다(1장 "LLM은 어떻게 글을 만드는가"). 이처럼 입력에 넣은 글을 근거로 응답하게 하는 것을 <span class="term" tabindex="0" data-def="검색 결과나 문서 같은 글을 입력에 넣어, 모델이 그 글을 근거로 응답하게 하는 것">그라운딩</span>(grounding)이라고 합니다.</p>
 <p>문서 전체를 매번 넣지 않는 이유는 비용과 정확도입니다(3장 "컨텍스트"). 이 교재의 코퍼스 120건만 해도 질문마다 수만 토큰의 입력이 되고, 실제 사내 문서는 이보다 훨씬 많습니다. 입력이 길면 요금과 대기 시간이 늘고, 긴 입력의 가운데에 놓인 정보는 모델이 덜 정확하게 씁니다(Liu 외, 2024). 그래서 질문에 필요한 부분만 찾아 넣습니다.</p>
 <p><span class="term" tabindex="0" data-def="질문과 관련된 문서를 검색해 입력에 넣고 응답을 생성하는 방식. 질문마다 검색과 생성을 하고, 그 전에 검색할 문서를 미리 처리해 둔다">RAG</span>(retrieval-augmented generation)는 질문과 관련된 문서를 검색해 입력에 넣고 응답을 생성하는 방식입니다(Lewis 외, 2020). 세 단계로 나뉩니다.</p>
 <figure>
@@ -556,12 +556,12 @@ E24 D-03 블레이드 때문에 생긴 칩핑 불량 때 블레이드의 누적 
 </tr>
 <tr>
 <td>HTML</td>
-<td>태그를 해석해 <code>&lt;main&gt;</code> 안의 글만 모읍니다. 표의 행은 칸을 이은 한 줄로 바꿉니다</td>
+<td>태그를 해석해 <code>&lt;main&gt;</code> 안의 글만 모읍니다. HTML 표는 행마다 칸을 이어 한 줄로 바꿉니다</td>
 <td>메뉴, 경로 표시, 꼬리말이 모든 문서에 붙어 있습니다</td>
 </tr>
 <tr>
 <td>PDF</td>
-<td>쪽마다 글자 층(text layer)의 글을 뽑습니다(pypdf)</td>
+<td>쪽마다 글자 층의 글을 뽑습니다(pypdf)</td>
 <td>쪽마다 머리말과 꼬리말이 반복되고, 표의 칸이 줄 단위로 흩어집니다</td>
 </tr>
 <tr>
@@ -571,7 +571,7 @@ E24 D-03 블레이드 때문에 생긴 칩핑 불량 때 블레이드의 누적 
 </tr>
 </tbody>
 </table></div>
-<p>본문이 아닌데 문서마다 되풀이되는 줄을 <span class="term" tabindex="0" data-def="본문이 아닌데 문서마다 되풀이되는 줄. 머리말, 바닥글, 쪽번호가 여기에 해당한다">노이즈</span>(noise)라고 합니다. 노이즈를 남기면 여러 문서의 청크에 같은 글이 들어가고, 7장의 평균 풀링 때문에 그 청크들의 벡터에 같은 글의 성분이 더해져 벡터끼리 비슷해집니다. 그러면 질문과 관련된 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다.</p>
+<p>본문이 아닌데 문서마다 되풀이되는 줄을 <span class="term" tabindex="0" data-def="본문이 아닌데 문서마다 되풀이되는 줄. 머리말, 꼬리말, 쪽 번호가 여기에 해당한다">노이즈</span>(noise)라고 합니다. 노이즈를 남기면 여러 문서의 청크에 같은 글이 들어가고, 7장의 평균 풀링 때문에 그 청크들의 벡터에 같은 글의 성분이 더해져 벡터끼리 비슷해집니다. 그러면 질문과 관련된 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다.</p>
 <p>PDF는 화면에 글자를 어디에 그릴지 적은 형식이고, 글의 순서나 표의 구조를 저장하지 않습니다. 그래서 표의 한 칸에 든 글이 여러 줄이면 다른 칸의 글과 섞여 뽑힐 수 있습니다. 표가 중요한 문서는 원본(DOCX, XLSX, HTML)이 있으면 원본에서 뽑는 편이 낫습니다. 스캔한 문서는 글자를 그림으로만 담고 있으므로 <span class="term" tabindex="0" data-def="그림에 담긴 글자를 인식해 글로 바꾸는 기술. 글자 층이 없는 스캔 문서에서 글을 얻을 때 쓴다">OCR</span>(optical character recognition)로 그림에서 글자를 인식해야 글을 얻습니다. 이 교재는 OCR을 다루지 않으므로 스캔 문서 EHS-010은 검색 대상에서 빠집니다.</p>
 <section class="box example" id="예제-8-2">
 <header><span class="box-no">예제 8-2</span><span class="box-title">형식마다 다른 파싱</span><span class="box-where">노트북 <code>08_RAG.ipynb</code>의 <code>예제 8-2</code></span></header>
@@ -655,10 +655,10 @@ EHS-010(pdf): 단순 추출 0자, 본문 0자
 </div>
 <p><span class="term" tabindex="0" data-def="청크에 붙이는 문서 번호, 버전, 유형, 날짜, 부서 같은 정보. 검색 범위를 줄이는 필터링과 출처 표기에 쓴다">메타데이터</span>(metadata)는 청크에 붙이는 문서 번호, 개정 번호, 상태(유효, 폐기), 유형, 날짜, 부서 같은 정보입니다. 메타데이터는 문서 목록(<code>corpus_목록.csv</code>)에 문서마다 한 행씩 있고(Markdown 문서는 front matter에도 같은 값이 있습니다), <code>split_chunks()</code>가 이 값을 청크마다 붙입니다. 쓰는 곳은 두 가지입니다.</p>
 <ul>
-<li><strong>검색 범위 좁히기</strong>: 조건에 맞는 청크 안에서만 검색합니다. <code>searcher.search(question, where=is_valid)</code>는 상태가 "유효"인 청크만 검색합니다. 15장의 권한 필터도 같은 방식입니다.</li>
+<li><strong>검색 범위 좁히기</strong>: 조건에 맞는 청크 안에서만 검색합니다. <code>searcher.search(question, where=is_valid)</code>는 상태가 "유효"인 청크만 검색합니다. 15장의 권한 필터도 사용자가 볼 수 있는 문서의 청크 안에서만 검색합니다.</li>
 <li><strong>프롬프트에 넣기</strong>: 청크와 함께 개정 번호와 날짜를 넣어, 검색 결과끼리 값이 다를 때 모델이 최신 문서를 고를 수 있게 합니다. 사람이 원문을 찾아 확인할 수 있게 출처 번호도 붙입니다.</li>
 </ul>
-<p>같은 문서의 구판과 신판은 대부분의 문장이 같으므로 유사도도 거의 같습니다. 이 코퍼스의 다섯 문서는 구판이 함께 남아 있고, 구판과 신판은 관리 기준값 하나만 다릅니다. 두 판이 모두 검색되어 구판의 값이 답에 섞이는 것을 <span class="term" tabindex="0" data-def="같은 문서의 구판과 개정판이 모두 검색 대상이어서, 구판의 값이 응답에 섞이는 것">버전 충돌</span>(version conflict)이라고 합니다. 유사도로는 이 둘을 구분할 수 없으므로 메타데이터로 구분합니다.</p>
+<p>같은 문서의 구판과 신판은 대부분의 문장이 같으므로, 질문과 구판 청크의 유사도와 질문과 신판 청크의 유사도가 거의 같습니다. 이 코퍼스의 다섯 문서는 구판이 함께 남아 있고, 구판과 신판은 관리 기준값 하나만 다릅니다. 두 판이 모두 검색되어 구판의 값이 답에 섞이는 것을 <span class="term" tabindex="0" data-def="같은 문서의 구판과 개정판이 모두 검색 대상이어서, 구판의 값이 응답에 섞이는 것">버전 충돌</span>(version conflict)이라고 합니다. 유사도로는 이 둘을 구분할 수 없으므로 메타데이터로 구분합니다.</p>
 <h2 id="RAG-프롬프트">RAG 프롬프트</h2>
 <div class="gist">
 <p>RAG 프롬프트에는 검색 결과만 근거로 답하라는 지시, 근거가 없으면 찾지 못했다고만 답하라는 규칙, 출처 번호를 적으라는 지시를 넣습니다. 검색 결과에는 청크 번호와 메타데이터를 함께 넣어, 모델이 출처를 적고 최신 문서를 고를 수 있게 합니다.</p>
@@ -738,7 +738,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 <rect x="10" y="82" width="320" height="140" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="170" y="102" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">검색 실패</text>
 <text x="24" y="124" fill="var(--ink)" font-size="11">파싱 실패(스캔 문서, 깨진 표) → 파서, OCR</text><text x="24" y="144" fill="var(--ink)" font-size="11">청크에 맥락이 없음 → 제목을 붙인 청크</text><text x="24" y="164" fill="var(--ink)" font-size="11">질문과 문서의 낱말 차이 → 검색 방법(9장)</text>
 <rect x="350" y="82" width="320" height="140" rx="8" fill="var(--sheet)" stroke="var(--teal)"/><text x="510" y="102" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">생성 실패</text>
-<text x="364" y="124" fill="var(--ink)" font-size="11">구판의 값을 고름 → 메타데이터 필터</text><text x="364" y="144" fill="var(--ink)" font-size="11">근거 밖의 내용을 덧붙임 → 검색 결과만 근거로</text><text x="364" y="164" fill="var(--ink)" font-size="11">문서끼리 충돌 → 날짜 기준, 두 값을 함께 보여 줌</text><text x="364" y="184" fill="var(--ink)" font-size="11">답이 없는 질문에 지어냄 → 근거 없음 규칙</text><text x="364" y="204" fill="var(--ink)" font-size="11">문서에 숨은 지시를 따름 → 15장</text>
+<text x="364" y="124" fill="var(--ink)" font-size="11">구판의 값을 고름 → 메타데이터 필터</text><text x="364" y="144" fill="var(--ink)" font-size="11">근거 밖의 내용을 덧붙임 → 검색 결과만 근거로</text><text x="364" y="164" fill="var(--ink)" font-size="11">문서끼리 충돌 → 늦은 문서를 따르고 차이를 적음</text><text x="364" y="184" fill="var(--ink)" font-size="11">답이 없는 질문에 지어냄 → 근거 없음 규칙</text><text x="364" y="204" fill="var(--ink)" font-size="11">문서에 숨은 지시를 따름 → 15장</text>
 <text x="340" y="246" text-anchor="middle" fill="var(--ink-soft)" font-size="12">왼쪽은 인덱싱과 검색을, 오른쪽은 프롬프트와 메타데이터를 고칩니다</text>
 </svg>
 <figcaption>틀린 답은 검색 결과에 근거가 있었는지로 먼저 나누고, 그에 따라 고칠 단계를 정합니다.</figcaption>

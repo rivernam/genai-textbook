@@ -32,7 +32,7 @@ def answer(model, question, max_new_tokens=30):
 
 
 def mean_loss(model):
-    """후공정 문장 10개의 평균 손실(2장). 낮을수록 모델이 그 문장을 그럴듯하게 봅니다"""
+    """후공정 문장 10개의 평균 손실(2장). 낮을수록 모델이 그 문장의 토큰에 높은 확률을 줍니다"""
     total = 0.0
     for sentence in sentences:
         ids = tokenizer(sentence, return_tensors='pt')['input_ids']

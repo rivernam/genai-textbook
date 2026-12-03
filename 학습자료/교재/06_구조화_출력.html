@@ -466,7 +466,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>예제 6-1과 6-3은 API(application programming interface)로 모델을 호출하고, 예제 6-2는 1장의 공개 LLM(large language model)을 PC에서 실행합니다. 모델의 응답과 확률은 실행할 때마다 교재와 다를 수 있습니다.</p>
 <h2 id="응답을-데이터로-받기">응답을 데이터로 받기</h2>
 <div class="gist">
-<p>프로그램이 응답을 쓰려면 응답 텍스트를 파싱해 파이썬의 dict 같은 자료 구조로 바꿔야 합니다. 프롬프트로 "JSON으로 답하라"고만 하면 모델이 대부분 따르지만, 설명 문장이나 코드 블록 표시가 붙거나 목록 밖의 값이 나오는 응답이 섞입니다.</p>
+<p>프로그램이 응답에서 값을 꺼내 쓰려면 응답 텍스트를 파싱해 파이썬의 dict 같은 자료 구조로 바꿔야 합니다. 프롬프트로 "JSON으로 답하라"고만 하면 모델이 대부분 따르지만, 설명 문장이나 코드 블록 표시가 붙거나 목록 밖의 값이 나오는 응답이 섞입니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="이름과 값의 쌍을 중괄호로 묶어 적는 텍스트 형식. 파이썬의 dict와 list로 바로 바꿀 수 있다">JSON</span>(JavaScript Object Notation)은 이름과 값의 쌍을 중괄호로 묶어 적는 텍스트 형식입니다. 이름과 값 한 쌍을 <span class="term" tabindex="0" data-def="JSON 객체 안의 이름과 값 한 쌍. 테이블에 저장하면 열 하나가 된다">필드</span>(field)라고 합니다. 문의 하나를 분류한 결과는 <code>{"label": "안전", "urgent": true}</code>처럼 적을 수 있습니다. 응답은 언제나 문자열이므로, 프로그램은 이 문자열을 <code>json.loads()</code>로 <span class="term" tabindex="0" data-def="텍스트를 해석해 프로그램이 다루는 자료 구조로 바꾸는 것. JSON 텍스트는 <code>json.loads</code>로 파싱하고, PDF, DOCX, XLSX 같은 문서 파일은 형식에 맞는 도구로 열어 텍스트를 뽑는다">파싱</span>(parsing)해 dict로 바꾼 뒤 값을 꺼냅니다.</p>
 <figure>
@@ -1043,7 +1043,7 @@ Q60 설비 알람이 계속 울립니다.
 <p><strong>5.</strong> 사내 API가 <code>json_schema</code> 방식을 지원하지 않아 <code>LLM_STRUCTURED=prompt</code>로 설정했습니다. 응답을 처리하는 코드에서 무엇이 달라져야 합니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>서버가 아무것도 보장하지 않으므로 제약 디코딩의 보장이 없습니다. 파싱 오류를 예외로 잡아 실패 목록에 남기고, 파싱한 데이터는 스키마 검증(필드, 자료형, enum)을 코드로 거친 뒤에 씁니다.</p>
+<p>서버가 제약 디코딩을 하지 않으므로 형식이 보장되지 않습니다. 파싱 오류를 예외로 잡아 실패 목록에 남기고, 파싱한 데이터는 스키마 검증(필드, 자료형, enum)을 코드로 거친 뒤에 씁니다.</p>
 </details>
 <p><strong>6.</strong> 문의 500건을 분류하는 배치가 300건째에서 멈췄습니다. 다시 실행해도 요금이 두 번 들지 않고 결과 테이블에 같은 문의의 행이 두 개 생기지 않으려면 저장하고 다시 보내는 코드를 어떻게 작성해야 합니까?</p>
 <details class="answer">

@@ -9,7 +9,7 @@ from transformers import AutoTokenizer
 tokenizer = AutoTokenizer.from_pretrained(LOCAL_MODEL)
 
 
-# 관통 프로젝트 1, 2단계의 풀이가 쓰는 것입니다(5장, 6장의 준비 코드와 같습니다)
+# 관통 프로젝트 1, 2단계의 풀이에서 쓰는 변수와 함수입니다(5장, 6장의 준비 코드와 같습니다)
 import csv
 import random
 

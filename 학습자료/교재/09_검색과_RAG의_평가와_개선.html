@@ -451,7 +451,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <article class="part">
 <h1 id="9장-검색과-RAG의-평가와-개선">9장 검색과 RAG의 평가와 개선</h1>
 <p>강의 4일차 파트 1과 파트 2에 해당합니다.</p>
-<p>8장의 RAG(retrieval-augmented generation)는 질문 몇 개에서는 잘 답했습니다. 하지만 몇 개를 눈으로 확인해서는 고친 것이 나아졌는지 나빠졌는지 알 수 없습니다. 이 장은 평가셋으로 검색과 답을 숫자로 측정하는 방법, 측정 결과를 보고 검색을 고치는 방법(하이브리드 검색, 리랭킹, 질의 재작성), 그리고 실패를 나눠 다음에 고칠 곳을 고르는 방법을 설명합니다.</p>
+<p>8장의 RAG(retrieval-augmented generation)는 질문 몇 개에서는 잘 답했습니다. 하지만 몇 개를 눈으로 확인해서는 고친 뒤에 결과가 나아졌는지 나빠졌는지 알 수 없습니다. 이 장은 평가셋으로 검색과 답을 숫자로 측정하는 방법, 측정 결과를 보고 검색을 고치는 방법(하이브리드 검색, 리랭킹, 질의 재작성), 그리고 실패를 나눠 다음에 고칠 곳을 고르는 방법을 설명합니다.</p>
 <h2 id="학습-목표">학습 목표</h2>
 <ol>
 <li>평가셋에 무엇을 넣어야 하는지 설명하고, recall@k와 MRR(mean reciprocal rank)로 검색을 측정할 수 있습니다.</li>
@@ -460,10 +460,10 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>답의 정답성과 충실도를 LLM(large language model)으로 채점하고(LLM-as-a-judge), 채점 결과를 그대로 믿으면 안 되는 이유를 설명할 수 있습니다.</li>
 <li>실패한 질문을 검색 성공 여부와 답의 정답 여부로 나눠 다음에 고칠 곳을 고를 수 있습니다.</li>
 </ol>
-<p>예제 9-1과 9-2는 PC에서만 실행하고, 예제 9-3은 API(application programming interface)로 LLM을 호출합니다. 문서 코퍼스, 청크, 검색기는 8장 "RAG"와 같습니다. 리랭커의 실행 시간은 PC에 따라, 모델의 응답과 채점은 실행할 때마다 교재와 다를 수 있습니다.</p>
+<p>예제 9-1과 9-2는 PC에서만 실행하고, 예제 9-3은 API(application programming interface)로 LLM을 호출합니다. 문서 코퍼스, 청크, 검색기는 8장 "RAG"와 같습니다. 리랭킹의 실행 시간은 PC에 따라, 모델의 응답과 채점은 실행할 때마다 교재와 다를 수 있습니다.</p>
 <h2 id="평가셋">평가셋</h2>
 <div class="gist">
-<p>실제로 들어올 질문의 유형을 고루 넣고, 문서에 답이 없는 질문도 넣어야 검색기나 프롬프트를 바꿀 때마다 같은 기준으로 비교할 수 있습니다.</p>
+<p>평가셋에는 실제로 들어올 질문의 유형을 고루 넣고, 문서에 답이 없는 질문도 넣어야 검색기나 프롬프트를 바꿀 때마다 같은 기준으로 비교할 수 있습니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="결과를 측정하려고 따로 떼어 둔 입력과 정답의 묶음. 검색과 RAG에서는 질문마다 정답 문서와 정답을 적는다. 학습 데이터나 프롬프트 예시로 넣지 않는다. 설정을 고르는 데까지 쓰면 그 결과는 실제보다 좋게 나올 수 있다">평가셋</span>(evaluation set)은 질문, 정답 문서, 정답을 짝지어 둔 묶음입니다. 검색기, 청크 크기, top-k, 프롬프트를 바꿀 때마다 같은 평가셋으로 측정해야 바꾼 것의 효과를 숫자로 비교할 수 있습니다. 이 교재의 평가셋(<code>evalset.json</code>)은 질문 62개이고, 질문마다 다음을 적어 두었습니다.</p>
 <div class="table-wrap"><table>
@@ -555,7 +555,7 @@ keyword: recall@1 0.67, recall@3 0.87, recall@5 0.93, MRR 0.775
 <p>하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 검색의 점수는 단위가 달라 더할 수 없으므로, RRF는 점수 대신 각 목록의 순위로 1/(60+순위)를 계산해 더합니다.</p>
 </div>
 <p>두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 <span class="term" tabindex="0" data-def="키워드 검색과 임베딩 검색의 결과를 합치는 검색">하이브리드 검색</span>(hybrid search)이라고 합니다. 점수를 그대로 더할 수는 없습니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다.</p>
-<p><span class="term" tabindex="0" data-def="여러 검색 결과에서 문서의 순위 r로 1/(60+r)을 계산해 더하고, 합이 큰 순서로 결과를 합치는 방법">RRF</span>(reciprocal rank fusion)는 점수를 버리고 순위만 씁니다(Cormack 외, 2009). 목록마다 문서의 순위 r로 1/(k + r)을 계산해 더하고, 합이 큰 순서로 줄 세웁니다. 이 k는 순위 차이를 줄이는 상수로, 검색 건수 top-k의 k와 다른 값입니다. 논문은 k=60을 썼고 이 교재의 <code>corpus.rrf()</code>도 60을 씁니다.</p>
+<p><span class="term" tabindex="0" data-def="여러 검색 결과에서 문서의 순위 r로 1/(60+r)을 계산해 더하고, 합이 큰 순서로 결과를 합치는 방법">RRF</span>(reciprocal rank fusion)는 점수를 버리고 순위만 씁니다(Cormack 외, 2009). 목록마다 문서의 순위 r로 1/(k + r)을 계산해 더하고, 합이 큰 순서로 정렬합니다. 이 k는 순위에 따른 점수 차이를 줄이는 상수로, 검색 건수 top-k의 k와 다른 값입니다. 논문은 k=60을 썼고 이 교재의 <code>corpus.rrf()</code>도 60을 씁니다.</p>
 <figure>
 <svg viewBox="0 0 680 196" role="img" aria-label="RRF 계산 예. 문서 A는 임베딩 검색 1위, 키워드 검색 10위로 1/61 + 1/70 = 0.0307입니다. 문서 B는 임베딩 3위, 키워드 2위로 1/63 + 1/62 = 0.0320입니다. 문서 C는 임베딩 2위이고 키워드 결과에 없어 1/62 = 0.0161입니다. 두 목록에서 모두 상위인 B가 1위, A가 2위, C가 3위가 됩니다.">
 <text x="10" y="20" fill="var(--ink)" font-size="12" font-weight="700">문서</text><text x="120" y="20" fill="var(--ink)" font-size="12" font-weight="700">임베딩 순위</text><text x="240" y="20" fill="var(--ink)" font-size="12" font-weight="700">키워드 순위</text><text x="360" y="20" fill="var(--ink)" font-size="12" font-weight="700">RRF 점수 = 1/(60+r)의 합</text><text x="600" y="20" fill="var(--ink)" font-size="12" font-weight="700">합친 순위</text>
@@ -570,10 +570,10 @@ keyword: recall@1 0.67, recall@3 0.87, recall@5 0.93, MRR 0.775
 <p>상수 k가 크면 1위와 10위의 점수 차이가 작아지므로, 한쪽 목록에서만 1위인 문서보다 두 목록 모두에서 상위인 문서가 앞에 옵니다. 한쪽 검색만 찾은 문서도 점수를 받으므로 결과에서 사라지지 않습니다. 대신 한쪽 검색이 정답을 1위로 찾고 다른 쪽이 낮은 순위에 두면, 하이브리드의 순위는 더 잘 찾은 쪽보다 낮아질 수 있습니다.</p>
 <h2 id="리랭킹">리랭킹</h2>
 <div class="gist">
-<p>임베딩 검색은 질문과 문서를 따로 벡터로 만들어 비교하므로 빠르지만, 질문의 낱말과 문서의 낱말을 직접 맞대어 보지 못합니다. 리랭킹은 1차 검색이 고른 후보 수십 개만 질문과 함께 크로스 인코더에 넣어 다시 점수를 매깁니다.</p>
+<p>임베딩 검색은 질문과 문서를 따로 벡터로 만들어 비교하므로 빠르지만, 질문의 낱말과 문서의 낱말을 직접 비교하지 않습니다. 리랭킹은 1차 검색이 고른 상위 후보(예제에서는 10개)만 질문과 함께 크로스 인코더에 넣어 다시 점수를 매깁니다.</p>
 </div>
 <p>7장의 임베딩 모델은 질문과 문서를 따로따로 벡터로 바꾼 뒤 내적합니다. 이런 구조를 <span class="term" tabindex="0" data-def="질문과 문서를 따로 벡터로 바꿔 비교하는 모델 구조. 문서 벡터를 미리 계산해 둘 수 있어 빠르다">바이 인코더</span>(bi-encoder)라고 합니다. 문서의 벡터를 미리 계산해 둘 수 있어 검색이 빠르지만, 글 전체를 벡터 하나로 줄인 뒤에 비교하므로 "QIR-2026-014"와 "QIR-2026-004"처럼 한두 글자 다른 것을 구분하기 어렵습니다.</p>
-<p><span class="term" tabindex="0" data-def="질문과 문서를 이어 붙여 한 번에 읽고 관련도 점수를 내는 모델 구조. 바이 인코더보다 정확하지만 질문마다 후보 수만큼 실행해야 한다">크로스 인코더</span>(cross-encoder)는 질문과 문서를 이어 붙여 트랜스포머에 한 번에 넣고, 관련도 점수 하나를 출력합니다. 어텐션이 질문의 토큰과 문서의 토큰 사이에도 계산되므로, 질문의 어느 낱말이 문서의 어느 부분과 맞는지를 직접 봅니다. 그래서 바이 인코더보다 정확하지만, 질문이 올 때마다 문서마다 트랜스포머를 한 번씩 실행해야 하므로 모든 문서에 쓸 수는 없습니다(sentence-transformers 문서).</p>
+<p><span class="term" tabindex="0" data-def="질문과 문서를 이어 붙여 한 번에 읽고 관련도 점수를 내는 모델 구조. 바이 인코더보다 정확하지만 질문마다 후보 수만큼 실행해야 한다">크로스 인코더</span>(cross-encoder)는 질문과 문서를 이어 붙여 트랜스포머에 한 번에 넣고, 관련도 점수 하나를 출력합니다. 트랜스포머가 질문의 토큰과 문서의 토큰 사이에도 어텐션을 계산하므로, 모델이 질문의 낱말과 문서의 낱말 사이의 관련을 직접 계산합니다. 그래서 바이 인코더보다 정확하지만, 질문이 올 때마다 문서마다 트랜스포머를 한 번씩 실행해야 하므로 모든 문서에 쓸 수는 없습니다(sentence-transformers 문서).</p>
 <figure>
 <svg viewBox="0 0 680 216" role="img" aria-label="바이 인코더와 크로스 인코더. 왼쪽 바이 인코더는 질문과 문서를 각각 인코더에 넣어 벡터 두 개를 만들고 내적합니다. 문서 벡터는 미리 계산해 둘 수 있습니다. 오른쪽 크로스 인코더는 질문과 문서를 이어 붙여 인코더 하나에 넣고 관련도 점수 하나를 냅니다. 질문마다 후보 문서 수만큼 실행하므로, 1차 검색이 고른 후보 10개에만 씁니다.">
 <text x="10" y="20" fill="var(--ink)" font-size="12" font-weight="700">바이 인코더(1차 검색)</text>
@@ -592,16 +592,16 @@ keyword: recall@1 0.67, recall@3 0.87, recall@5 0.93, MRR 0.775
 <rect x="520" y="56" width="80" height="34" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="560" y="78" text-anchor="middle" fill="var(--ink)" font-size="12">인코더</text>
 <line x1="600" y1="73" x2="616" y2="73" stroke="var(--teal)" stroke-width="2"/>
 <rect x="616" y="56" width="54" height="34" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="643" y="78" text-anchor="middle" fill="var(--ink)" font-size="12">점수</text>
-<text x="360" y="140" fill="var(--ink-soft)" font-size="11">질문의 토큰과 문서의 토큰이 서로 어텐션합니다</text><text x="360" y="158" fill="var(--ink-soft)" font-size="11">질문마다 후보 수만큼 인코더를 실행합니다</text>
-<text x="340" y="204" text-anchor="middle" fill="var(--ink-soft)" font-size="12">1차 검색으로 후보 10개를 고르고, 그 10개만 크로스 인코더로 다시 줄 세웁니다</text>
+<text x="360" y="140" fill="var(--ink-soft)" font-size="11">질문의 토큰과 문서의 토큰 사이에도 어텐션을 계산합니다</text><text x="360" y="158" fill="var(--ink-soft)" font-size="11">질문마다 후보 수만큼 인코더를 실행합니다</text>
+<text x="340" y="204" text-anchor="middle" fill="var(--ink-soft)" font-size="12">1차 검색으로 후보 10개를 고르고, 그 10개의 순위만 크로스 인코더로 다시 매깁니다</text>
 </svg>
 <figcaption>바이 인코더는 미리 계산한 벡터로 빠르게 후보를 고르고, 크로스 인코더는 후보마다 질문과 함께 읽어 순위를 다시 정합니다.</figcaption>
 </figure>
 
-<p>이렇게 1차 검색으로 후보를 줄인 뒤 크로스 인코더로 순위를 다시 매기는 것을 <span class="term" tabindex="0" data-def="1차 검색이 고른 후보만 더 정확한 모델로 다시 점수를 매겨 순위를 바꾸는 것">리랭킹</span>(reranking)이라고 합니다. 예제는 MS MARCO의 질문과 문단 쌍을 여러 언어로 번역한 데이터(mMARCO)로 학습한 다국어 크로스 인코더를 씁니다(모델 카드). mMARCO에 한국어는 없지만, 기반 모델(multilingual MiniLMv2)이 여러 언어로 사전학습되어 한국어 질문에도 점수를 냅니다. 리랭킹은 1차 검색이 고른 후보 안에서만 순위를 바꾸므로, 후보에 정답이 없으면 효과가 없습니다.</p>
+<p>이렇게 1차 검색으로 후보를 줄인 뒤 크로스 인코더로 순위를 다시 매기는 것을 <span class="term" tabindex="0" data-def="1차 검색이 고른 후보만 더 정확한 모델로 다시 점수를 매겨 순위를 바꾸는 것">리랭킹</span>(reranking)이라고 합니다. 예제는 MS MARCO(검색 모델 학습에 널리 쓰는 영어 질문과 문단의 공개 데이터셋)의 질문과 문단 쌍을 여러 언어로 번역한 데이터(mMARCO)로 학습한 다국어 크로스 인코더를 씁니다(모델 카드). mMARCO에 한국어는 없지만, 기반 모델(multilingual MiniLMv2)이 여러 언어로 사전 학습되어 한국어 질문에도 점수를 냅니다. 리랭킹은 1차 검색이 고른 후보 안에서만 순위를 바꾸므로, 후보에 정답이 없으면 효과가 없습니다.</p>
 <section class="box example" id="예제-9-2">
 <header><span class="box-no">예제 9-2</span><span class="box-title">하이브리드 검색과 리랭킹</span><span class="box-where">노트북 <code>09_검색과_RAG의_평가와_개선.ipynb</code>의 <code>예제 9-2</code></span></header>
-<p>예제 9-1의 질문 54개를 하이브리드 검색(RRF)으로 찾고, 하이브리드 검색의 상위 청크 10개를 크로스 인코더로 다시 줄 세웁니다. 두 방법의 recall@1과 MRR, 질문 하나에 걸린 시간을 예제 9-1의 결과와 비교합니다. 예제 9-1을 먼저 실행합니다. 리랭커를 처음 불러올 때 모델을 내려받고, 리랭킹은 몇 분 걸립니다. API를 호출하지 않습니다.</p>
+<p>예제 9-1의 질문 54개를 하이브리드 검색(RRF)으로 찾고, 하이브리드 검색의 상위 청크 10개의 순위를 크로스 인코더로 다시 매깁니다. 두 방법의 recall@1과 MRR, 질문 하나에 걸린 시간을 예제 9-1의 결과와 비교합니다. 예제 9-1을 먼저 실행합니다. 크로스 인코더를 처음 불러올 때 모델을 내려받고, 리랭킹은 몇 분 걸립니다. API를 호출하지 않습니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">reranker</span> <span class="o">=</span> <span class="n">load_reranker</span><span class="p">()</span>
 
 
@@ -650,9 +650,9 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
 <p>답을 채점하는 기준은 두 가지입니다.</p>
 <ul>
 <li><span class="term" tabindex="0" data-def="답이 기준 답과 같은 사실을 말하는지를 보는 채점 기준">정답성</span>(correctness): 답이 기준 답과 같은 사실을 말하는지. 답이 없는 질문은 찾지 못했다고 답해야 맞은 답입니다.</li>
-<li><span class="term" tabindex="0" data-def="답의 내용이 모두 검색 결과에 근거하는지를 보는 채점 기준. 정답과 같아도 검색 결과에 없는 내용으로 답했으면 충실하지 않다">충실도</span>(faithfulness): 답의 내용이 모두 검색 결과에서 확인되는지(Es 외, 2023). 정답과 같아도 검색 결과에 없는 내용으로 답했다면 충실하지 않습니다. 이번에는 맞았어도, 검색 결과에 없는 내용으로 답하는 설정에서는 사내 기준이 일반값과 다른 질문에서 틀린 답이 나옵니다.</li>
+<li><span class="term" tabindex="0" data-def="답의 내용이 모두 검색 결과에 근거하는지를 보는 채점 기준. 정답과 같아도 검색 결과에 없는 내용으로 답했으면 충실하지 않다">충실도</span>(faithfulness): 답의 내용이 모두 검색 결과에서 확인되는지(Es 외, 2023). 정답과 같아도 검색 결과에 없는 내용으로 답했다면 충실하지 않습니다. 이런 답을 내는 프롬프트로는 사내 기준이 업계 일반값과 다른 질문에서 틀린 답이 나옵니다.</li>
 </ul>
-<p>가장 단순한 채점은 문자열 비교입니다. 평가셋의 <code>key</code>의 핵심어(예: "97%")가 모두 답에 들어 있으면 맞은 것으로 셉니다. 빠르고 매번 같은 결과가 나오지만, "97퍼센트"처럼 표기가 다르면 틀린 것으로 셉니다. 충실도는 문자열로 비교할 수 없습니다.</p>
+<p>가장 단순한 채점은 문자열 비교입니다. 평가셋 <code>key</code>의 핵심어(예: "97%")가 모두 답에 들어 있으면 맞은 것으로 셉니다. 빠르고 매번 같은 결과가 나오지만, "97퍼센트"처럼 표기가 다르면 틀린 것으로 셉니다. 충실도는 문자열로 비교할 수 없습니다.</p>
 <p><span class="term" tabindex="0" data-def="모델에게 다른 응답을 채점하게 하는 평가 방법">LLM-as-a-judge</span>는 모델에게 채점 기준과 답을 주고 채점하게 하는 방법입니다(4장). 이 장의 채점 프롬프트(<code>JUDGE_PROMPT</code>)는 검색 결과, 질문, 기준 답, 답을 넣고 <code>faithful</code>, <code>correct</code>, <code>reason</code>을 6장의 구조화 출력으로 받습니다. 채점하는 모델도 틀리므로 다음을 지킵니다.</p>
 <ul>
 <li>기준을 둘로 나눠 따로 판정하게 합니다. 하나로 물으면 맞지만 근거 없는 답과, 근거는 있지만 틀린 답을 구분할 수 없습니다.</li>
@@ -660,7 +660,7 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
 <li>기준 답을 함께 줍니다. 채점하는 모델도 사내 기준값을 모르기 때문입니다.</li>
 <li>채점 모델에게 생성 모델이 받은 것과 같은 검색 결과를 줍니다. 채점 모델이 받은 검색 결과에 메타데이터가 없으면, 답에 적힌 개정 번호와 날짜를 근거 없는 내용으로 채점합니다. 예제 9-3은 생성과 같은 <code>context_of()</code>를 씁니다.</li>
 <li>채점 결과 일부를 사람이 다시 채점해, 채점 모델과 사람의 판정이 얼마나 일치하는지 확인합니다. Zheng 외(2023)는 강한 모델의 채점이 사람과 80% 넘게 일치했다고 보고했지만, 사내 문서와 질문에서도 그런지는 직접 확인해야 합니다.</li>
-<li>채점 모델, 프롬프트, 평가셋의 판을 결과와 함께 기록합니다. 채점 모델을 바꾸면 같은 답의 점수도 바뀌므로, 기록이 없으면 지난달 결과와 비교할 수 없습니다.</li>
+<li>채점 모델의 이름, 채점 프롬프트와 평가셋의 버전을 결과와 함께 기록합니다. 채점 모델을 바꾸면 같은 답의 점수도 바뀌므로, 기록이 없으면 지난달 결과와 비교할 수 없습니다.</li>
 </ul>
 <section class="box example" id="예제-9-3">
 <header><span class="box-no">예제 9-3</span><span class="box-title">정답성과 충실도 채점하기</span><span class="box-where">노트북 <code>09_검색과_RAG의_평가와_개선.ipynb</code>의 <code>예제 9-3</code></span></header>
@@ -688,19 +688,19 @@ hybrid + rerank: recall@1 0.81, MRR 0.874, 질문당 2.45초
 </div>
 <p>8장 "RAG가 틀리는 경우"의 판단 순서를 평가셋 전체에 적용하면 질문이 네 칸으로 나뉩니다.</p>
 <figure>
-<svg viewBox="0 0 680 228" role="img" aria-label="실패 유형 네 칸. 가로는 답이 맞았는가, 세로는 검색 결과에 정답 문서가 있었는가입니다. 찾고 맞음은 정상입니다. 찾고 틀림은 생성 실패로 프롬프트, 메타데이터, 모델 등급을 고칩니다. 못 찾고 틀림은 검색 실패로 파싱, 청크, 검색 방법, top-k를 고칩니다. 못 찾고 맞음은 검색 결과가 아닌 학습한 지식으로 맞힌 것이므로 정답 문서 목록이 빠짐합니다.">
+<svg viewBox="0 0 680 228" role="img" aria-label="실패 유형 네 칸. 가로는 답이 맞았는가, 세로는 검색 결과에 정답 문서가 있었는가입니다. 찾고 맞음은 정상입니다. 찾고 틀림은 생성 실패로 프롬프트, 메타데이터, top-k를 고칩니다. 못 찾고 틀림은 검색 실패로 파싱, 청크, 검색 방법, top-k를 고칩니다. 못 찾고 맞음은 모델이 학습한 지식으로 답했거나, 평가셋의 정답 문서 목록(docs)에 그 문서가 빠진 경우입니다.">
 <text x="250" y="20" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">답이 맞음</text><text x="530" y="20" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">답이 틀림</text>
 <text x="10" y="76" fill="var(--ink)" font-size="12" font-weight="700">정답 문서</text><text x="10" y="92" fill="var(--ink)" font-size="12" font-weight="700">찾음</text>
 <text x="10" y="176" fill="var(--ink)" font-size="12" font-weight="700">정답 문서</text><text x="10" y="192" fill="var(--ink)" font-size="12" font-weight="700">못 찾음</text>
 <rect x="120" y="32" width="260" height="90" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="250" y="70" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">정상</text><text x="250" y="90" text-anchor="middle" fill="var(--ink-soft)" font-size="11">고칠 것 없음</text>
-<rect x="390" y="32" width="280" height="90" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="530" y="62" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">생성 실패</text><text x="530" y="82" text-anchor="middle" fill="var(--ink)" font-size="11">프롬프트(근거 없음 규칙, 충돌 처리),</text><text x="530" y="100" text-anchor="middle" fill="var(--ink)" font-size="11">메타데이터, top-k, 모델 등급</text>
-<rect x="120" y="132" width="260" height="90" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="250" y="162" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">못 찾고 맞음</text><text x="250" y="182" text-anchor="middle" fill="var(--ink)" font-size="11">학습한 지식으로 답했거나</text><text x="250" y="200" text-anchor="middle" fill="var(--ink)" font-size="11">정답 문서 목록이 빠짐</text>
+<rect x="390" y="32" width="280" height="90" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="530" y="62" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">생성 실패</text><text x="530" y="82" text-anchor="middle" fill="var(--ink)" font-size="11">프롬프트(근거 없음 규칙, 충돌 처리),</text><text x="530" y="100" text-anchor="middle" fill="var(--ink)" font-size="11">메타데이터, top-k</text>
+<rect x="120" y="132" width="260" height="90" rx="8" fill="var(--sheet)" stroke="var(--line)"/><text x="250" y="162" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">못 찾고 맞음</text><text x="250" y="182" text-anchor="middle" fill="var(--ink)" font-size="11">학습한 지식으로 답했거나</text><text x="250" y="200" text-anchor="middle" fill="var(--ink)" font-size="11">평가셋의 docs에 문서가 빠짐</text>
 <rect x="390" y="132" width="280" height="90" rx="8" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="530" y="162" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">검색 실패</text><text x="530" y="182" text-anchor="middle" fill="var(--ink)" font-size="11">파싱, 청크, 검색 방법(하이브리드,</text><text x="530" y="200" text-anchor="middle" fill="var(--ink)" font-size="11">리랭킹, 질의 재작성), top-k</text>
 </svg>
 <figcaption>실패 칸마다 고칠 단계가 다르므로, 칸별 건수를 세어 가장 큰 칸부터 고칩니다.</figcaption>
 </figure>
 
-<p>"찾음"은 문서 단위로 판정하므로, "찾고 틀림"에는 답이 적힌 청크가 프롬프트에 들지 못한 검색 실패도 섞입니다(예제 9-3의 E23). 이 칸의 질문은 먼저 <code>evidence</code>가 검색한 청크에 있었는지 확인합니다. 답이 없는 질문은 정답 문서가 없으므로 따로 셉니다. 찾지 못했다고 답하면 맞은 것이고, 그럴듯한 답을 지어내면 생성 실패입니다.</p>
+<p>"찾음"은 문서 단위로 판정하므로, "찾고 틀림"에는 답이 적힌 청크가 프롬프트에 들지 못한 검색 실패도 섞입니다(예제 9-3의 E23). 이 칸의 질문은 먼저 <code>evidence</code>가 검색한 청크에 있었는지 확인하고, 없었으면 top-k를 늘려 봅니다(실습 P4). 답이 없는 질문은 정답 문서가 없으므로 따로 셉니다. 찾지 못했다고 답하면 맞은 것이고, 그럴듯한 답을 지어내면 생성 실패입니다.</p>
 <p>고칠 때는 다음을 지킵니다.</p>
 <ul>
 <li><strong>한 번에 하나만 바꿉니다.</strong> 검색기와 프롬프트를 함께 바꾸면 어느 쪽이 효과를 냈는지 알 수 없습니다.</li>
@@ -762,7 +762,7 @@ E44 SP8 백 그라인딩 두께 미달 건에서 야간 교대가 두께 측정�
 </details>
 </section>
 <h2 id="관통-프로젝트-4단계">관통 프로젝트 4단계</h2>
-<p>3단계의 도우미는 질문 다섯 개에서 그럴듯하게 답했습니다. 4단계에서는 평가 질문 12개로 도우미를 측정하고, 실패를 네 칸으로 나눈 뒤, 검색 결과의 건수(k)를 바꿔 다시 측정합니다.</p>
+<p>3단계의 도우미는 질문 다섯 개에 출처를 붙여 답했지만, 답이 정확한지는 측정하지 않았습니다. 4단계에서는 평가 질문 12개로 도우미를 측정하고, 실패를 네 칸으로 나눈 뒤, 검색 결과의 건수(k)를 바꿔 다시 측정합니다.</p>
 <section class="box practice" id="실습-P4">
 <header><span class="box-no">실습 P4</span><span class="box-title">평가셋으로 측정하고 고치기</span><span class="box-where">노트북 <code>프로젝트_4.ipynb</code></span></header>
 <p>평가 질문 12개로 도우미를 측정하는 함수 두 개를 작성합니다. k=4와 k=8에서 칸별 건수와 요금이 출력되면 끝납니다. 이 셀은 API를 24번 호출합니다.</p>
