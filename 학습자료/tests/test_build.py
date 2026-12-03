@@ -123,7 +123,25 @@ def test_outputs_exist(tmp_path):
     # 차례는 부로 묶는다. 1장은 1부, 7장은 3부
     body = index.split('<article')[1]                 # 상단 메뉴의 링크는 빼고 차례 본문만 본다
     assert body.index('1부 LLM의 원리') < body.index('01_시험.html') < body.index('3부 검색과 RAG') < body.index('07_둘째.html')
-    assert '>1장</a>' in index and '>7장</a>' in index          # 상단 메뉴의 장 이름
+    # 상단 메뉴는 번호만 쓰고 장 제목은 title로 보인다. 용어집으로 가는 링크가 있다
+    assert re.search(r'href="01_시험.html"[^>]*title="[^"]+">1</a>', index)
+    assert 'href="index.html#용어집"' in index
+    # 차례의 장마다 다루는 개념 한 줄
+    assert '토큰, 토크나이저(BPE)' in body
+    # 좁은 화면의 목차 패널에 넣는 장 목록
+    assert 'class="chapters"' in index
+
+
+def test_chapter_ends_with_links_to_previous_and_next_chapter(tmp_path):
+    root = make_project(tmp_path)
+    (root / '원고' / '07_둘째.md').write_text('# 7장 둘째\n\n## 절\n\n글입니다.\n', encoding='utf-8')
+    build.build(root)
+    first = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
+    second = (root / '교재' / '07_둘째.html').read_text(encoding='utf-8')
+    pager = re.search(r'<nav class="pager".*?</nav>', first, re.S).group(0)
+    assert 'class="next" href="07_둘째.html"' in pager and 'class="prev"' not in pager
+    pager = re.search(r'<nav class="pager".*?</nav>', second, re.S).group(0)
+    assert 'class="prev" href="01_시험.html"' in pager and 'class="next"' not in pager
 
 
 def test_file_without_chapter_number_is_excluded(page):

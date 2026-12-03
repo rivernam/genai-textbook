@@ -58,6 +58,26 @@ PARTS = [
     ('6부 운영', [15]),
 ]
 
+# 차례에서 장 제목 아래에 붙이는 한 줄. 설계서 4.1절의 "다루는 개념"을 용어집 표기로 쓴다
+SUMMARIES = {
+    0: '교재를 읽는 방법, 패키지 설치, API 키와 환경 변수, 연결 확인',
+    1: '토큰, 토크나이저(BPE), 다음 토큰 예측, 확률 분포, 샘플링, temperature',
+    2: '사전 학습, SFT, RLHF와 DPO, 지식 기준일, 환각이 생기는 이유, thinking 모델',
+    3: '컨텍스트 윈도우, 시스템 프롬프트, 채팅 템플릿과 역할, 무상태와 대화 이력, 긴 문서',
+    4: '프롬프트의 요소, few-shot, 출력 형식, CoT, 프롬프트 체인, 자기 검증과 루브릭',
+    5: '요청과 응답, 토큰과 요금, 모델 등급 고르기, 레이트 리밋 등 실패 유형',
+    6: 'JSON 스키마, 구조화 출력이 형식을 보장하는 원리(constrained decoding), 보장하지 않는 것',
+    7: '임베딩 모델, 코사인 유사도, 키워드 검색(BM25), 벡터 인덱스와 벡터 DB',
+    8: 'RAG의 구조, 문서 파싱과 청크 분할, 메타데이터, RAG 프롬프트, 출처 표기',
+    9: 'recall@k, MRR, 하이브리드 검색과 RRF, 리랭킹, 질의 재작성, LLM-as-judge, 충실도',
+    10: 'LLM Wiki, 온톨로지, 지식 그래프, RAG와 비교해 고르는 기준',
+    11: '프롬프트, RAG, 파인튜닝 가운데 고르는 기준, LoRA, 손실과 학습률과 에포크, 망각',
+    12: '파라미터 수와 GPU 메모리, 양자화, QLoRA, sLM과 상용 API의 비용과 보안',
+    13: '도구 호출, 에이전트 루프, MCP, 실패 패턴과 가드레일, human-in-the-loop',
+    14: '코딩 에이전트, 규칙 파일, Skill, 서브에이전트, 컨텍스트 엔지니어링, 권한과 훅',
+    15: '프롬프트 인젝션, 데이터 마스킹, 권한 필터, 감사 로그, 보안 평가셋',
+}
+
 SIMPLE_BLOCKS = {
     '결과': '<div class="result" markdown="1">',
     '정답': '<details class="answer" markdown="1">\n<summary>정답 보기</summary>',
@@ -269,10 +289,11 @@ def pygments_css():
     return light + '\n' + dark
 
 
-def render_page(template, *, title, toc, content, nav):
+def render_page(template, *, title, toc, content, nav, chapters='', pager=''):
     replacements = {
         '{{title}}': html.escape(title), '{{site}}': html.escape(SETTINGS['title']),
         '{{footer}}': html.escape(SETTINGS['footer']), '{{nav}}': nav,
+        '{{chapters}}': chapters, '{{pager}}': pager,
         '{{toc}}': toc, '{{content}}': content,
         '{{style}}': (TEMPLATES / 'style.css').read_text(encoding='utf-8') + '\n' + pygments_css(),
         '{{script}}': (TEMPLATES / 'app.js').read_text(encoding='utf-8'),
@@ -373,21 +394,54 @@ def _build(root):
         content, headings = build_chapter(path, terms, root, project_outputs)
         built.append((path, content, headings))
 
+    def title_of(path, headings):
+        return headings[0][1] if headings else path.stem
+
+    def here(flag):
+        return ' class="here" aria-current="page"' if flag else ''
+
     def nav_for(current):
-        links = ['<a href="index.html"' + (' class="here"' if current == 'index' else '') + '>차례</a>']
-        links += [f'<a href="{path.stem}.html"' + (' class="here"' if path.stem == current else '')
-                  + f'>{chapter_label(path)}</a>' for path, _, _ in built]
+        """위쪽 띠의 장 이동. 좁은 폭에서도 15장까지 보이게 번호만 쓰고, 장 제목은 title로 보인다."""
+        links = [f'<a href="index.html"{here(current == "index")}>차례</a>']
+        for path, _, headings in built:
+            number = int(chapter_number(path))
+            label = '준비' if number == 0 else str(number)
+            links.append(f'<a href="{path.stem}.html"{here(path.stem == current)} '
+                         f'title="{html.escape(title_of(path, headings), quote=True)}">{label}</a>')
+        links.append('<a href="index.html#용어집">용어집</a>')
         return '\n'.join(links)
 
-    for path, content, headings in built:
-        title = headings[0][1] if headings else path.stem
-        page = render_page(template, title=title, toc=toc_html(headings), content=content, nav=nav_for(path.stem))
+    def chapters_for(current):
+        """좁은 화면의 목차 패널 아래에 두는 장 목록(위쪽 띠의 장 이동은 좁은 화면에서 숨긴다)."""
+        items = [f'<li><a href="index.html"{here(current == "index")}>차례와 용어집</a></li>']
+        items += [f'<li><a href="{path.stem}.html"{here(path.stem == current)}>'
+                  f'{html.escape(title_of(path, headings))}</a></li>' for path, _, headings in built]
+        return f'<nav class="chapters" aria-label="장 이동"><p>장 이동</p><ul>{"".join(items)}</ul></nav>'
+
+    def pager_for(position):
+        """장 끝의 이전 장, 다음 장 링크."""
+        links = []
+        if position > 0:
+            path, _, headings = built[position - 1]
+            links.append(f'<a class="prev" href="{path.stem}.html"><small>이전 장</small>{html.escape(title_of(path, headings))}</a>')
+        if position + 1 < len(built):
+            path, _, headings = built[position + 1]
+            links.append(f'<a class="next" href="{path.stem}.html"><small>다음 장</small>{html.escape(title_of(path, headings))}</a>')
+        return f'<nav class="pager" aria-label="이전 장과 다음 장">{"".join(links)}</nav>'
+
+    for position, (path, content, headings) in enumerate(built):
+        title = title_of(path, headings)
+        page = render_page(template, title=title, toc=toc_html(headings), content=content, nav=nav_for(path.stem),
+                           chapters=chapters_for(path.stem), pager=pager_for(position))
         (out_dir / f'{path.stem}.html').write_text(page, encoding='utf-8')
         print(f'{path.stem}.html  제목 {len(headings)}개')
 
     def chapter_item(path, headings):
-        title = headings[0][1] if headings else path.stem
-        return f'<li><a href="{path.stem}.html">{html.escape(title)}</a></li>'
+        number = int(chapter_number(path))
+        steps = sorted(set(re.findall(r'^:::실습 P(\d+)', path.read_text(encoding='utf-8'), flags=re.M)), key=int)
+        badge = ''.join(f' <span class="step">관통 프로젝트 {step}단계</span>' for step in steps)
+        summary = f'<small>{html.escape(SUMMARIES[number])}</small>' if number in SUMMARIES else ''
+        return f'<li><a href="{path.stem}.html">{html.escape(title_of(path, headings))}</a>{badge}{summary}</li>'
 
     by_number = {int(chapter_number(path)): (path, headings) for path, _, headings in built}
     sections = []
@@ -411,7 +465,8 @@ def _build(root):
         '</article>')
     index_toc = toc_html([(1, '차례', '차례'), (2, '용어집', '용어집')])
     (out_dir / 'index.html').write_text(
-        render_page(template, title='차례', toc=index_toc, content=index_content, nav=nav_for('index')),
+        render_page(template, title='차례', toc=index_toc, content=index_content, nav=nav_for('index'),
+                    chapters=chapters_for('index')),
         encoding='utf-8')
     print('index.html')
 

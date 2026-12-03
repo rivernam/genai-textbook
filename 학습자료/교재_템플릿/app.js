@@ -147,3 +147,24 @@
     toc.hidden = true;
   });
 })();
+
+// 좁은 화면의 그림: 그림 글자가 원래 크기의 80% 아래로 줄어들 만큼 화면이 좁으면,
+// 그림을 그 폭으로 두고 옆으로 밀어 보게 한다(그림 글자 12단위가 약 10px 아래로 내려가지 않는다).
+(function () {
+  var MIN_SCALE = 0.8;
+  var figures = Array.prototype.slice.call(document.querySelectorAll('figure'));
+  function fit() {
+    figures.forEach(function (figure) {
+      var svg = figure.querySelector('svg[viewBox]');
+      if (!svg) return;
+      var width = parseFloat(svg.getAttribute('viewBox').split(/[\s,]+/)[2]);
+      if (!width) return;
+      var needed = Math.round(width * MIN_SCALE);
+      var narrow = figure.clientWidth < needed;
+      figure.classList.toggle('scroll', narrow);
+      svg.style.width = narrow ? needed + 'px' : '';
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+})();

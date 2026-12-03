@@ -1,4 +1,4 @@
-/* 복습 교재 화면. 외부 글꼴과 이미지를 쓰지 않는다. */
+/* 교재 화면. 외부 글꼴과 이미지를 쓰지 않는다. */
 :root {
   --paper: #f6f8f8;        /* 본문 바탕 */
   --sheet: #ffffff;        /* 상자 바탕 */
@@ -55,7 +55,7 @@ a { color: var(--teal); text-underline-offset: 0.2em; }
 }
 .top .site { font-weight: 700; white-space: nowrap; }
 .top .days { display: flex; gap: 0.25rem; margin-right: auto; overflow-x: auto; }
-.top .days a { padding: 0.25rem 0.7rem; border-radius: 999px; text-decoration: none; color: var(--ink-soft); white-space: nowrap; }
+.top .days a { min-width: 2rem; text-align: center; padding: 0.25rem 0.55rem; border-radius: 999px; text-decoration: none; color: var(--ink-soft); white-space: nowrap; }
 .top .days a.here { background: var(--teal); color: var(--sheet); }
 .top button {
   font: inherit; font-size: 0.9rem; color: var(--ink);
@@ -131,6 +131,10 @@ pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.88rem; lin
 pre code { background: none; padding: 0; font-size: inherit; }
 .codehilite, .part > pre { position: relative; background: var(--code-bg); border-radius: 8px; margin: 0 0 1.1rem; }
 .codehilite pre { background: none; }
+/* 복사 버튼이 첫 줄의 코드를 가리지 않게 코드 오른쪽에 자리를 둔다 */
+.codehilite pre, .part > pre { padding-right: 4rem; }
+/* 실습 상자의 빈칸 코드는 줄을 바꿔, 오른쪽 끝의 TODO 안내가 잘리지 않게 한다 */
+.box.practice pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy {
   position: absolute; top: 0.4rem; right: 0.4rem;
   font: inherit; font-size: 0.75rem; color: var(--ink-soft);
@@ -195,9 +199,35 @@ details.answer[open] summary { margin-bottom: 0.6rem; }
 
 .day { margin: 2rem 0; }
 .day h2 { margin: 0 0 0.5rem; }
+.day ul { list-style: none; padding: 0; }
+.day li { margin-bottom: 0.9rem; }
+.day li > a { font-weight: 600; }
+.day li small { display: block; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.55; }
+.step { font-size: 0.75rem; font-weight: 600; color: var(--amber); border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35rem; white-space: nowrap; }
+
+/* 장 끝의 이전 장, 다음 장 */
+.pager { max-width: var(--measure); margin: 3rem auto 0; display: flex; gap: 1rem; }
+.pager a { flex: 1; display: block; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); text-decoration: none; font-weight: 600; }
+.pager a:hover { border-color: var(--teal); }
+.pager small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--ink-soft); }
+.pager .next { text-align: right; margin-left: auto; }
+.pager .prev small::before { content: "← "; }
+.pager .next small::after { content: " →"; }
+
+/* 좁은 화면의 목차 패널 아래 장 목록. 넓은 화면에서는 위쪽 띠가 같은 일을 한다 */
+.chapters { display: none; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.chapters p { margin: 0 0 0.4rem; font-weight: 700; }
+.chapters ul { list-style: none; margin: 0; padding: 0; }
+.chapters a { display: block; padding: 0.22rem 0.5rem; color: var(--ink-soft); text-decoration: none; }
+.chapters a.here { color: var(--ink); font-weight: 600; border-left: 3px solid var(--teal); }
 .foot { max-width: var(--measure); margin: 4rem auto 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 svg { max-width: 100%; height: auto; }
 figure { margin: 1.5rem 0; }
+/* 좁은 화면에서 그림이 화면 폭으로 줄면 글자가 읽을 수 없게 작아진다.
+   app.js가 그림에 최소 폭을 주고, 넘치면 옆으로 밀어 보게 한다(표의 .table-wrap과 같은 방식) */
+figure.scroll { overflow-x: auto; }
+figure.scroll svg { max-width: none; }
+figure.scroll figcaption::after { content: " (옆으로 밀어 그림 전체를 봅니다)"; }
 figcaption { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.4rem; }
 
 @media (max-width: 60rem) {
@@ -211,6 +241,12 @@ figcaption { font-size: 0.88rem; color: var(--ink-soft); margin-top: 0.4rem; }
   }
   .side.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35); }
   .box-where { margin-left: 0; width: 100%; }
+  .top .days { display: none; }
+  .top { justify-content: space-between; }
+  .chapters { display: block; }
+}
+@media (max-width: 30rem) {
+  .pager { flex-direction: column; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .side { transition: transform 0.18s ease; }
