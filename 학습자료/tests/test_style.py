@@ -294,3 +294,20 @@ def test_chapter_does_not_refer_to_itself_by_number(path):
                 for number, line in prose_of(path)
                 if re.search(rf'(?<![\d-]){chapter}장 "', line)]
     assert not problems, '자기 장을 번호로 가리킵니다:\n' + '\n'.join(problems)
+
+
+def practice_guides(path):
+    """:::실습 상자마다 (번호, 첫 코드 블록 앞의 안내 글)."""
+    text = path.read_text(encoding='utf-8')
+    for match in re.finditer(r'^:::실습 (\S+)[^\n]*\n(.*?)(?=^```)', text, re.M | re.S):
+        yield match.group(1), match.group(2)
+
+
+CALL_STATEMENT = re.compile(r'API를 (최대 |모두 )?[\d,]+번|API를 호출하지 않')
+
+
+@pytest.mark.parametrize('path', MANUSCRIPTS, ids=lambda path: path.name)
+def test_every_practice_states_api_calls(path):
+    """노트북만 보는 학습자도 실행 전에 비용을 알 수 있게, 실습 안내에 API 호출 횟수나 호출하지 않음을 적는다."""
+    missing = [code for code, guide in practice_guides(path) if not CALL_STATEMENT.search(guide)]
+    assert not missing, f'{path.name}: API 호출 안내가 없는 실습 {missing}'
