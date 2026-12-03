@@ -1,5 +1,5 @@
 # 설치: python -m pip install sentence-transformers rank-bm25 pypdf
-# 9장과 관통 프로젝트 4단계에서 씁니다. 8장의 준비에 평가 함수와 리랭커, 채점 프롬프트를 더했습니다
+# 9장과 관통 프로젝트 4단계에서 씁니다. 8장의 준비에 평가 함수, 리랭킹에 쓰는 크로스 인코더, 채점 프롬프트를 더했습니다
 import csv
 import random
 import re
@@ -76,7 +76,7 @@ def first_hit(order, gold):
 
 
 def load_reranker():
-    """예제 9-2용. 크로스 인코더 리랭커를 PC에서 불러옵니다. 처음 한 번 수백 MB를 내려받습니다"""
+    """예제 9-2용. 리랭킹에 쓰는 크로스 인코더를 PC에서 불러옵니다. 처음 한 번 수백 MB를 내려받습니다"""
     from sentence_transformers import CrossEncoder
     name = 'cross-encoder/mmarco-mMiniLMv2-L12-H384-v1'
     embed.ask_endpoint(name)                     # 모델이 PC에 없고 HF_ENDPOINT가 비어 있으면 주소를 묻습니다
