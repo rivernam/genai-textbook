@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -506,7 +507,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>이 장의 예제는 LLM(large language model)을 API(application programming interface)로 호출하지 않습니다. 임베딩 모델(multilingual-e5-small)을 PC에서 실행하고, 재료는 가상 후공정 회사의 문서 120건과 평가 질문 62개입니다(<code>노트북/data/README.md</code>). 유사도 숫자는 라이브러리 버전에 따라 소수점 셋째 자리에서 교재와 다를 수 있습니다.</p>
 <h2 id="키워드-검색">키워드 검색</h2>
 <div class="gist">
-<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 계산이 빠르고 코드나 번호를 정확히 찾지만, 질문이 문서와 다른 낱말을 쓰면 점수가 0에 가까워집니다.</p>
+<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 계산이 빠르고 코드나 번호처럼 문서에 그대로 나오는 문자열로 찾을 때 강하지만, 같은 번호를 인용한 다른 문서가 있으면 1위를 놓칠 수 있고, 질문이 문서와 다른 낱말을 쓰면 점수가 0에 가까워집니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="검색 대상으로 모아 둔 문서 전체">코퍼스</span>(corpus)는 검색 대상으로 모아 둔 문서 전체입니다. 이 교재의 코퍼스는 작업 표준, 설비 매뉴얼, 품질 이슈 보고서, 회의록, 공지 등 120건입니다. <span class="term" tabindex="0" data-def="질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색">키워드 검색</span>(keyword search)은 질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색입니다.</p>
 <p>점수를 매기는 방법 가운데 오래 쓰여 온 것이 <span class="term" tabindex="0" data-def="한 문서 안에서 자주 나오고 다른 문서에는 드문 낱말에 높은 점수를 주는 키워드 검색의 점수 계산 방법">TF-IDF</span>(term frequency–inverse document frequency)입니다. 한 문서 안에서 자주 나오는 낱말(TF)일수록, 다른 문서에는 드문 낱말(IDF)일수록 점수를 높게 줍니다. "와이어"는 와이어 본딩 문서에 여러 번 나오므로 그 문서를 찾는 단서가 되고, "한다"는 모든 문서에 나오므로 단서가 되지 않습니다.</p>
@@ -534,7 +535,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>한 번에 읽는 길이에는 상한이 있습니다. 이 모델의 <span class="term" tabindex="0" data-def="임베딩 모델이 한 번에 읽을 수 있는 토큰 수의 상한. 넘는 부분은 잘려서 벡터에 반영되지 않는다. 생성 모델의 컨텍스트 윈도우와 별개로 모델마다 정해져 있다">최대 입력 길이</span>(maximum sequence length)는 512토큰이고, 넘는 부분은 잘려서 벡터에 반영되지 않습니다(모델 카드). 긴 문서를 어떻게 나눠 넣는지는 8장 "RAG"에서 다룹니다.</p>
 <h3 id="대조-학습">대조 학습</h3>
 <p>트랜스포머의 구조만으로는 뜻이 가까운 글이 가까운 벡터가 되지 않습니다. 그렇게 되도록 학습시키는 방법이 <span class="term" tabindex="0" data-def="짝을 이루는 두 글의 벡터는 가깝게, 짝이 아닌 글의 벡터는 멀게 만드는 학습 방법. 임베딩 모델을 이 방법으로 학습시킨다">대조 학습</span>(contrastive learning)입니다. 학습 데이터는 서로 관련된 글의 쌍입니다. e5 모델은 웹 문서의 제목과 본문, 질문과 답, 논문의 제목과 초록, 번역문 쌍 같은 약 10억 쌍으로 먼저 학습하고, 사람이 질문과 정답 문단을 짝지은 데이터(MS MARCO 등)로 한 번 더 학습했습니다(Wang 외, 2024).</p>
-<p>학습은 쌍 여러 개를 묶은 배치 단위로 합니다. 배치 안에서 질문 하나에 대해 짝인 문서는 하나이고, 나머지 쌍의 문서는 모두 짝이 아닌 문서(in-batch negative)로 씁니다.</p>
+<p>학습은 쌍 여러 개를 묶은 배치 단위로 합니다. 배치 안에서 질문 하나에 대해 짝인 문서는 하나이고, 나머지 쌍의 문서는 모두 짝이 아닌 문서(in-batch negative)로 씁니다. 다른 쌍의 문서가 실제로는 그 질문과 관련 있을 수도 있지만, 학습에서는 짝이 아닌 문서로 다룹니다.</p>
 <figure>
 <svg viewBox="0 0 680 236" role="img" aria-label="배치에 질문과 문서의 쌍이 세 개 있을 때 대조 학습의 유사도 표. 행은 질문 세 개(세라믹 툴 교체 주기, 에어 샤워 시간, 칩 테두리 깨짐 기준), 열은 문서 세 개입니다. 대각선의 짝인 칸 세 개는 유사도를 높이고, 나머지 짝이 아닌 칸 여섯 개는 유사도를 낮추도록 모델을 고칩니다. 질문 1의 행에서 유사도가 0.86, 0.79, 0.80이면 temperature 0.01로 나눈 softmax에서 짝인 문서의 확률은 약 99.7%입니다.">
 <text x="10" y="20" fill="var(--ink)" font-size="12" font-weight="700">배치 하나의 유사도 표(질문 3개 × 문서 3개)</text>

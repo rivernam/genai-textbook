@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -501,7 +502,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>예제 2-1~2-3은 PC에서 실행합니다. 예제 2-1은 아주 작은 모델을 직접 학습시키고, 2-2와 2-3은 학습 단계만 다른 공개 모델 두 개를 씁니다. 사전 학습만 마친 Qwen2.5-0.5B와, 같은 모델에 학습을 더한 Qwen2.5-0.5B-Instruct(1장의 모델, "질문에 답하는 법: SFT" 절에서 설명)입니다. 예제 2-4만 API(application programming interface)로 모델을 호출합니다. 생성한 문장, 손실의 소수점 아래 숫자, 토큰 수는 PC, 라이브러리 버전, 실행할 때마다 교재와 다를 수 있습니다.</p>
 <h2 id="모델을-만드는-단계">모델을 만드는 단계</h2>
 <div class="gist">
-<p>모델은 글을 이어 쓰는 사전 학습에서 시작해, 질문에 답하는 형식을 익히는 SFT, 사람이 고른 답 쪽으로 다듬는 RLHF나 DPO를 거칩니다. DeepSeek-R1 같은 thinking 모델은 정답을 확인할 수 있는 문제로 한 번 더 학습했습니다.</p>
+<p>모델은 글을 이어 쓰는 사전 학습에서 시작해, 질문에 답하는 형식을 익히는 SFT, 사람이 고른 답 쪽으로 다듬는 RLHF나 DPO를 거칩니다. DeepSeek-R1 같은 thinking 모델은 정답을 확인할 수 있는 문제로 강화 학습하는 단계를 더했습니다. 어느 단계를 어떤 순서로 거치는지는 모델마다 다릅니다.</p>
 </div>
 <figure>
 <svg viewBox="0 0 680 262" role="img" aria-label="모델을 만드는 네 단계. 사전 학습은 웹 문서, 책, 코드 18조 토큰으로 다음 토큰 예측을 해 글을 이어 쓰는 베이스 모델을 만듭니다. SFT는 질문과 모범 답의 쌍 100만 건이 넘는 데이터로 답 부분의 다음 토큰 예측을 해 질문에 답하는 instruct 모델을 만듭니다. RLHF 또는 DPO는 한 질문의 두 답 가운데 사람이 고른 나은 쪽 데이터(DPO 15만 쌍 등)로 나은 답의 확률을 높여 말투, 거절, 모르면 모른다고 하기를 다듬습니다. thinking 학습은 수학, 코드처럼 정답을 확인할 수 있는 문제에서 정답을 낸 응답에 보상을 주어 답하기 전에 thinking을 하는 thinking 모델을 만듭니다.">
@@ -513,7 +514,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>각 단계는 아래 절에서 차례로 설명합니다. 예제의 모델인 Qwen2.5는 마지막 thinking 학습을 하지 않았습니다. 네 단계의 학습은 모두 같은 절차를 따릅니다. 모델의 결과를 정답이나 점수와 비교해 파라미터(1장)를 조금씩 고칩니다. 단계마다 다른 것은 무엇을 정답이나 점수로 삼는지입니다.</p>
 <h2 id="사전-학습-글을-이어-쓰는-법">사전 학습: 글을 이어 쓰는 법</h2>
 <div class="gist">
-<p>사전 학습은 수조 토큰의 글에서 위치마다 실제 다음 토큰의 확률을 높이도록 모델을 고칩니다. 이렇게 만든 베이스 모델은 질문을 받아도 답하지 않고, 그 질문이 실린 글이 이어질 법한 방향으로 씁니다.</p>
+<p>사전 학습은 수조 토큰의 글에서 위치마다 실제 다음 토큰의 확률을 높이도록 모델을 고칩니다. 이렇게 만든 베이스 모델은 질문을 받으면 답을 쓸 수도 있지만, 그 질문이 실린 글이 이어질 법한 방향(예: 다른 질문)으로 쓰기도 합니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="대량의 글에서 다음 토큰 예측을 학습시키는 첫 단계">사전 학습</span>(pre-training)은 대량의 글에서 <span class="term" tabindex="0" data-def="지금까지의 토큰을 보고 다음에 올 토큰의 확률을 계산하는 것. LLM이 글을 생성하는 방식이다">다음 토큰 예측</span>을 학습하는 첫 단계입니다. 정답은 글에 실제로 이어진 토큰이므로 사람이 정답을 만들 필요가 없고, 그래서 데이터를 아주 많이 쓸 수 있습니다. 예제의 모델은 18조 토큰으로 사전 학습했습니다(Qwen Team, 2024).</p>
 <p>얼마나 잘 맞혔는지는 <span class="term" tabindex="0" data-def="모델의 예측이 정답에서 얼마나 먼지를 나타내는 값. 언어 모델에서는 위치마다 실제 다음 토큰에 준 확률 p로 -log p를 구해 평균한다. 학습은 이 값을 줄이는 방향으로 파라미터를 고친다">손실</span>(loss)로 나타냅니다. 위치마다 실제 다음 토큰에 준 확률 p로 -log p(자연로그)를 구해 평균한 값이고, 학계에서는 cross-entropy loss라고 부릅니다. 로그를 쓰면 크게 틀린 위치의 손실이 급격히 커지고(아래 그림), 문장 전체의 확률(위치별 확률의 곱)을 위치별 값의 합으로 다룰 수 있습니다.</p>
@@ -524,7 +525,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <figcaption>실제 다음 토큰에 준 확률이 낮을수록 손실이 급격히 커집니다.</figcaption>
 </figure>
 
-<p>학습은 손실이 큰 위치일수록 파라미터를 크게 고치고, 이 일을 수조 토큰에 걸쳐 되풀이합니다. 그 결과 모델은 글이 이어지는 패턴을 익히고, 그 패턴에 담긴 사실도 함께 익힙니다.</p>
+<p>학습은 글 묶음의 평균 손실에서 <span class="term" tabindex="0" data-def="손실에서 출발해 출력 쪽 층부터 입력 쪽 층으로 거슬러 가며 모든 파라미터의 기울기를 구하는 계산">역전파</span>(backpropagation)로 파라미터마다 <span class="term" tabindex="0" data-def="파라미터를 아주 조금 늘렸을 때 손실이 얼마나 늘어나는지 줄어드는지를 나타내는 값. 파라미터마다 하나씩 있다">기울기</span>(gradient)를 구하고, <span class="term" tabindex="0" data-def="기울기로 파라미터를 고치는 규칙을 구현한 것. AdamW는 파라미터마다 최근 기울기의 평균과 크기를 기억해 스텝의 폭을 조절한다">옵티마이저</span>(optimizer)가 기울기와 <span class="term" tabindex="0" data-def="경사 하강법에서 기울기에 곱해 파라미터를 한 번에 얼마나 고칠지 정하는 값">학습률</span>(learning rate)로 파라미터를 고치는 일을 수조 토큰에 걸쳐 되풀이합니다(11장). 한 파라미터의 기울기에는 여러 위치의 손실이 함께 반영되므로, 한 위치의 손실이 크다는 것만으로 파라미터를 얼마나 고칠지는 정해지지 않습니다. 그 결과 모델은 글이 이어지는 패턴을 익히고, 그 패턴에 담긴 사실도 함께 익힙니다.</p>
 <h3 id="처음부터-만드는-과정">처음부터 만드는 과정</h3>
 <figure>
 <svg viewBox="0 0 680 222" role="img" aria-label="모델을 처음부터 만드는 순서. 데이터를 정제하고, BPE로 토크나이저의 어휘를 만들고, 층 수와 벡터 크기 같은 구조를 정한 뒤, 모든 파라미터를 무작위 값으로 채웁니다. 그다음 글 묶음을 넣고 손실을 계산하고 경사 하강법으로 파라미터를 고치는 일을 손실이 충분히 작아질 때까지 수조 토큰에 걸쳐 되풀이하면 베이스 모델이 됩니다.">
@@ -536,7 +537,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>데이터를 정제하고 토크나이저를 만든 뒤, 모델의 층 수와 벡터 크기를 정하고 모든 파라미터를 무작위 값으로 채웁니다. 이 상태의 모델은 무작위 글자를 출력합니다. 그다음 글 묶음을 넣고 손실을 계산해 파라미터를 고치는 일을 되풀이합니다. 고치는 방법을 <span class="term" tabindex="0" data-def="손실이 줄어드는 방향을 계산해 파라미터를 그 방향으로 조금씩 고치는 학습 방법">경사 하강법</span>(gradient descent)이라고 하며, 파라미터 하나하나를 손실이 줄어드는 방향으로 조금씩 옮깁니다(자세한 내용은 11장). 이 되풀이에 드는 자원은 매우 큽니다. Llama 3 405B는 15.6조 토큰을 최대 1만 6천 개의 H100 GPU(graphics processing unit)로 학습했습니다(Meta, 2024).</p>
 <section class="box example" id="예제-2-1">
 <header><span class="box-no">예제 2-1</span><span class="box-title">무작위 모델을 학습시키기</span><span class="box-where">노트북 <code>02_모델은_어떻게_만들어지는가.ipynb</code>의 <code>예제 2-1</code></span></header>
-<p>글자 하나를 토큰 하나로 쓰는 아주 작은 모델(파라미터 약 11만 개)을 무작위 값에서 시작해 후공정 문장 30개로 1,000번 고칩니다. 학습 초기(처음 한 번 고친 직후), 100번, 1,000번 고친 뒤에 같은 시작 글("와이어 본딩은 ")로 생성한 글과 손실을 비교합니다. <code>generate()</code>는 준비 셀에 있는 함수로, 1장의 확률 계산, 샘플링, 이어 붙이기를 되풀이해 다음 글자를 붙입니다. PC에서 몇 초 안에 끝납니다.</p>
+<p>글자 하나를 토큰 하나로 쓰는 아주 작은 모델(파라미터 약 11만 개)을 무작위 값에서 시작해 후공정 문장 30개로 1,000번 고칩니다. 고치기 전, 100번, 1,000번 고친 뒤에 같은 시작 글("와이어 본딩은 ")로 생성한 글과 손실을 비교합니다. 손실은 그 시점의 모델로 학습 데이터 전체에서 계산하므로, 세 시점의 손실을 같은 기준으로 비교할 수 있습니다. <code>generate()</code>는 준비 셀에 있는 함수로, 1장의 확률 계산, 샘플링, 이어 붙이기를 되풀이해 다음 글자를 붙입니다. PC에서 몇 초 안에 끝납니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">text</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">DATA</span><span class="si">}</span><span class="s1">/후공정_문장.txt'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>   <span class="c1"># 후공정 문장 30개</span>
 <span class="n">characters</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>                                           <span class="c1"># 이 예제의 어휘: 글자 하나가 토큰 하나</span>
 <span class="n">ids</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">characters</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">text</span><span class="p">])</span>
@@ -548,24 +549,22 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
                                  <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">characters</span><span class="p">)))</span>   <span class="c1"># 파라미터는 무작위 값에서 시작</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">tiny_model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.003</span><span class="p">)</span>        <span class="c1"># 손실이 줄어드는 쪽으로 파라미터를 고치는 도구</span>
 <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1001</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">step</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">):</span>                                           <span class="c1"># step번 고친 모델의 손실과 생성 글</span>
+        <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>                                            <span class="c1"># 측정만 하고 파라미터는 고치지 않습니다</span>
+            <span class="n">measured</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">tiny_model</span><span class="p">(</span><span class="n">inputs</span><span class="p">),</span> <span class="n">targets</span><span class="p">)</span>   <span class="c1"># 학습 데이터 전체의 손실</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">step</span><span class="si">:</span><span class="s1">&gt;5</span><span class="si">}</span><span class="s1">번 고친 뒤 손실 </span><span class="si">{</span><span class="n">measured</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">  생성: </span><span class="si">{</span><span class="n">generate</span><span class="p">(</span><span class="n">tiny_model</span><span class="p">,</span><span class="w"> </span><span class="n">characters</span><span class="p">,</span><span class="w"> </span><span class="s2">"와이어 본딩은 "</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">step</span> <span class="o">==</span> <span class="mi">1000</span><span class="p">:</span>
+        <span class="k">break</span>
     <span class="n">batch</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">),</span> <span class="p">(</span><span class="mi">64</span><span class="p">,))</span>                           <span class="c1"># 64개씩 묶어</span>
     <span class="n">loss</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">tiny_model</span><span class="p">(</span><span class="n">inputs</span><span class="p">[</span><span class="n">batch</span><span class="p">]),</span> <span class="n">targets</span><span class="p">[</span><span class="n">batch</span><span class="p">])</span>  <span class="c1"># 손실을 계산하고</span>
     <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>             <span class="c1"># 파라미터를 고칩니다</span>
-    <span class="k">if</span> <span class="n">step</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1000</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">step</span><span class="si">:</span><span class="s1">&gt;5</span><span class="si">}</span><span class="s1">번째 손실 </span><span class="si">{</span><span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">  생성: </span><span class="si">{</span><span class="n">generate</span><span class="p">(</span><span class="n">tiny_model</span><span class="p">,</span><span class="w"> </span><span class="n">characters</span><span class="p">,</span><span class="w"> </span><span class="s2">"와이어 본딩은 "</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>    0번째 손실 5.17  생성: 와이어 본딩은 얇바싱쓰.레바을싸라표립출판인상어읍.식선드자회더백으블구백
-  100번째 손실 0.26  생성: 와이어 본딩은 합니다. /  공정에 합 다이 /  낸 다이 붙  트라고 합니
- 1000번째 손실 0.09  생성: 와이어 본딩은 잇는 방식을 플립 칩이라고 합니다. / 백 그라인딩은 다이
-</code></pre></div>
-
-</div>
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
-<p>학습 초기의 모델은 무작위 글자를 생성하고, 100번 고친 뒤에는 "합니다", "다이" 같은 조각이 나오고, 1,000번 고친 뒤에는 학습한 문장과 비슷한 문장이 나옵니다. 그사이 손실은 5.17에서 0.1 아래로 줄었습니다. 문장이 30개뿐이라 이 모델은 문장을 거의 외웠고, 학습한 글에 없는 "와이어 본딩은" 다음에는 다른 문장의 조각을 이어 붙였습니다. 실제 사전 학습은 같은 일을 수조 토큰으로 하므로, 외우는 대신 글이 이어지는 일반적인 패턴을 익힙니다.</p>
+<p>고치기 전의 모델은 무작위 글자를 생성하고(손실 5.17), 100번 고친 뒤에는 "주로 레이저를"처럼 학습한 문장의 낱말이 나오고(0.30), 1,000번 고친 뒤에는 "웨이퍼 상태에서 칩을 검사하는"처럼 학습한 문장과 비슷한 문장이 나옵니다(0.05). 문장이 30개뿐이라 이 모델은 문장을 거의 외웠고, 학습한 글에 없는 "와이어 본딩은" 다음에는 다른 문장의 조각을 이어 붙였습니다. 손실은 학습에 쓴 문장으로만 계산했으므로, 처음 보는 문장을 얼마나 잘 예측하는지는 이 예제로 알 수 없습니다. 실제 사전 학습은 같은 일을 수조 토큰으로 하므로 글이 이어지는 일반적인 패턴을 익히지만, 학습한 글의 일부를 그대로 외우기도 합니다. Carlini 외(2023)는 모델이 클수록, 같은 글이 학습 데이터에 여러 번 나올수록 학습한 글을 그대로 생성하는 경우가 늘어난다고 보고했습니다.</p>
 <h3 id="베이스-모델">베이스 모델</h3>
-<p>사전 학습만 마친 <span class="term" tabindex="0" data-def="사전 학습만 마친 모델. 질문에 답하기보다 주어진 글을 이어 쓴다">베이스 모델</span>(base model)이 배운 것은 "이 글 다음에 무엇이 올 법한가"뿐입니다. 그래서 질문을 넣으면 답하지 않고 그 질문이 실린 글이 이어질 법한 내용을 씁니다. 학습한 글에 FAQ 목록처럼 질문 다음에 질문이 오는 글이 있으면, 그 이어짐에도 확률이 붙습니다.</p>
+<p>사전 학습만 마친 <span class="term" tabindex="0" data-def="사전 학습만 마친 모델. 질문에 답하기보다 주어진 글을 이어 쓴다">베이스 모델</span>(base model)이 배운 것은 "이 글 다음에 무엇이 올 법한가"뿐입니다. 학습한 글에는 질문 뒤에 답이 오는 글도 있으므로 베이스 모델이 질문에 답할 때도 있지만, 그 질문이 실린 글이 이어질 법한 다른 내용을 쓸 때도 많습니다. 학습한 글에 FAQ 목록처럼 질문 다음에 질문이 오는 글이 있으면, 그 이어짐에도 확률이 붙습니다.</p>
 <section class="box example" id="예제-2-2">
 <header><span class="box-no">예제 2-2</span><span class="box-title">베이스 모델과 instruct 모델</span><span class="box-where">노트북 <code>02_모델은_어떻게_만들어지는가.ipynb</code>의 <code>예제 2-2</code></span></header>
 <p>같은 질문을 두 모델에 "질문만"과 "채팅 형식"으로 넣고, 어느 조합에서 답하는 글이 나오는지 봅니다. 채팅 형식은 질문을 사용자의 말로 표시하고 모델의 답 차례를 여는 표시를 붙인 글이며, 이 규칙을 채팅 템플릿(chat template)이라고 합니다(3장). 준비 셀에서 두 모델 모두 언제나 1위 토큰을 고르도록(greedy decoding) 설정해 두었으므로 다시 실행해도 같은 글이 나옵니다. instruct 모델은 모델 파일의 기본 설정이 샘플링이어서, 이 설정이 없으면 실행할 때마다 다른 글이 나옵니다.</p>
@@ -583,13 +582,13 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </code></pre></div>
 
 <div class="result">
-<div class="codehilite"><pre><span></span><code>[베이스 모델, 질문만]  - 전기전자뉴스 / 반도체 후공정에서 다이싱이란 무엇입니까? / 반도체 후공정에서 다이싱이란 무엇입니까? / 반도체 후공정에서 다이싱이란 
+<div class="codehilite"><pre><span></span><code>[베이스 모델, 질문만]  - 전기전자뉴스 / 반도체 후공정에서 다이싱이란 무엇입니까? / 반도체 후공정에서 다이싱이란 무엇입니까? / 반도체 후공정에서 다이싱이란
 
-[베이스 모델, 채팅 형식] 반도체 후공정에서 다이싱은 반도체의 전기부호를 전송하는 과정을 말합니다. 전기부호는 전기부호를 전송하는 데 사용되는 전자기 
+[베이스 모델, 채팅 형식] 반도체 후공정에서 다이싱은 반도체의 전기부호를 전송하는 과정을 말합니다. 전기부호는 전기부호를 전송하는 데 사용되는 전자기
 
-[instruct 모델, 질문만]  - 전자제품의 기술, 기술의 기술, 기술의 기술 / Home / 전자제품 / 전자제품의 기술 / 전자제품의 기술 / 전자제품의 기 
+[instruct 모델, 질문만]  - 전자제품의 기술, 기술의 기술, 기술의 기술 / Home / 전자제품 / 전자제품의 기술 / 전자제품의 기술 / 전자제품의 기
 
-[instruct 모델, 채팅 형식] 반도체 후공정에서 다이싱은 반도체 제조 기술의 중요한 단계 중 하나입니다. 이 단계는 반도체를 제조하는 데 필요한 다양한 물질을 다이싱하는 것입니다. 
+[instruct 모델, 채팅 형식] 반도체 후공정에서 다이싱은 반도체 제조 기술의 중요한 단계 중 하나입니다. 이 단계는 반도체를 제조하는 데 필요한 다양한 물질을 다이싱하는 것입니다.
 </code></pre></div>
 
 </div>
@@ -616,12 +615,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </tr>
 </tbody>
 </table></div>
-<p>instruct 모델도 질문만 넣으면 답하지 않습니다. 다음 절의 SFT가 학습시킨 것은 "채팅 형식에서 답 차례가 열리면 답을 쓴다"는 행동이기 때문입니다. 답의 품질은 두 모델 모두 낮습니다(파라미터 5억 개).</p>
+<p>이 실행에서는 instruct 모델도 질문만 넣었을 때 답하지 않았습니다. 다음 절의 SFT가 학습시킨 것은 "채팅 형식에서 답 차례가 열리면 답을 쓴다"는 행동이므로, 채팅 형식이 아닌 입력에서는 답을 쓰지 않을 수 있습니다. 다른 질문이나 모델에서는 채팅 형식 없이도 답할 때가 있으므로, instruct 모델에는 학습할 때와 같은 채팅 템플릿을 적용해 입력합니다. 답의 품질은 두 모델 모두 낮습니다(파라미터 5억 개).</p>
 <h2 id="질문에-답하는-법-SFT">질문에 답하는 법: SFT</h2>
 <div class="gist">
 <p>SFT는 질문과 모범 답의 쌍으로 다음 토큰 예측을 이어서 학습합니다. 학습 방식은 사전 학습과 같고, 데이터가 "질문 다음에는 답이 온다"는 글로 바뀐 것입니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="질문과 모범 답의 쌍으로 다음 토큰 예측을 이어서 학습시키는 단계. 답하는 형식과 차례를 익힌다">SFT</span>(supervised fine-tuning, instruction tuning이라고도 함)는 질문과, 사람이 쓰거나 검수한 모범 답의 쌍을 채팅 형식으로 감싸 답 부분을 다음 토큰 예측으로 학습합니다(아래 그림). 질문 다음에 언제나 답이 오는 데이터이므로 "질문을 받으면 답한다"를 익히고, 끝 토큰까지 맞히므로 답을 다 쓰면 멈추는 법도 익힙니다.</p>
+<p><span class="term" tabindex="0" data-def="질문과 모범 답의 쌍으로 다음 토큰 예측을 이어서 학습시키는 단계. 답하는 형식과 차례를 익힌다">SFT</span>(supervised fine-tuning)는 입력과 정답 출력의 쌍으로 모델을 더 학습하는 방법입니다. 지시를 따르게 하는 SFT(instruction tuning이라고도 함)는 질문과, 사람이 쓰거나 검수한 모범 답(모델이 생성한 답을 검수해 쓰기도 합니다)의 쌍을 채팅 형식으로 감싸 답 부분을 다음 토큰 예측으로 학습합니다(아래 그림). 질문 다음에 언제나 답이 오는 데이터이므로 "질문을 받으면 답한다"를 익히고, 끝 토큰까지 맞히므로 답을 다 쓰면 멈추는 법도 익힙니다.</p>
 <figure>
 <svg viewBox="0 0 680 118" role="img" aria-label="SFT 데이터 한 건을 채팅 템플릿으로 감싼 그림. 사용자 표시, 질문 다이싱이란?, 답 차례 표시는 회색으로 입력으로만 넣고, 답 웨이퍼를 개별 칩으로 자르는 공정입니다와 끝 토큰은 청록색으로 맞히도록 학습합니다.">
 <rect x="10" y="20" width="112" height="40" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="66" y="45" text-anchor="middle" fill="var(--ink-soft)" font-size="12">&lt;|im_start|&gt;user</text><rect x="128" y="20" width="88" height="40" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="172" y="45" text-anchor="middle" fill="var(--ink-soft)" font-size="12">다이싱이란?</text><rect x="222" y="20" width="150" height="40" rx="4" fill="var(--sheet)" stroke="var(--line)"/><text x="297" y="45" text-anchor="middle" fill="var(--ink-soft)" font-size="12">&lt;|im_start|&gt;assistant</text><rect x="378" y="20" width="214" height="40" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="485" y="45" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">웨이퍼를 개별 칩으로 자르는 공정입니다.</text><rect x="598" y="20" width="62" height="40" rx="4" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="629" y="45" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">끝 토큰</text><text x="10" y="86" fill="var(--ink-soft)" font-size="12">회색 칸: 입력으로만 넣고 맞히지 않습니다</text><text x="10" y="106" fill="var(--teal)" font-size="12">청록색 칸: 다음 토큰 예측으로 맞히도록 학습합니다. 끝 토큰까지 맞히므로 답을 다 쓰면 멈추는 법도 익힙니다</text>
@@ -638,11 +637,11 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>이 단계의 데이터는 "질문, 답 A, 답 B, 사람이 고른 쪽"입니다. 답 하나를 쓰는 것보다 두 답 가운데 하나를 고르는 일이 빠르고, 모범 답을 쓰기 어려운 질문에도 데이터를 만들 수 있습니다. 말투, 길이, 위험한 요청의 거절, 모르면 모른다고 하기 같은 행동을 여기서 다듬습니다. 모델을 고치는 방법은 두 가지가 널리 쓰입니다(아래 그림).</p>
 <ul>
 <li><span class="term" tabindex="0" data-def="사람이 두 답 중 나은 쪽을 고른 데이터로 보상 모델을 만들고, 그 점수로 강화 학습하는 단계">RLHF</span>(reinforcement learning from human feedback)는 먼저 사람이 어느 응답을 고를지 예측하는 <span class="term" tabindex="0" data-def="응답을 입력받아 사람이 얼마나 좋아할지 점수를 내도록 사람의 선택 데이터로 학습시킨 모델">보상 모델</span>(reward model)을 학습시킵니다. 보상 모델은 사람이 그 답을 얼마나 좋아할지를 점수(보상, reward)로 매깁니다. 그다음 모델이 생성한 답에 보상 모델이 점수를 매기고, 보상이 높은 답이 더 자주 나오도록 모델을 고칩니다. 이런 학습을 <span class="term" tabindex="0" data-def="모델이 만든 결과에 점수(보상)를 매기고, 점수가 높은 결과가 더 자주 나오도록 모델을 고치는 학습 방법">강화 학습</span>(reinforcement learning)이라고 합니다. InstructGPT(Ouyang 외, 2022)가 이 방법으로 지시를 따르는 모델을 만들었습니다.</li>
-<li><span class="term" tabindex="0" data-def="보상 모델과 강화 학습 없이, 나은 답과 못한 답의 쌍으로 나은 답의 확률을 높이도록 바로 학습하는 방법">DPO</span>(direct preference optimization)는 보상 모델과 강화 학습을 거치지 않습니다. 나은 답의 확률은 높이고 못한 답의 확률은 낮추도록 바로 학습시킵니다(Rafailov 외, 2023). 예제의 instruct 모델은 DPO에 15만 쌍을 쓰고, 그 뒤에 강화 학습을 더 했습니다(Qwen Team, 2024).</li>
+<li><span class="term" tabindex="0" data-def="보상 모델과 강화 학습 없이, 나은 답과 못한 답의 쌍으로 나은 답의 확률을 높이도록 바로 학습하는 방법">DPO</span>(direct preference optimization)는 보상 모델과 강화 학습을 거치지 않습니다. 학습을 시작할 때의 모델(기준 모델)과 비교해, 나은 답의 로그 확률이 못한 답보다 더 많이 오르도록 바로 학습시킵니다(Rafailov 외, 2023). 두 답의 확률이 모두 내려가더라도 나은 답 쪽이 상대적으로 높아지면 손실이 줄어듭니다. 예제의 instruct 모델은 DPO에 15만 쌍을 쓰고, 그 뒤에 강화 학습을 더 했습니다(Qwen Team, 2024).</li>
 </ul>
 <figure>
-<svg viewBox="0 0 680 184" role="img" aria-label="RLHF는 선호 데이터로 보상 모델을 학습한 뒤, 보상 모델의 점수가 높은 답이 나오도록 강화 학습해 모델을 고칩니다. DPO는 같은 선호 데이터로 나은 답의 확률은 높이고 못한 답의 확률은 낮추도록 바로 학습합니다.">
-<text x="10" y="42" fill="var(--ink)" font-size="13" font-weight="700">RLHF</text><rect x="80" y="14" width="130" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="145" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">선호 데이터</text><text x="145" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">두 답 중 사람이 고른 쪽</text><line x1="210" y1="38" x2="222" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="222,33 230,38 222,43" fill="var(--teal)"/><rect x="230" y="14" width="130" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="295" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">보상 모델 학습</text><text x="295" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">답에 점수를 매기는 모델</text><line x1="360" y1="38" x2="372" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="372,33 380,38 372,43" fill="var(--teal)"/><rect x="380" y="14" width="130" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="445" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">강화 학습</text><text x="445" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">점수가 높은 답이 나오게</text><line x1="510" y1="38" x2="522" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="522,33 530,38 522,43" fill="var(--teal)"/><rect x="530" y="14" width="130" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="595" y="44" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">고친 모델</text><text x="595" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11"></text><text x="10" y="128" fill="var(--ink)" font-size="13" font-weight="700">DPO</text><rect x="80" y="100" width="180" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="170" y="120" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">선호 데이터</text><text x="170" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11">두 답 중 사람이 고른 쪽</text><line x1="260" y1="124" x2="277" y2="124" stroke="var(--teal)" stroke-width="2"/><polygon points="277,119 285,124 277,129" fill="var(--teal)"/><rect x="285" y="100" width="180" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="375" y="120" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">쌍으로 바로 학습</text><text x="375" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11">나은 답의 확률↑ 못한 답↓</text><line x1="465" y1="124" x2="482" y2="124" stroke="var(--teal)" stroke-width="2"/><polygon points="482,119 490,124 482,129" fill="var(--teal)"/><rect x="490" y="100" width="180" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="580" y="130" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">고친 모델</text><text x="580" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11"></text><text x="340" y="172" text-anchor="middle" fill="var(--ink-soft)" font-size="12">DPO는 보상 모델과 강화 학습을 거치지 않아 단계가 하나 줄어듭니다</text>
+<svg viewBox="0 0 680 184" role="img" aria-label="RLHF는 선호 데이터로 보상 모델을 학습한 뒤, 보상 모델의 점수가 높은 답이 나오도록 강화 학습해 모델을 고칩니다. DPO는 같은 선호 데이터로 기준 모델과 비교해 나은 답의 상대 확률이 높아지도록 바로 학습합니다.">
+<text x="10" y="42" fill="var(--ink)" font-size="13" font-weight="700">RLHF</text><rect x="80" y="14" width="130" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="145" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">선호 데이터</text><text x="145" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">두 답 중 사람이 고른 쪽</text><line x1="210" y1="38" x2="222" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="222,33 230,38 222,43" fill="var(--teal)"/><rect x="230" y="14" width="130" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="295" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">보상 모델 학습</text><text x="295" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">답에 점수를 매기는 모델</text><line x1="360" y1="38" x2="372" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="372,33 380,38 372,43" fill="var(--teal)"/><rect x="380" y="14" width="130" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="445" y="34" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">강화 학습</text><text x="445" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11">점수가 높은 답이 나오게</text><line x1="510" y1="38" x2="522" y2="38" stroke="var(--teal)" stroke-width="2"/><polygon points="522,33 530,38 522,43" fill="var(--teal)"/><rect x="530" y="14" width="130" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="595" y="44" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">고친 모델</text><text x="595" y="52" text-anchor="middle" fill="var(--ink-soft)" font-size="11"></text><text x="10" y="128" fill="var(--ink)" font-size="13" font-weight="700">DPO</text><rect x="80" y="100" width="180" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="170" y="120" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">선호 데이터</text><text x="170" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11">두 답 중 사람이 고른 쪽</text><line x1="260" y1="124" x2="277" y2="124" stroke="var(--teal)" stroke-width="2"/><polygon points="277,119 285,124 277,129" fill="var(--teal)"/><rect x="285" y="100" width="180" height="48" rx="6" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="375" y="120" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">쌍으로 바로 학습</text><text x="375" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11">나은 답의 상대 확률↑</text><line x1="465" y1="124" x2="482" y2="124" stroke="var(--teal)" stroke-width="2"/><polygon points="482,119 490,124 482,129" fill="var(--teal)"/><rect x="490" y="100" width="180" height="48" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="580" y="130" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">고친 모델</text><text x="580" y="138" text-anchor="middle" fill="var(--ink-soft)" font-size="11"></text><text x="340" y="172" text-anchor="middle" fill="var(--ink-soft)" font-size="12">DPO는 보상 모델과 강화 학습을 거치지 않아 단계가 하나 줄어듭니다</text>
 </svg>
 <figcaption>RLHF와 DPO는 같은 선호 데이터에서 출발하지만, DPO는 보상 모델 없이 모델을 바로 고칩니다.</figcaption>
 </figure>
@@ -739,7 +738,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <figcaption>thinking 모델이 출력하는 thinking 토큰도 1장의 과정대로 하나씩 생성되어 입력 끝에 붙습니다.</figcaption>
 </figure>
 
-<p>학습 방식이 공개된 예로, DeepSeek-R1은 정답을 기계적으로 확인할 수 있는 문제(수학의 답, 코드의 테스트)로 강화 학습해 이 행동을 익혔습니다. DeepSeek-AI(2025)는 정답과 형식만 확인해 보상을 준 모델(DeepSeek-R1-Zero)의 응답이 학습할수록 길어졌다고 보고했습니다.</p>
+<p>학습 방식이 공개된 예로, DeepSeek-R1은 정답을 기계적으로 확인할 수 있는 문제(수학의 답, 코드의 테스트)로 강화 학습해 이 행동을 익혔습니다. DeepSeek-R1은 강화 학습 앞뒤에 SFT 단계도 거쳤고, 다른 thinking 모델의 학습 방식이 이와 같다고 볼 근거는 없습니다. DeepSeek-AI(2025)는 정답과 형식만 확인해 보상을 준 모델(DeepSeek-R1-Zero)의 응답이 학습할수록 길어졌다고 보고했습니다.</p>
 <p>thinking 토큰은 단가가 높은 출력 토큰으로 계산됩니다(5장). 최신 Claude 모델은 기본 설정에서 thinking 내용을 보여 주지 않지만, 생성한 토큰은 요금과 시간에 들어갑니다(2026-11 확인). thinking의 양을 조절하는 <code>effort</code>는 5장에서 다룹니다.</p>
 <section class="box example" id="예제-2-4">
 <header><span class="box-no">예제 2-4</span><span class="box-title">thinking 토큰</span><span class="box-where">노트북 <code>02_모델은_어떻게_만들어지는가.ipynb</code>의 <code>예제 2-4</code></span></header>
@@ -880,6 +879,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'맞는 문장 </span><span class="si">{</span><span class="n">true_total</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">, 틀린 문장 </span><span class="si">{</span><span class="n">false_total</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> → 합이 낮은 쪽: </span><span class="si">{</span><span class="n">lower</span><span class="si">}</span><span class="s1"> (예측: </span><span class="si">{</span><span class="n">guess</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 <p>세 쌍 모두 맞는 문장의 합이 낮을 것으로 예측했지만, 웨이퍼 쌍("유리로")과 몰딩 쌍("절단하는")은 틀린 문장의 합이 더 낮았습니다. 이 모델에게는 "웨이퍼는 주로 유리로 만듭니다"도 글로서 자연스러운 이어짐이고, 어느 쪽이 사실인지는 손실에 드러나지 않았습니다. 사전 학습의 목표가 사실이 아니라 실제로 이어진 글이기 때문입니다. 반도체 칩 쌍은 맞는 문장의 합이 낮았으므로 모델이 사실과 어긋난 문장을 전혀 구분하지 못하는 것은 아니지만, 손실이 낮은 쪽이 늘 사실인 것은 아닙니다.</p>
 </details>
 </section>
@@ -887,12 +887,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p><strong>1.</strong> 베이스 모델에 "다이싱이란 무엇입니까?"를 넣었더니 비슷한 질문을 여러 줄 이어 썼습니다. 사전 학습의 목표로 이 행동을 설명해 보세요.</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>사전 학습은 글에서 실제로 이어진 다음 토큰을 맞히도록 학습합니다. 학습한 글에 FAQ 목록처럼 질문이 나열된 글이 있으면, 질문 다음에 다른 질문이 오는 이어짐도 그럴듯합니다. 베이스 모델은 "질문을 받으면 답한다"를 배운 적이 없고, 이 글이 이어질 법한 방향으로 쓴 것입니다.</p>
+<p>사전 학습은 글에서 실제로 이어진 다음 토큰을 맞히도록 학습합니다. 학습한 글에 FAQ 목록처럼 질문이 나열된 글이 있으면, 질문 다음에 다른 질문이 오는 이어짐도 그럴듯합니다. 베이스 모델은 "질문을 받으면 답한다"를 따로 학습하지 않았으므로, 답을 쓸 수도 있지만 이 입력에서는 질문이 나열된 글이 이어질 법한 방향으로 쓴 것입니다.</p>
 </details>
 <p><strong>2.</strong> 어떤 위치에서 모델이 실제 다음 토큰에 0.5의 확률을 주었고, 다른 위치에서는 0.05를 주었습니다. 두 위치의 손실은 각각 얼마이고, 학습은 이 값을 어떻게 바꾸려 합니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>-log 0.5 ≈ 0.69, -log 0.05 ≈ 3.00입니다(자연로그). 학습은 손실이 줄어들도록, 즉 실제 다음 토큰의 확률이 높아지도록 파라미터를 고칩니다. 손실이 큰 둘째 위치를 학습이 더 크게 고칩니다.</p>
+<p>-log 0.5 ≈ 0.69, -log 0.05 ≈ 3.00입니다(자연로그). 학습은 손실이 줄어들도록, 즉 실제 다음 토큰의 확률이 높아지도록 파라미터를 고칩니다. 다만 파라미터를 얼마나 고칠지는 이 두 손실 값만으로 정해지지 않습니다. 옵티마이저가 묶음 전체의 평균 손실에서 구한 기울기와 학습률로 정합니다.</p>
 </details>
 <p><strong>3.</strong> 다음 데이터는 각각 어느 학습 단계에 쓰입니까? (가) "질문: 와이어 본딩이란? 답: 칩과 리드를 금속선으로 잇는 공정입니다." (나) 한 질문에 대한 두 답과 "답 B가 낫다"는 표시 (다) 정답이 정해진 수학 문제 (라) 반도체 관련 웹 문서 수십억 건</p>
 <details class="answer">
@@ -902,7 +902,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p><strong>4.</strong> RLHF와 DPO는 같은 선호 데이터를 씁니다. 두 방법은 무엇이 다릅니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>RLHF는 선호 데이터로 보상 모델을 먼저 학습시키고, 모델이 생성한 답에 보상 모델이 점수를 매기게 해 강화 학습합니다. DPO는 보상 모델과 강화 학습 없이, 나은 답의 확률은 높이고 못한 답의 확률은 낮추도록 모델을 바로 학습시킵니다.</p>
+<p>RLHF는 선호 데이터로 보상 모델을 먼저 학습시키고, 모델이 생성한 답에 보상 모델이 점수를 매기게 해 강화 학습합니다. DPO는 보상 모델과 강화 학습 없이, 기준 모델과 비교해 나은 답의 로그 확률이 못한 답보다 더 많이 오르도록 모델을 바로 학습시킵니다.</p>
 </details>
 <p><strong>5.</strong> 지난달 개정된 사내 규정을 모델에게 물었더니 그럴듯한 개정 내용을 답했습니다. 이 답을 믿으면 안 되는 이유를 두 가지 이상 들어 보세요.</p>
 <details class="answer">
@@ -926,6 +926,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>Ouyang, L. 외 (2022). Training language models to follow instructions with human feedback. NeurIPS 2022.</li>
 <li>Rafailov, R. 외 (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. NeurIPS 2023.</li>
 <li>Kalai, A. T., Nachum, O., Vempala, S., Zhang, E. (2025). Why Language Models Hallucinate. arXiv:2509.04664.</li>
+<li>Carlini, N. 외 (2023). Quantifying Memorization Across Neural Language Models. ICLR 2023.</li>
 <li>DeepSeek-AI (2025). DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948.</li>
 <li>Anthropic. Claude 모델 개요(지식 기준일), Claude API 문서(thinking)(2026-11 확인).</li>
 </ul>

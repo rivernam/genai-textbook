@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -505,7 +506,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <div class="gist">
 <p>프롬프트와 RAG는 요청마다 보내는 입력을 바꾸고, 파인튜닝은 모델의 파라미터를 바꿉니다. 모델이 모르는 사실이 필요하면 RAG를, 프롬프트에 적어도 형식이나 판단 기준을 지키지 않으면 파인튜닝을 검토합니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="사전 학습을 마친 모델을 특정한 목적의 데이터로 추가로 학습시키는 것">파인튜닝</span>(fine-tuning)은 사전 학습을 마친 모델을 특정한 목적의 데이터로 더 학습시키는 것입니다. 방법은 2장의 SFT(supervised fine-tuning)와 같습니다. 입력과 모범 답의 쌍을 넣고, 모범 답에 높은 확률을 주도록 파라미터를 고칩니다. 모델 회사가 한 SFT와 다른 것은 데이터입니다. 모델 회사는 온갖 주제의 대화로 학습시키고, 파인튜닝은 우리 업무의 입력과 답으로 학습시킵니다.</p>
+<p><span class="term" tabindex="0" data-def="사전 학습을 마친 모델을 특정한 목적의 데이터로 추가로 학습시키는 것">파인튜닝</span>(fine-tuning)은 사전 학습을 마친 모델을 특정한 목적의 데이터로 더 학습시키는 것입니다. 이 장의 파인튜닝은 2장의 SFT(supervised fine-tuning)와 방법이 같습니다. 입력과 모범 답의 쌍을 넣고, 모범 답에 높은 확률을 주도록 파라미터를 고칩니다. 모델 회사가 한 SFT와 다른 것은 데이터입니다. 모델 회사는 온갖 주제의 대화로 학습시키고, 파인튜닝은 우리 업무의 입력과 답으로 학습시킵니다. 파인튜닝에는 다른 방법도 있습니다. 예를 들어 분야의 문서만으로 사전 학습과 같은 다음 토큰 예측을 이어서 학습시킬 수도 있습니다. 무엇을 학습시킬지(데이터와 목표)와 파라미터를 모두 고칠지 일부만 고칠지("전체 파인튜닝과 LoRA" 절)는 따로 정합니다.</p>
 <figure>
 <svg viewBox="0 0 680 222" role="img" aria-label="프롬프트와 RAG는 요청마다 보내는 입력(지시와 예시, 검색한 문서, 질문)에 들어가 모델에 전달됩니다. 파인튜닝은 학습 데이터로 모델의 파라미터를 고치므로, 학습한 뒤에는 그 모델로 보내는 모든 요청에 적용됩니다.">
 <rect x="10" y="14" width="236" height="150" rx="8" fill="none" stroke="var(--teal)" stroke-dasharray="6 4"/><text x="128" y="34" text-anchor="middle" fill="var(--teal)" font-size="12" font-weight="700">입력: 요청마다 보냄</text><rect x="24" y="46" width="208" height="30" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="128" y="66" text-anchor="middle" fill="var(--ink)" font-size="12">프롬프트: 지시와 예시</text><rect x="24" y="84" width="208" height="30" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="128" y="104" text-anchor="middle" fill="var(--ink)" font-size="12">RAG: 검색한 문서</text><rect x="24" y="122" width="208" height="30" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="128" y="142" text-anchor="middle" fill="var(--ink)" font-size="12">질문</text><line x1="250" y1="89" x2="290.0" y2="89.0" stroke="var(--teal)" stroke-width="2"/><polygon points="290.0,94.0 298,89 290.0,84.0" fill="var(--teal)"/><rect x="300" y="54" width="170" height="70" rx="8" fill="var(--teal-wash)" stroke="var(--teal)"/><text x="385" y="84" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">모델</text><text x="385" y="104" text-anchor="middle" fill="var(--ink-soft)" font-size="11">파라미터 약 4.9억 개</text><line x1="474" y1="89" x2="514.0" y2="89.0" stroke="var(--teal)" stroke-width="2"/><polygon points="514.0,94.0 522,89 514.0,84.0" fill="var(--teal)"/><rect x="524" y="66" width="146" height="46" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="597" y="94" text-anchor="middle" fill="var(--ink)" font-size="12">응답</text><rect x="300" y="170" width="170" height="40" rx="6" fill="var(--amber-wash)" stroke="var(--amber)"/><text x="385" y="195" text-anchor="middle" fill="var(--ink)" font-size="12">파인튜닝: 학습 데이터</text><line x1="385" y1="168" x2="385.0" y2="136.0" stroke="var(--amber)" stroke-width="2"/><polygon points="390.0,136.0 385,128 380.0,136.0" fill="var(--amber)"/><text x="396" y="152" fill="var(--amber)" font-size="12" font-weight="700">파라미터를 고침</text><text x="490" y="195" fill="var(--ink-soft)" font-size="12">학습한 뒤 모든 요청에 적용</text>
@@ -662,6 +663,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">학습하는 파라미터 </span><span class="si">{</span><span class="n">trainable</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">개 / 전체 </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">개 = </span><span class="si">{</span><span class="n">trainable</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s1">.2%</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p><code>q_proj</code> 하나에서는 r=8이 1.8%이지만 모델 전체로는 0.11%입니다. LoRA를 붙이지 않은 토큰 임베딩 행렬(토큰 ID마다 벡터를 하나씩 담은 행렬)과 다른 행렬이 파라미터의 대부분을 차지하기 때문입니다.</p>
 <h2 id="CPU에서-LoRA-학습하기">CPU에서 LoRA 학습하기</h2>
@@ -691,6 +693,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'알람'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">  학습 전: </span><span class="si">{</span><span class="n">old</span><span class="p">[:</span><span class="mi">45</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">  학습 후: </span><span class="si">{</span><span class="n">answer</span><span class="p">(</span><span class="n">lora_model</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">[</span><span class="s1">'알람'</span><span class="p">])</span><span class="si">}</span><span class="s2">  (정답 </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'표준'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>교재의 실행에서 3에포크는 약 6분 걸렸고, 에포크마다 평균 손실이 2.333, 0.229, 0.092로 줄었습니다. 학습 전에는 세 알람 모두 표준 형식과 무관한 문장으로 답했고, 학습 후에는 모두 "설비코드 | 분류 | 담당" 형식으로 답했습니다. 그러나 다이 본더 알람은 설비코드를 BD-06으로, 분류를 설비로 답해 틀렸습니다. 64건으로 형식은 익혔지만 약어와 분류 기준을 모두 익혔다고 할 수는 없습니다.</p>
 <h2 id="학습한-모델에서-점검할-것">학습한 모델에서 점검할 것</h2>
@@ -865,6 +868,7 @@ LoRA를 뗀 모델: 대한민국의 수도는 서울입니다.
               <span class="sa">f</span><span class="s1">'평가셋 </span><span class="si">{</span><span class="n">accuracy</span><span class="p">(</span><span class="n">gpu_lora</span><span class="p">,</span><span class="w"> </span><span class="n">eval_rows</span><span class="p">)</span><span class="si">:</span><span class="s1">.0%</span><span class="si">}</span><span class="s1"> (예측 </span><span class="si">{</span><span class="n">my_guess</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>

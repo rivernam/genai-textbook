@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -503,12 +504,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>예제는 가상 회사의 문서 120건(<code>data/corpus/</code>)을 씁니다. 장 노트북의 준비 코드는 8장 "RAG"와 같은 방법으로 문서를 절 단위 청크로 나누고 임베딩해, 8장과 같은 검색기(<code>searcher</code>)와 메타데이터 필터(<code>is_valid</code>)를 만듭니다. PC에서 1~2분이 걸립니다. 예제 10-1, 10-2, 10-3과 실습 10-1은 API(application programming interface)로 소형 모델을 호출하고, 예제 10-4와 실습 10-2는 API를 호출하지 않습니다. 모델의 응답은 실행할 때마다 교재와 다를 수 있습니다.</p>
 <h2 id="RAG가-답하기-어려운-질문">RAG가 답하기 어려운 질문</h2>
 <div class="gist">
-<p>RAG의 모델은 검색된 청크 k개만 봅니다. 답의 근거가 k개보다 많은 문서에 흩어져 있거나, 문서 전체를 세어야 답할 수 있는 질문이면 모델은 본 것만으로 답하므로 답이 빠지거나 틀립니다.</p>
+<p>질문 하나로 한 번 검색하는 RAG의 모델은 검색된 청크 k개만 봅니다. 답의 근거가 k개보다 많은 문서에 흩어져 있거나, 문서 전체를 세어야 답할 수 있는 질문이면 모델은 본 것만으로 답하므로 답이 빠지거나 틀립니다.</p>
 </div>
-<p>RAG에서 모델이 받는 것은 질문과, 질문의 임베딩과 가까운 청크 상위 k개(<code>top-k</code>)뿐입니다(7장, 8장). 검색은 청크마다 질문과의 유사도를 따로 계산해 순서를 매깁니다. 유사도는 "이 청크가 질문과 얼마나 비슷한가"를 나타낼 뿐, "답에 필요한 청크를 모두 모았는가"는 알려 주지 않습니다. 그래서 다음 세 종류의 질문에서 RAG가 약합니다.</p>
+<p>7장과 8장의 RAG처럼 질문 하나로 한 번 검색하면, 모델이 받는 것은 질문과, 질문의 임베딩과 가까운 청크 상위 k개(<code>top-k</code>)뿐입니다. 검색은 청크마다 질문과의 유사도를 따로 계산해 순서를 매깁니다. 유사도는 "이 청크가 질문과 얼마나 비슷한가"를 나타낼 뿐, "답에 필요한 청크를 모두 모았는가"는 알려 주지 않습니다. 그래서 다음 세 종류의 질문에서 RAG가 약합니다.</p>
 <ul>
 <li>집계 질문: "2026년 보고서 가운데 진행 중인 것은 몇 건인가"처럼 조건에 맞는 문서를 모두 세어야 하는 질문입니다. 정답 문서가 k개보다 많거나, 질문과 더 비슷한 다른 문서(보고서 작성 안내, 회의록)가 상위를 차지하면 정답 문서는 일부만 검색되거나 하나도 검색되지 않습니다.</li>
-<li><span class="term" tabindex="0" data-def="답하려면 사실 두 개 이상을 차례로 이어야 하는 질문. 예: A-01에서 난 불량 때문에 고친 문서를 관리하는 부서는?">멀티홉 질문</span>(multi-hop question): 답하려면 사실 두 개 이상을 차례로 이어야 하는 질문입니다. 예를 들어 "A-01에서 난 불량 때문에 고친 문서를 관리하는 부서는?"에 답하려면 불량 보고서, 그 보고서가 고친 문서, 그 문서의 관리 부서를 차례로 찾아야 합니다. 두 번째 사실을 찾는 데 필요한 문서 번호는 첫 번째 사실을 찾은 뒤에야 알 수 있으므로, 질문 하나로 한 번 검색해서는 뒤쪽 사실이 검색되지 않습니다.</li>
+<li><span class="term" tabindex="0" data-def="답하려면 사실 두 개 이상을 차례로 이어야 하는 질문. 예: A-01에서 난 불량 때문에 고친 문서를 관리하는 부서는?">멀티홉 질문</span>(multi-hop question): 답하려면 사실 두 개 이상을 차례로 이어야 하는 질문입니다. 예를 들어 "A-01에서 난 불량 때문에 고친 문서를 관리하는 부서는?"에 답하려면 불량 보고서, 그 보고서가 고친 문서, 그 문서의 관리 부서를 차례로 찾아야 합니다. 두 번째 사실을 찾는 데 필요한 문서 번호는 첫 번째 사실을 찾은 뒤에야 알 수 있으므로, 질문 하나로 한 번 검색해서는 뒤쪽 사실이 담긴 문서를 찾기 어렵습니다. 첫 검색 결과에서 문서 번호를 뽑아 그 번호로 다시 검색하면 이어 갈 수 있지만, 다음에 무엇을 검색할지 정하는 단계를 따로 만들어야 합니다.</li>
 <li>전체를 요약하는 질문: "올해 품질 이슈의 공통 원인은 무엇인가"처럼 문서 전체를 읽어야 하는 질문입니다. Edge 외(2024)는 이런 질문이 특정 내용을 찾는 검색이 아니라 문서 전체를 질문에 맞춰 요약하는 일이어서 일반 RAG로는 답하기 어렵다고 보고, GraphRAG를 제안했습니다("세 방식을 고르는 기준" 절).</li>
 </ul>
 <section class="box example" id="예제-10-1">
@@ -527,6 +528,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">정답: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ongoing</span><span class="p">)</span><span class="si">}</span><span class="s1">건 </span><span class="si">{</span><span class="n">ongoing</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>검색된 청크 5개는 회의록 4건과 보고서 작성 안내(EDU-008)에서 왔습니다. 진행 중인 보고서 5건의 청크는 하나도 없습니다. 질문의 임베딩과 가장 가까운 청크가 보고서 자체가 아니라, 품질 회의록과 보고서 쓰는 법을 설명한 안내였기 때문입니다. 진행 중인 보고서를 언급하는 청크는 MTG-20261116의 "논의" 절 하나이고, 여기에는 4건(018, 019, 020, 022)만 나옵니다. 그래서 모델이 근거에 있는 것만 답하면 많아야 4건을 들 수 있고, 회의록에 나오지 않은 QIR-2026-021은 알 수 없습니다. 모델의 답은 실행할 때마다 다를 수 있지만, 검색 결과는 임베딩 모델과 청크가 같으면 실행할 때마다 같습니다.</p>
 <figure>
@@ -548,7 +550,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <figcaption>질문과 가까운 청크 5개에는 진행 중인 보고서가 한 건도 들어 있지 않습니다(예제 10-1).</figcaption>
 </figure>
 
-<p>k를 늘리면 정답 문서가 더 많이 검색되지만, 몇 개면 충분한지는 질문마다 다르고 늘린 만큼 입력 토큰과 관련 없는 청크도 늘어납니다. 모델이 긴 입력 속의 여러 청크에서 조건에 맞는 것을 빠짐없이 세는 것도 보장되지 않습니다. 이 문제를 해결하는 방법은 질문이 오기 전에 문서를 정리해 두는 것입니다. 사람이 읽는 페이지로 정리하면 LLM Wiki가 되고, 프로그램이 따라갈 수 있는 관계로 정리하면 지식 그래프가 됩니다.</p>
+<p>k를 늘리면 정답 문서가 더 많이 검색되지만, 몇 개면 충분한지는 질문마다 다르고 늘린 만큼 입력 토큰과 관련 없는 청크도 늘어납니다. 모델이 긴 입력 속의 여러 청크에서 조건에 맞는 것을 빠짐없이 세는 것도 보장되지 않습니다. 세는 데 필요한 값(보고서의 진행 상태 등)이 문서 목록이나 데이터베이스의 열로 정리돼 있으면, 집계는 검색하지 않고 그 열을 세면 됩니다(SQL의 <code>COUNT</code>). 이 교재의 문서 목록(<code>corpus_목록.csv</code>)에는 진행 상태 열이 없어서, 예제 10-1의 정답은 보고서를 모두 열어 셌습니다. 이런 열이 없을 때 쓸 수 있는 방법은 질문이 오기 전에 문서를 정리해 두는 것입니다. 사람이 읽는 페이지로 정리하면 LLM Wiki가 되고, 프로그램이 따라갈 수 있는 관계로 정리하면 지식 그래프가 됩니다.</p>
 <h2 id="LLM-Wiki">LLM Wiki</h2>
 <div class="gist">
 <p>LLM Wiki는 문서가 들어올 때 LLM이 주제별 페이지를 쓰고 고쳐 두는 방식입니다. 여러 문서를 모으는 일을 질문 전에 해 두므로 경과나 요약을 묻는 질문에 강하지만, 정리가 틀리면 그 오류도 페이지에 남으므로 출처 표기와 사람의 검토를 규칙으로 둡니다.</p>
@@ -596,7 +598,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <li>갱신: 새 원본이 들어오면 그 원본과 관련된 페이지를 모두 찾아 고치고, <code>log.md</code>에 기록합니다. 한 번에 원본 하나씩 넣으면 무엇 때문에 어느 페이지가 바뀌었는지 <code>log.md</code>로 추적할 수 있습니다(실습 10-1).</li>
 <li>점검(lint): 페이지끼리 모순되는 주장, 끊긴 링크, 출처 없는 문장을 찾습니다. 출처 없는 문장처럼 형식으로 찾을 수 있는 것은 코드로 검사합니다.</li>
 </ul>
-<p>RAG와 달리, 여러 문서를 모아 경과를 정리하는 일은 빌드와 갱신 때 끝나 있습니다. 질문할 때 모델은 이미 모아 둔 페이지를 읽습니다. 그래서 "이 불량은 지금까지 어떻게 진행됐나" 같은 질문에는 검색이 어느 청크를 골랐는지와 관계없이, 경과를 모아 둔 페이지 하나를 읽고 답합니다.</p>
+<p>RAG와 달리, 여러 문서를 모아 경과를 정리하는 일은 빌드와 갱신 때 끝나 있습니다. 질문할 때 모델은 이미 모아 둔 페이지를 읽습니다. 그래서 "이 불량은 지금까지 어떻게 진행됐나" 같은 질문에는 검색이 어느 청크를 골랐는지와 관계없이, 경과를 모아 둔 페이지 하나를 읽고 답합니다. 다만 답의 품질은 그 페이지가 원본을 빠짐없이 바르게 정리했는지에 달려 있습니다.</p>
 <section class="box example" id="예제-10-2">
 <header><span class="box-no">예제 10-2</span><span class="box-title">위키 페이지 만들기</span><span class="box-where">노트북 <code>10_지식을_구조화하는_다른_방법.ipynb</code>의 <code>예제 10-2</code></span></header>
 <p>"QX48 와이어 스윕"을 다룬 원본 4건(보고서 두 건, 공지, 작업 표준)으로 위키 페이지 하나를 빌드합니다. 시스템 프롬프트에는 준비 코드의 위키 규칙(<code>WIKI_RULES</code>)을 넣습니다. 경과가 시간 순서로 모였는지, 문장마다 출처가 붙었는지, 원본끼리 값이 다른 곳에 [검토 필요]가 붙었는지 봅니다. 이 셀은 API를 1번 호출합니다.</p>
@@ -748,7 +750,7 @@ QX48은 몰딩 후 X선 검사에서 와이어 스윕 비율이 기준(5% 이하
 <p>문서에서 트리플을 뽑는 일은 LLM에 맡길 수 있습니다. 온톨로지를 프롬프트에 넣고, 출력 형식은 JSON(JavaScript Object Notation) 스키마로 정합니다(6장 "구조화 출력"). 관계 이름을 enum으로 적으면 제약 디코딩이 온톨로지에 없는 관계 이름을 만들지 못하게 합니다(서버가 <code>json_schema</code> 방식을 지원할 때. 6장). 대상의 이름이 규칙대로인지, 원본에 실제로 있는 사실인지는 스키마가 보장하지 않으므로, 사람이 정한 정답 트리플과 비교해 확인합니다.</p>
 <section class="box example" id="예제-10-3">
 <header><span class="box-no">예제 10-3</span><span class="box-title">온톨로지로 트리플 뽑기</span><span class="box-where">노트북 <code>10_지식을_구조화하는_다른_방법.ipynb</code>의 <code>예제 10-3</code></span></header>
-<p>품질 이슈 보고서 18건에서 준비 코드의 온톨로지(<code>ONTOLOGY</code>)에 맞는 트리플을 뽑습니다. 관계별로 몇 개가 나왔는지, 사람이 원본을 읽고 정한 정답 트리플(<code>ANSWER_TRIPLES</code>)과 몇 개가 같은지 봅니다. <code>extract_triples()</code>는 준비 셀의 함수로, 보고서마다 온톨로지와 원본을 넣은 프롬프트를 스키마(<code>TRIPLE_SCHEMA</code>)와 함께 소형 모델에 보내고, 실패한 보고서는 사유와 함께 <code>failed</code>로 돌려줍니다. 이 셀은 API를 18번 호출합니다.</p>
+<p>품질 이슈 보고서 18건에서 준비 코드의 온톨로지(<code>ONTOLOGY</code>)에 맞는 트리플을 뽑습니다. 관계별로 몇 개가 나왔는지, 사람이 원본을 읽고 정한 정답 트리플(<code>ANSWER_TRIPLES</code>)과 몇 개가 같은지 봅니다. <code>extract_triples()</code>는 준비 셀의 함수로, 보고서마다 온톨로지와 원본을 넣은 프롬프트를 스키마(<code>TRIPLE_SCHEMA</code>)와 함께 소형 모델에 보내고, 실패한 보고서는 사유와 함께 <code>failed</code>로 돌려줍니다. 같은 트리플이 여러 번 나오면 하나만 남깁니다. 남기면 예제 10-4에서 같은 보고서를 두 번 세기 때문입니다. 이 셀은 API를 18번 호출합니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">ONTOLOGY</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s1">'</span><span class="se">\n\n</span><span class="s1">'</span><span class="p">)</span>
 <span class="n">reports</span> <span class="o">=</span> <span class="p">[</span><span class="n">doc_id</span> <span class="k">for</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">CATALOG</span> <span class="k">if</span> <span class="n">doc_id</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'QIR'</span><span class="p">)]</span>         <span class="c1"># 품질 이슈 보고서 18건</span>
 <span class="n">triples</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">extract_triples</span><span class="p">(</span><span class="n">reports</span><span class="p">)</span>                                  <span class="c1"># failed: 뽑지 못한 보고서와 사유</span>
@@ -759,6 +761,7 @@ QX48은 몰딩 후 X선 검사에서 와이어 스윕 비율이 기준(5% 이하
 <span class="nb">print</span><span class="p">(</span><span class="s1">'정답에 없는 트리플:'</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">triples</span><span class="p">)</span> <span class="o">-</span> <span class="n">ANSWER_TRIPLES</span><span class="p">))</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>관계 이름은 스키마의 enum에 적은 다섯 가지만 나왔습니다. 교재의 실행에서는 뽑은 트리플 87개가 정답 트리플 87개와 모두 같았습니다. 관련 설비가 "해당 없음(입고 자재)"인 QIR-2026-022에서는 발생 설비 트리플을 만들지 않았고, 설비 두 대가 적힌 QIR-2026-019에서는 두 개를 만들었습니다. 이 보고서들은 개요 표와 현상, 원인, 조치 절을 갖춘 같은 양식이어서 추출하기 쉬운 조건이었습니다. 양식이 없는 회의록이나 메일에서 뽑으면 이름이 어긋나거나 원본에 없는 관계가 섞일 수 있으므로, 이렇게 표본의 정답과 비교하는 단계를 둡니다.</p>
 <h3 id="관계를-따라가는-질문">관계를 따라가는 질문</h3>
@@ -860,7 +863,7 @@ A-01 → QIR-2026-016 → SOP-BA-001 → ['조립기술팀']
 <ol>
 <li>답이 한두 문서에 적혀 있으면 RAG로 충분합니다. 이미 RAG가 있다면 9장의 평가로 검색과 생성 가운데 어디서 틀리는지 먼저 찾습니다.</li>
 <li>답하려면 여러 문서의 경과를 모아 읽어야 하면 LLM Wiki를 더합니다. 원본이 100건 안팎이면 <code>index.md</code>만으로 페이지를 찾을 수 있습니다.</li>
-<li>같은 종류의 집계나 관계 질문이 반복되면 그 질문에 필요한 개체와 관계만 온톨로지로 정하고 지식 그래프를 만듭니다.</li>
+<li>세는 데 필요한 값이 이미 문서 목록이나 데이터베이스의 열에 있으면 그 열로 집계합니다. 그런 열이 없고 같은 종류의 집계나 관계 질문이 반복되면 그 질문에 필요한 개체와 관계만 온톨로지로 정하고 지식 그래프를 만듭니다.</li>
 </ol>
 <p>셋은 서로를 대신하지 않고 함께 쓰입니다. 위키 페이지를 RAG의 검색 대상에 넣으면, 여러 문서를 모은 페이지가 청크 하나로 검색됩니다. 지식 그래프에는 RAG가 답하기 어려운 질문만 맡기고, 그래프가 돌려준 문서 번호로 원문 청크를 찾아 답에 근거로 붙일 수 있습니다. <span class="term" tabindex="0" data-def="문서에서 LLM으로 지식 그래프를 뽑고, 서로 많이 이어진 개체 묶음마다 요약을 미리 만들어 두었다가 질문에 답할 때 쓰는 RAG 방식. Edge 외(2024)가 발표했다">GraphRAG</span>(Edge 외, 2024)는 지식 그래프와 미리 써 두는 요약을 하나로 묶은 예입니다. LLM으로 문서에서 개체와 관계를 뽑아 그래프를 만들고, 서로 많이 이어진 개체 묶음(커뮤니티, community)마다 요약을 미리 써 둡니다. 문서 전체를 묻는 질문에는 각 묶음의 요약으로 부분 답을 만든 뒤 하나로 합칩니다. 저자들은 이 방식이 전체를 요약하는 질문에서 일반 RAG보다 답이 포괄적이고 다양했다고 보고했습니다.</p>
 <h2 id="개념-확인-실습">개념 확인 실습</h2>

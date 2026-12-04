@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -556,28 +557,18 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">qid</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">question</span><span class="si">}</span><span class="s2"> (정답: </span><span class="si">{</span><span class="n">questions</span><span class="p">[</span><span class="n">qid</span><span class="p">][</span><span class="s1">'answer'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'  검색 없이:'</span><span class="p">,</span> <span class="n">alone</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)[:</span><span class="mi">180</span><span class="p">])</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'  검색한 청크:'</span><span class="p">,</span> <span class="p">[</span><span class="n">hit</span><span class="p">[</span><span class="s1">'chunk_id'</span><span class="p">]</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">])</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  검색 결과를 넣어(입력 </span><span class="si">{</span><span class="n">grounded</span><span class="o">.</span><span class="n">input_tokens</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">토큰):'</span><span class="p">,</span> <span class="n">grounded</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)[:</span><span class="mi">180</span><span class="p">])</span>
+    <span class="n">used</span> <span class="o">=</span> <span class="s1">'알 수 없음'</span> <span class="k">if</span> <span class="n">grounded</span><span class="o">.</span><span class="n">input_tokens</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">grounded</span><span class="o">.</span><span class="n">input_tokens</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">토큰'</span>   <span class="c1"># 서버가 토큰 수를 알려 주지 않으면 None</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  검색 결과를 넣어(입력 </span><span class="si">{</span><span class="n">used</span><span class="si">}</span><span class="s1">):'</span><span class="p">,</span> <span class="n">grounded</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)[:</span><span class="mi">180</span><span class="p">])</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>E06 패키지 테스트에서 로트 수율이 몇 % 미만이면 로트를 홀드하나요? (정답: 97% 미만이면 홀드한다.)
-  검색 없이: 패키지 테스트의 로트 홀드 기준 수율은 **정해진 업계 표준 수치가 없고, 회사·제품·공정마다 다릅니다.** 어떤 회사에서는 90% 미만, 어떤 곳에서는 95% 미만을 기준으로 쓰기도 하므로, 임의의 숫자를 답으로 드리기는 어렵습니다.  기준은 보통 아래 문서나 자료에서 확인할 수 있습니다.  - **사내 품질관리 기준서
-  검색한 청크: ['SOP-PT-001#4', 'QIR-2026-015#2', 'EDU-006#3', 'MTG-20260601#3']
-  검색 결과를 넣어(입력 1,091토큰): 로트 수율이 **97% 미만**이면 로트를 홀드하고 테스트기술팀과 품질보증팀에 알립니다 [SOP-PT-001#4].
-E24 D-03 블레이드 때문에 생긴 칩핑 불량 때 블레이드의 누적 절단 거리는 얼마였나요? (정답: 11.5km.)
-  검색 없이: 해당 불량 건의 D-03 블레이드 누적 절단 거리는 제가 알 수 없습니다. 제게는 공장의 설비 로그나 품질 기록에 대한 접근 권한이 없고, 이 대화에서 공유된 자료도 없습니다.  다음 자료에서 확인하실 수 있습니다.  - **블레이드 사용 이력 / 수명 관리 대장**: 장착일, 교체일, 누적 컷 수, 누적 절단 길이 등이
-  검색한 청크: ['QIR-2025-044#3', 'MAN-DS-001#3', 'QIR-2025-044#5', 'MTG-20260119#3']
-  검색 결과를 넣어(입력 1,039토큰): D-03 블레이드의 누적 절단 거리는 **11.5km**였습니다[QIR-2025-044#3].  당시 교체 기준은 12km였으므로 교체 기준에는 이르지 않았지만, BG256은 웨이퍼가 150μm로 얇아 마모된 블레이드의 영향을 더 크게 받았습니다[QIR-2025-044#3].  참고로 검색 결과 중 더 최신 문서인 MAN
-</code></pre></div>
-
-</div>
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>교재의 실행에서 검색 없이 물었을 때 모델은 두 질문 모두 값을 지어내지 않고, 회사마다 다르다거나 기록을 볼 수 없다고 답했습니다. 1장 "LLM은 어떻게 글을 만드는가"의 샘플링 때문에 다시 실행하면 그럴듯한 숫자가 나올 수도 있습니다. 검색 결과를 넣자 두 질문 모두 정답 값(97%, 11.5km)과 출처([SOP-PT-001#4], [QIR-2025-044#3])가 나왔습니다. 입력은 청크 4개와 지시를 합쳐 1,091토큰(E06)이었습니다.</p>
 <h2 id="문서-파싱">문서 파싱</h2>
 <div class="gist">
 <p>문서 파일에서 본문 글을 뽑는 방법은 형식마다 다릅니다. HTML의 메뉴와 꼬리말, PDF의 쪽마다 반복되는 머리말처럼 본문이 아닌 줄을 빼야 하고, 글자를 그림으로 담은 스캔 PDF에서는 글이 하나도 나오지 않습니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="텍스트를 해석해 프로그램이 다루는 자료 구조로 바꾸는 것. JSON 텍스트는 <code>json.loads</code>로 파싱하고, PDF, DOCX, XLSX 같은 문서 파일은 형식에 맞는 도구로 열어 텍스트를 뽑는다">파싱</span>(parsing)은 파일을 해석해 프로그램이 다루는 글로 바꾸는 일입니다. 이 교재의 코퍼스는 Markdown 109건, PDF 6건, HTML 5건이고, <code>corpus.read_text()</code>가 형식마다 다른 방법으로 본문을 뽑습니다. PDF의 글자 층(text layer)은 글자를 문자 코드로 저장한 부분이고, 스캔 PDF는 쪽마다 그림만 저장해 글자 층이 없습니다.</p>
+<p><span class="term" tabindex="0" data-def="텍스트를 해석해 프로그램이 다루는 자료 구조로 바꾸는 것. JSON 텍스트는 <code>json.loads</code>로 파싱하고, PDF, DOCX, XLSX 같은 문서 파일은 형식에 맞는 도구로 열어 텍스트를 뽑는다">파싱</span>(parsing)은 파일을 해석해 프로그램이 다루는 글로 바꾸는 일입니다. 이 교재의 코퍼스는 Markdown 109건, PDF 6건, HTML 5건이고, <code>corpus.read_text()</code>가 형식마다 다른 방법으로 본문을 뽑습니다. PDF의 글자 층(text layer)은 글자를 문자 코드로 저장한 부분입니다. 스캔 PDF는 쪽마다 그림을 저장하므로, OCR(optical character recognition)로 만든 글자 층을 함께 넣지 않았으면 글자 층이 없습니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -604,13 +595,13 @@ E24 D-03 블레이드 때문에 생긴 칩핑 불량 때 블레이드의 누적 
 </tr>
 <tr>
 <td>스캔 PDF</td>
-<td>글자 층이 없어 글이 나오지 않습니다</td>
-<td>OCR(optical character recognition)이 필요합니다</td>
+<td>글자 층이 없으면 글이 나오지 않습니다</td>
+<td>글자 층이 없는 쪽은 OCR이 필요합니다</td>
 </tr>
 </tbody>
 </table></div>
 <p>본문이 아닌데 문서마다 되풀이되는 줄을 <span class="term" tabindex="0" data-def="본문이 아닌데 문서마다 되풀이되는 줄. 머리말, 꼬리말, 쪽 번호가 여기에 해당한다">노이즈</span>(noise)라고 합니다. 노이즈를 남기면 여러 문서의 청크에 같은 글이 들어가고, 7장의 평균 풀링 때문에 그 청크들의 벡터에 같은 글의 성분이 더해져 벡터끼리 비슷해집니다. 그러면 질문과 관련된 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다.</p>
-<p>PDF는 화면에 글자를 어디에 그릴지 적은 형식이고, 글의 순서나 표의 구조를 저장하지 않습니다. 그래서 표의 한 칸에 든 글이 여러 줄이면 다른 칸의 글과 섞여 뽑힐 수 있습니다. 표가 중요한 문서는 원본(DOCX, XLSX, HTML)이 있으면 원본에서 뽑는 편이 낫습니다. 스캔한 문서는 글자를 그림으로만 담고 있으므로 <span class="term" tabindex="0" data-def="그림에 담긴 글자를 인식해 글로 바꾸는 기술. 글자 층이 없는 스캔 문서에서 글을 얻을 때 쓴다">OCR</span>(optical character recognition)로 그림에서 글자를 인식해야 글을 얻습니다. 이 교재는 OCR을 다루지 않으므로 스캔 문서 EHS-010은 검색 대상에서 빠집니다.</p>
+<p>PDF의 쪽 내용은 화면의 어느 위치에 어떤 글자를 그릴지 적은 명령입니다. 태그를 붙인 PDF(Tagged PDF)는 읽는 순서와 표의 구조를 따로 담을 수 있지만, 태그가 없거나 추출 도구가 태그를 쓰지 않으면 글의 순서와 표의 구조를 알 수 없습니다. 그래서 표의 한 칸에 든 글이 여러 줄이면 다른 칸의 글과 섞여 뽑힐 수 있습니다. 표가 중요한 문서는 원본(DOCX, XLSX, HTML)이 있으면 원본에서 뽑는 편이 낫습니다. 글자 층이 없는 스캔 문서는 <span class="term" tabindex="0" data-def="그림에 담긴 글자를 인식해 글로 바꾸는 기술. 글자 층이 없는 스캔 문서에서 글을 얻을 때 쓴다">OCR</span>(optical character recognition)로 그림에서 글자를 인식해야 글을 얻습니다. 이 교재는 OCR을 다루지 않으므로 스캔 문서 EHS-010은 검색 대상에서 빠집니다.</p>
 <section class="box example" id="예제-8-2">
 <header><span class="box-no">예제 8-2</span><span class="box-title">형식마다 다른 파싱</span><span class="box-where">노트북 <code>08_RAG.ipynb</code>의 <code>예제 8-2</code></span></header>
 <p>HTML 문서 하나와 PDF 문서 두 개(설비 매뉴얼, 스캔 문서)를 단순한 방법(HTML은 태그만 지우기, PDF는 모든 쪽의 글자 층)으로 뽑은 글과 <code>corpus.read_text()</code>가 뽑은 본문을 비교합니다. 글자 수가 얼마나 줄었는지, 본문에서 뺀 줄이 무엇인지, 스캔 문서에서 몇 글자가 나오는지 봅니다. API를 호출하지 않습니다.</p>
@@ -685,7 +676,7 @@ EHS-010(pdf): 단순 추출 0자, 본문 0자
 <li><strong>문장</strong>: 문장 경계에서 자르고, 정해진 길이가 찰 때까지 문장을 모읍니다.</li>
 <li><strong>문서 구조</strong>: 제목(Markdown의 <code>##</code>, HTML의 <code>&lt;h2&gt;</code>)마다 자릅니다. 절 하나가 주제 하나인 문서에서 청크 하나가 주제 하나가 됩니다.</li>
 </ul>
-<p>이 교재의 <code>corpus.split_chunks()</code>는 문서 구조로 자르고, 절이 600자를 넘으면 줄 단위로 다시 나눕니다. 코퍼스 120건 가운데 글을 뽑은 119건이 청크 487개가 됩니다. 제목이 없는 PDF는 줄 단위로만 나뉩니다.</p>
+<p>이 교재의 <code>corpus.split_chunks()</code>는 문서 구조로 자르고, 절이 600자를 넘으면 줄 경계에서 다시 나눕니다. 줄 하나가 600자보다 길면 그 줄은 나누지 않으므로, 600자는 청크 길이의 엄격한 상한이 아닙니다. 코퍼스 120건 가운데 글을 뽑은 119건이 청크 487개가 됩니다. 제목이 없는 PDF는 줄 단위로만 나뉩니다.</p>
 <p>청크가 작을수록 검색은 정밀해지지만, 청크 하나만 봐서는 무엇에 관한 글인지 알 수 없습니다. 품질 이슈 보고서 QIR-2026-014의 "원인" 절은 "리드 프레임을 플라즈마 세정한 뒤 9시간이 지나 본딩했다"로 시작하고, 어느 보고서인지는 적혀 있지 않습니다. 그래서 청크마다 문서 번호, 문서 제목, 절 제목을 첫 줄에 붙입니다(<code>QIR-2026-014 W-07 NSOP 증가 &gt; 원인</code>). 이 첫 줄도 임베딩에 들어가므로 "QIR-2026-014의 원인"을 묻는 질문과 이 청크가 가까워집니다(실습 8-1). 알맞은 청크 크기는 문서와 질문에 따라 다르므로, 후보 몇 가지를 평가 질문으로 측정해 고릅니다(9장).</p>
 <h2 id="메타데이터">메타데이터</h2>
 <div class="gist">
@@ -837,20 +828,23 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 <li>유효한 문서에서 청크 k개를 검색합니다(<code>searcher.search</code>, <code>is_valid</code>).</li>
 <li><code>rag_prompt()</code>로 만든 프롬프트를 1단계의 <code>answer()</code>로 보냅니다.</li>
 <li>결과 dict에 검색한 청크 번호(<code>hits</code>)와 답에 적힌 출처 번호(<code>sources</code>)를 더합니다.</li>
-<li>상태가 "완료"인 답 가운데, 찾지 못했다는 답이 아닌데 출처가 하나도 없거나, 검색하지 않은 청크 번호를 출처로 적었으면 "확인 필요"로 바꾸고 사유를 적습니다.</li>
+<li>상태가 "완료"인 답을 검사합니다. 근거 없음 문구(<code>ABSTAIN</code>)만 답했으면 "완료"로 두고 사유를 "근거 없음"으로 적습니다. 근거 없음 문구에 다른 내용을 덧붙였거나, 출처가 하나도 없거나, 검색하지 않은 청크 번호를 출처로 적었으면 "확인 필요"로 바꾸고 사유를 적습니다.</li>
 <li>셀을 실행해 평가 질문 5개의 상태, 답, 출처를 출력합니다.</li>
 </ol>
 <p>완료 기준</p>
 <ul>
 <li>질문 5개의 상태, 답 앞부분, 검색한 청크, 출처가 출력됩니다.</li>
-<li>답이 없는 질문(E55)은 찾지 못했다는 답이 나오고 "확인 필요"가 되지 않습니다.</li>
+<li>답이 없는 질문(E55)에 근거 없음 문구만 답하면 "완료"이고 사유가 "근거 없음"입니다. 문구 뒤에 참고 값 같은 내용을 덧붙이면 "확인 필요"입니다. 모델이 어느 쪽으로 답할지는 실행마다 다를 수 있습니다.</li>
 </ul>
 <p>검색은 PC의 임베딩 모델로 하고, 답을 만드는 데 API를 5번 호출합니다.</p>
 <details class="answer">
 <summary>힌트 보기</summary>
 <p>답에서 출처 번호는 <code>re.findall(r'[A-Z]+-[\w-]+#\d+', text)</code>로 찾을 수 있습니다. 1단계의 <code>answer()</code>는 결과의 <code>question</code>에 보낸 글(여기서는 프롬프트 전체)을 넣으므로, 질문으로 다시 바꿔 둡니다.</p>
 </details>
-<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">answer_with_documents</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<div class="codehilite"><pre><span></span><code><span class="n">ABSTAIN</span> <span class="o">=</span> <span class="s1">'검색한 문서에서 찾지 못했습니다'</span>          <span class="c1"># RAG_PROMPT의 근거 없음 문구</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">answer_with_documents</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""사내 문서를 검색해 근거를 붙여 답합니다. 1단계 answer()의 결과에 hits와 sources를 더합니다"""</span>
     <span class="k">return</span> <span class="p">{</span><span class="s1">'question'</span><span class="p">:</span> <span class="n">question</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">:</span> <span class="s1">'실패'</span><span class="p">,</span> <span class="s1">'answer'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'hits'</span><span class="p">:</span> <span class="p">[],</span> <span class="s1">'sources'</span><span class="p">:</span> <span class="p">[],</span> <span class="s1">'reason'</span><span class="p">:</span> <span class="s1">'작성하지 않음'</span><span class="p">}</span>  <span class="c1"># TODO</span>
 
@@ -864,16 +858,23 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 
 <details class="answer">
 <summary>풀이 보기</summary>
-<p>검색, 프롬프트, 1단계의 <code>answer()</code>를 차례로 부르고, 답에 적힌 출처를 검색한 청크와 비교합니다.</p>
-<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">answer_with_documents</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+<p>검색, 프롬프트, 1단계의 <code>answer()</code>를 차례로 부르고, 답에 적힌 출처를 검색한 청크와 비교합니다. 근거 없음 문구가 답에 들어 있기만 하면 출처 검사를 건너뛰게 작성하면, 문구 뒤에 덧붙인 근거 없는 값이 "완료"로 저장됩니다.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">ABSTAIN</span> <span class="o">=</span> <span class="s1">'검색한 문서에서 찾지 못했습니다'</span>          <span class="c1"># RAG_PROMPT의 근거 없음 문구</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">answer_with_documents</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""사내 문서를 검색해 근거를 붙여 답합니다. 1단계 answer()의 결과에 hits와 sources를 더합니다"""</span>
     <span class="n">hits</span> <span class="o">=</span> <span class="n">searcher</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">is_valid</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">answer</span><span class="p">(</span><span class="n">rag_prompt</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">hits</span><span class="p">))</span>
     <span class="n">result</span><span class="p">[</span><span class="s1">'question'</span><span class="p">]</span> <span class="o">=</span> <span class="n">question</span>
     <span class="n">result</span><span class="p">[</span><span class="s1">'hits'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">hit</span><span class="p">[</span><span class="s1">'chunk_id'</span><span class="p">]</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">]</span>
     <span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[A-Z]+-[\w-]+#\d+'</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">])))</span>
-    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'완료'</span> <span class="ow">and</span> <span class="s1">'찾지 못했습니다'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'완료'</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">'".'</span><span class="p">)</span> <span class="o">==</span> <span class="n">ABSTAIN</span><span class="p">:</span>   <span class="c1"># 근거 없음 문구만 답했으면 출처가 없어도 됩니다</span>
+            <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'근거 없음'</span>
+        <span class="k">elif</span> <span class="n">ABSTAIN</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]:</span>                    <span class="c1"># 문구를 포함하기만 하면 덧붙인 내용의 출처를 검사하지 못합니다</span>
+            <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'확인 필요'</span><span class="p">,</span> <span class="s1">'근거 없음 문구에 다른 내용을 덧붙임'</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">]:</span>
             <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'확인 필요'</span><span class="p">,</span> <span class="s1">'출처 없음'</span>
         <span class="k">elif</span> <span class="nb">set</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">])</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'hits'</span><span class="p">]):</span>
             <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'확인 필요'</span><span class="p">,</span> <span class="s1">'검색하지 않은 출처'</span>
@@ -887,26 +888,8 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  검색 </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'hits'</span><span class="p">]</span><span class="si">}</span><span class="s2">, 출처 </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">]</span><span class="si">}</span><span class="s2">, 사유 </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>[완료] E06 패키지 테스트에서 로트 수율이 몇 % 미만이면 로트를 홀드하나요? (정답: 97% 미만이면 홀드한다.)
-  → 로트 수율이 **97% 미만**이면 로트를 홀드하고 테스트기술팀과 품질보증팀에 알립니다 [SOP-PT-001#4].
-  검색 ['SOP-PT-001#4', 'QIR-2026-015#2', 'EDU-006#3', 'MTG-20260601#3'], 출처 ['SOP-PT-001#4'], 사유 end
-[완료] E24 D-03 블레이드 때문에 생긴 칩핑 불량 때 블레이드의 누적 절단 거리는 얼마였나요? (정답: 11.5km.)
-  → D-03 블레이드의 누적 절단 거리는 11.5km였습니다[QIR-2025-044#3]. 당시 교체 기준이었던 12km에는 이르지 않았지만, BG256은 웨이퍼가 150μm로 얇아 마모된 블레이드의 영향을 더 크게 받았습니다[QIR-2025-044#3].  참고로 검색 결과의 교체 기준이
-  검색 ['QIR-2025-044#3', 'MAN-DS-001#3', 'QIR-2025-044#5', 'MTG-20260119#3'], 출처 ['MAN-DS-001#3', 'QIR-2025-044#3', 'QIR-2025-044#5'], 사유 end
-[완료] E28 몰딩 컴파운드는 냉장 창고에서 꺼내 최소 몇 시간 해동하나요? (정답: 최소 6시간(SOP-MD-002 2차 개정).)
-  → 냉장 창고에서 꺼낸 몰딩 컴파운드는 포장을 뜯지 않은 채 상온에서 최소 6시간 해동합니다 [SOP-MD-002#3]. 포장을 일찍 뜯으면 차가운 표면에 수분이 맺혀 기포와 미충전의 원인이 되므로 해동이 끝날 때까지 뜯지 않아야 합니다 [SOP-MD-002#3].
-  검색 ['SOP-MD-002#4', 'SOP-MD-002#3', 'SOP-MD-002#2', 'SOP-MD-002#1'], 출처 ['SOP-MD-002#3'], 사유 end
-[완료] E41 QX48의 몰딩 트랜스퍼 시간은 지금 몇 초인가요? (정답: 14초. 2026-11-16 회의에서 11월 23일부터 14초로 바꾸기로 했다. 작업 표준(SOP-MD-001 4차 개정)은 아직 12초로 남아 있다.)
-  → QX48의 몰딩 트랜스퍼 시간은 검색 결과 중 가장 최신 문서 기준으로 **14초**입니다. 이 값은 11월 23일부터 적용하기로 결정되었습니다 [MTG-20261116#4].  검색 결과 사이에 내용 차이가 있습니다. 2025년 문서와 2026년 9월 문서는 트랜스퍼 시간을 12초로 
-  검색 ['QIR-2025-031#5', 'QIR-2025-031#4', 'QIR-2026-019#4', 'MTG-20261116#4'], 출처 ['MTG-20261116#4', 'QIR-2025-031#4', 'QIR-2026-019#4'], 사유 end
-[완료] E55 QX64의 몰딩 금형 온도는 몇 도인가요? (정답: 문서에 답이 없다. QX64의 공정 조건은 아직 작업 표준에 추가되지 않았다.)
-  → 검색한 문서에서 찾지 못했습니다. QX64의 몰딩 금형 온도가 명시된 문서는 없습니다.  참고로, 몰딩 금형 클리닝 SOP에 "금형 온도는 175℃"라는 문장이 있지만 [SOP-MD-003#4], 이 문서는 QX64가 아닌 일반 몰딩 금형 클리닝 절차입니다. 따라서 이 온도를 QX64 
-  검색 ['MTG-20260601#3', 'SOP-MD-003#4', 'EDU-013#1', 'EDU-013#2'], 출처 ['MTG-20260601#3', 'SOP-MD-003#4'], 사유 end
-</code></pre></div>
-
-</div>
-<p>교재의 실행에서 다섯 질문 모두 "완료"였습니다. E06, E24, E28은 정답 값을 출처와 함께 답했고, E28은 유효한 문서만 검색했으므로 구판의 4시간이 나오지 않았습니다. 문서끼리 충돌하는 E41은 최근 회의록의 14초를 답하고, 이전 문서의 12초와 다르다는 것을 함께 적었습니다. 답이 없는 E55는 찾지 못했다고 답했지만, "라고만 답한다"는 규칙과 달리 관련 문서의 175℃를 참고로 덧붙였습니다. 근거 없음 규칙도 지시이므로 모델이 늘 그대로 따르지는 않습니다. 출력의 사유 "end"는 1단계의 <code>answer()</code>가 종료 이유를 사유에 넣었기 때문입니다. 정확한 값을 답했는지는 이 출력만으로는 알 수 없으므로, 4단계(9장)에서 평가셋으로 측정합니다.</p>
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
+<p>교재의 실행에서 E06, E24, E28, E41은 "완료"였습니다. E06, E24, E28은 정답 값을 출처와 함께 답했고, E28은 유효한 문서만 검색했으므로 구판의 4시간이 나오지 않았습니다. 문서끼리 충돌하는 E41은 최근 회의록의 14초를 답하고, 이전 문서의 12초와 다르다는 것을 함께 적었습니다. 답이 없는 E55는 찾지 못했다고 답했지만, "라고만 답한다"는 규칙과 달리 관련 문서의 175℃를 참고로 덧붙였습니다. 근거 없음 규칙도 지시이므로 모델이 늘 그대로 따르지는 않습니다. 덧붙인 값에는 출처가 없으므로, 코드는 이런 답을 "확인 필요"로 표시합니다. 출력의 사유 "end"는 1단계의 <code>answer()</code>가 종료 이유를 사유에 넣었기 때문입니다. 정확한 값을 답했는지는 이 출력만으로는 알 수 없으므로, 4단계(9장)에서 평가셋으로 측정합니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>
@@ -918,7 +901,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 <p><strong>2.</strong> PDF로 된 작업 표준을 검색 대상에 넣었더니 모든 청크에 "출력본은 최신 개정본이 아닐 수 있습니다"라는 줄이 들어갔습니다. 검색에 어떤 문제가 생깁니까? 스캔한 PDF는 어떤 문제가 있습니까?</p>
 <details class="answer">
 <summary>정답 보기</summary>
-<p>같은 줄이 모든 청크에 들어가면 평균 풀링으로 모든 청크의 벡터에 그 줄의 성분이 더해져, 관련 있는 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다. 파싱할 때 이런 노이즈를 뺍니다. 스캔한 PDF는 글자 층이 없어 글이 나오지 않으므로, OCR을 거치지 않으면 그 문서는 검색되지 않고 질문에 답할 수 없습니다.</p>
+<p>같은 줄이 모든 청크에 들어가면 평균 풀링으로 모든 청크의 벡터에 그 줄의 성분이 더해져, 관련 있는 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다. 파싱할 때 이런 노이즈를 뺍니다. 글자 층이 없는 스캔 PDF는 글이 나오지 않으므로, OCR을 거치지 않으면 그 문서는 검색되지 않고 질문에 답할 수 없습니다.</p>
 </details>
 <p><strong>3.</strong> 2,000토큰짜리 설비 매뉴얼을 통째로 임베딩해 인덱스에 넣었습니다. 매뉴얼 끝부분의 알람 코드표를 묻는 질문이 이 매뉴얼을 잘 찾지 못합니다. 두 가지 원인을 들고, 어떻게 고칩니까?</p>
 <details class="answer">

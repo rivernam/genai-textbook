@@ -187,6 +187,7 @@ thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
 .result.inhouse::before { content: "실행 결과 (사내 OpenAI 호환 API로 실행)"; }
 .result .codehilite,.result > pre { margin: 0; border-radius: 0 8px 8px 0; background: none; }
 .result pre { padding-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.result-status { margin: 0 0 1.1rem; padding: 0.4rem 0.8rem; border-left: 4px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
 details.more-result summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--teal); padding: 0.2rem 0 0.4rem 1rem; }
 
 /* 절 첫머리의 요점 */
@@ -546,7 +547,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </figure>
 
 <p>반복은 모델이 "글이 끝났다"는 뜻의 끝 토큰을 뽑거나, 생성한 토큰 수가 요청에서 정한 상한인 <span class="term" tabindex="0" data-def="한 번의 응답에서 모델이 생성할 수 있는 토큰 수의 상한. 요청할 때 정한다">최대 출력 토큰</span>(max tokens)에 닿으면 멈춥니다. 상한에 닿은 응답은 문장 중간에서 끊깁니다.</p>
-<p>네 단계 어디에도 데이터베이스나 문서를 찾아보는 일은 없습니다. 모델이 "다이싱은 웨이퍼를 개별 칩으로 자르는 공정입니다"라고 쓸 때도, 학습한 글에서 이런 토큰 다음에 이런 토큰이 자주 왔다는 패턴을 따라 토큰을 고른 결과입니다. 그래서 학습한 글에 자주 나온 내용은 대체로 맞게 쓰지만, 드물거나 학습하지 않은 내용도 같은 말투로 그럴듯하게 써 냅니다.</p>
+<p>네 단계 어디에도 데이터베이스나 문서를 찾아보는 일은 없습니다. 모델이 "다이싱은 웨이퍼를 개별 칩으로 자르는 공정입니다"라고 쓸 때도, 학습으로 정해진 파라미터("토큰에서 점수까지")로 다음 토큰의 확률을 계산해 고른 결과입니다. 이 계산은 학습한 글에서 문자열이 나온 횟수를 세는 것이 아니어서, 학습한 글에 그대로 나온 적 없는 문맥에도 확률을 계산합니다. 학습한 글에 자주 나온 내용은 대체로 맞게 쓰지만, 드물거나 학습하지 않은 내용도 같은 말투로 그럴듯하게 써 냅니다. 확률이 높은 토큰을 골랐다는 것이 그 내용이 사실이라는 뜻은 아닙니다.</p>
 <h2 id="토큰과-토크나이저">토큰과 토크나이저</h2>
 <div class="gist">
 <p>토크나이저의 어휘는 대량의 글에서 자주 붙어 나온 조각을 토큰 하나로 묶어 만듭니다. 영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여 있어서, 같은 뜻이라도 한국어 문장이 더 많은 토큰으로 나뉩니다.</p>
@@ -635,7 +636,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 <li><span class="term" tabindex="0" data-def="모델이 어휘의 토큰마다 내는 점수. 확률이 되기 전의 값으로, 음수도 될 수 있다">logit</span>: 맨 끝 위치의 벡터에 토큰마다 한 행씩 있는 행렬을 곱해 얻은, 토큰마다의 점수입니다.</li>
 <li><span class="term" tabindex="0" data-def="점수 목록을 모두 0과 1 사이이고 합이 1인 확률 분포로 바꾸는 계산. 점수 차이가 클수록 확률 차이가 더 커진다">softmax</span>: logit을 합이 1인 확률로 바꾸는 계산입니다(아래 소절). 그 결과를 <span class="term" tabindex="0" data-def="가능한 결과마다 확률을 붙인 것. 여기서는 어휘의 토큰마다 다음에 올 확률을 붙인 것이다">확률 분포</span>(probability distribution)라고 합니다.</li>
 </ul>
-<p>모델은 언제나 어휘 전체에 대한 확률 분포를 계산하고, 토큰 하나를 정하는 일은 샘플링이 합니다.</p>
+<p>모델은 언제나 어휘 전체에 대한 logit을 계산합니다. 그 logit으로 토큰 하나를 정하는 방법(확률이 가장 높은 토큰 고르기나 샘플링)은 다음 절 "샘플링과 temperature"에서 설명합니다.</p>
 <p>벡터와 층의 계산에 쓰는 숫자는 학습으로 정해집니다. 이런 숫자를 <span class="term" tabindex="0" data-def="학습으로 정해지는 모델 내부의 숫자. 모델 크기를 파라미터 개수로 말한다. API 요청의 옵션(파라미터)과는 다른 말이다">파라미터</span>(parameter)라고 합니다. 예제의 모델은 약 5억 개(정확히는 약 4.9억 개)이고, 파일이 공개된 큰 모델인 Llama 3.1 405B는 약 4,050억 개입니다. Anthropic과 OpenAI는 자사 모델의 파라미터 수를 공개하지 않습니다.</p>
 <h3 id="어텐션-앞-내용을-섞는-방법">어텐션: 앞 내용을 섞는 방법</h3>
 <p>"공정을" 다음 토큰을 정하려면 앞의 "웨이퍼"와 "칩"을 함께 봐야 합니다. 트랜스포머는 이 일을 <span class="term" tabindex="0" data-def="각 위치가 앞 토큰들의 정보를 얼마씩 섞을지 가중치로 정하는 계산">어텐션</span>(attention)으로 합니다(Vaswani 외, 2017). 각 위치가 앞 토큰들의 벡터를 얼마씩 섞을지 가중치로 정하고, 가중 평균을 구합니다.</p>
@@ -739,6 +740,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">T=</span><span class="si">{</span><span class="n">temperature</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">prompt</span><span class="si">}{</span><span class="n">continuation</span><span class="si">}</span><span class="s1">'</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
 </code></pre></div>
 
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>T=0.3에서는 1위가 75%로 올라가 " 위해"가 자주 뽑히고, "위해, 공정의 개선을 위해, 공정의 보호를 위해"처럼 같은 구절이 되풀이되기도 합니다. T=2.0에서는 1위도 1%가 안 되어, 다른 언어의 토큰과 기호가 섞인 문장이 나옵니다. T=1.0의 문장도 주제와 관계없는 내용으로 이어졌습니다.</p>
 <h3 id="top-k와-top-p">top-k와 top-p</h3>
@@ -787,7 +789,7 @@ D | icing |  is |  the |  process |  of |  cutting |  a |  wa | fer |  into |  i
 
 </div>
 </section>
-<p>교재의 실행에서 세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 핵심 내용은 확률이 높은 토큰으로 비슷하게 이어지고, 확률이 비슷한 후보가 여럿인 위치에서 어떤 토큰이 뽑히느냐에 따라 표현이 바뀝니다.</p>
+<p>교재의 실행에서 세 응답 모두 다이싱을 "스크라이브 레인을 따라 잘라 개별 칩으로 분리하는 공정"으로 설명했지만, 문장 구성과 둘째 문장에 덧붙인 내용(다이싱 테이프, 다음 공정)은 응답마다 달랐습니다. 예제 1-4는 토큰마다의 확률을 받지 않으므로, 세 응답만으로는 서버의 디코딩 설정이나 어느 위치에서 후보가 달라졌는지 알 수 없습니다. 이 장의 원리로 설명하면, 확률이 한 후보에 모인 위치에서는 같은 내용이 이어지고, 확률이 비슷한 후보가 여럿인 위치에서 어떤 토큰이 뽑히느냐에 따라 표현이 바뀐다고 볼 수 있습니다.</p>
 <h3 id="temperature를-설정할-수-있는가">temperature를 설정할 수 있는가</h3>
 <ul>
 <li>Anthropic의 최신 Claude 모델은 temperature를 바꿀 수 없습니다. Claude Opus 4.7 이후의 모델은 temperature, top_p, top_k를 기본값에서 바꾸면 오류(400)를 돌려주고, API 버전 2026-10-21부터는 넣기만 해도 오류가 납니다. 현재 Python SDK(software development kit) 2.x에는 이 인자가 없습니다(2026-11 확인).</li>
