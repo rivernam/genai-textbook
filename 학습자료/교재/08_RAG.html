@@ -566,9 +566,9 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>교재의 실행에서 검색 없이 물었을 때 모델은 두 질문 모두 값을 지어내지 않고, 회사마다 다르다거나 기록을 볼 수 없다고 답했습니다. 1장 "LLM은 어떻게 글을 만드는가"의 샘플링 때문에 다시 실행하면 그럴듯한 숫자가 나올 수도 있습니다. 검색 결과를 넣자 두 질문 모두 정답 값(97%, 11.5km)과 출처([SOP-PT-001#4], [QIR-2025-044#3])가 나왔습니다. 입력은 청크 4개와 지시를 합쳐 1,091토큰(E06)이었습니다.</p>
 <h2 id="문서-파싱">문서 파싱</h2>
 <div class="gist">
-<p>문서 파일에서 본문 글을 뽑는 방법은 형식마다 다릅니다. HTML의 메뉴와 꼬리말, PDF의 쪽마다 반복되는 머리말처럼 본문이 아닌 줄을 빼야 하고, 글자를 그림으로 담은 스캔 PDF에서는 글이 하나도 나오지 않습니다.</p>
+<p>문서 파일에서 본문 글을 뽑는 방법은 형식마다 다릅니다. HTML의 메뉴와 꼬리말, PDF의 쪽마다 반복되는 머리말처럼 본문이 아닌 줄을 빼야 하고, 글자 층이 없는 스캔 PDF에서는 글이 하나도 나오지 않습니다.</p>
 </div>
-<p><span class="term" tabindex="0" data-def="텍스트를 해석해 프로그램이 다루는 자료 구조로 바꾸는 것. JSON 텍스트는 <code>json.loads</code>로 파싱하고, PDF, DOCX, XLSX 같은 문서 파일은 형식에 맞는 도구로 열어 텍스트를 뽑는다">파싱</span>(parsing)은 파일을 해석해 프로그램이 다루는 글로 바꾸는 일입니다. 이 교재의 코퍼스는 Markdown 109건, PDF 6건, HTML 5건이고, <code>corpus.read_text()</code>가 형식마다 다른 방법으로 본문을 뽑습니다. PDF의 글자 층(text layer)은 글자를 문자 코드로 저장한 부분입니다. 스캔 PDF는 쪽마다 그림을 저장하므로, OCR(optical character recognition)로 만든 글자 층을 함께 넣지 않았으면 글자 층이 없습니다.</p>
+<p><span class="term" tabindex="0" data-def="텍스트를 해석해 프로그램이 다루는 자료 구조로 바꾸는 것. JSON 텍스트는 <code>json.loads</code>로 파싱하고, PDF, DOCX, XLSX 같은 문서 파일은 형식에 맞는 도구로 열어 텍스트를 뽑는다">파싱</span>(parsing)은 파일을 해석해 프로그램이 다루는 글로 바꾸는 일입니다. 이 교재의 코퍼스는 Markdown 109건, PDF 6건, HTML 5건이고, <code>corpus.read_text()</code>가 형식마다 다른 방법으로 본문을 뽑습니다. PDF의 글자 층(text layer)은 글자를 문자 코드로 저장한 부분입니다. 스캔 PDF는 쪽마다 그림만 저장하므로 글자 층이 없습니다. <span class="term" tabindex="0" data-def="그림에 담긴 글자를 인식해 글로 바꾸는 기술. 글자 층이 없는 스캔 문서에서 글을 얻을 때 쓴다">OCR</span>(optical character recognition)은 그림에 담긴 글자를 인식해 글로 바꾸는 기술입니다. 스캔할 때 OCR로 인식한 글자를 글자 층으로 함께 넣은 PDF에서는 글이 나옵니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -595,13 +595,13 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 </tr>
 <tr>
 <td>스캔 PDF</td>
-<td>글자 층이 없으면 글이 나오지 않습니다</td>
+<td>PDF와 같은 방법(pypdf)</td>
 <td>글자 층이 없는 쪽은 OCR이 필요합니다</td>
 </tr>
 </tbody>
 </table></div>
 <p>본문이 아닌데 문서마다 되풀이되는 줄을 <span class="term" tabindex="0" data-def="본문이 아닌데 문서마다 되풀이되는 줄. 머리말, 꼬리말, 쪽 번호가 여기에 해당한다">노이즈</span>(noise)라고 합니다. 노이즈를 남기면 여러 문서의 청크에 같은 글이 들어가고, 7장의 평균 풀링 때문에 그 청크들의 벡터에 같은 글의 성분이 더해져 벡터끼리 비슷해집니다. 그러면 질문과 관련된 청크와 관련 없는 청크의 유사도 차이가 줄어듭니다.</p>
-<p>PDF의 쪽 내용은 화면의 어느 위치에 어떤 글자를 그릴지 적은 명령입니다. 태그를 붙인 PDF(Tagged PDF)는 읽는 순서와 표의 구조를 따로 담을 수 있지만, 태그가 없거나 추출 도구가 태그를 쓰지 않으면 글의 순서와 표의 구조를 알 수 없습니다. 그래서 표의 한 칸에 든 글이 여러 줄이면 다른 칸의 글과 섞여 뽑힐 수 있습니다. 표가 중요한 문서는 원본(DOCX, XLSX, HTML)이 있으면 원본에서 뽑는 편이 낫습니다. 글자 층이 없는 스캔 문서는 <span class="term" tabindex="0" data-def="그림에 담긴 글자를 인식해 글로 바꾸는 기술. 글자 층이 없는 스캔 문서에서 글을 얻을 때 쓴다">OCR</span>(optical character recognition)로 그림에서 글자를 인식해야 글을 얻습니다. 이 교재는 OCR을 다루지 않으므로 스캔 문서 EHS-010은 검색 대상에서 빠집니다.</p>
+<p>PDF의 쪽 내용은 화면의 어느 위치에 어떤 글자를 그릴지 적은 명령입니다. 태그를 붙인 PDF(Tagged PDF)는 읽는 순서와 표의 구조를 따로 담을 수 있습니다. 태그가 없거나 추출 도구가 태그를 읽지 않으면, 도구는 글자의 위치만으로 순서와 표의 구조를 추측합니다. 이 교재가 쓰는 pypdf도 글자의 위치로 글을 뽑습니다. 그래서 표의 한 칸에 든 글이 여러 줄이면 다른 칸의 글과 섞여 뽑힐 수 있습니다. 표가 중요한 문서는 원본(DOCX, XLSX, HTML)이 있으면 원본에서 뽑는 편이 낫습니다. 글자 층이 없는 스캔 문서는 OCR로 그림에서 글자를 인식해야 글을 얻습니다. 이 교재는 OCR을 다루지 않으므로 스캔 문서 EHS-010은 검색 대상에서 빠집니다.</p>
 <section class="box example" id="예제-8-2">
 <header><span class="box-no">예제 8-2</span><span class="box-title">형식마다 다른 파싱</span><span class="box-where">노트북 <code>08_RAG.ipynb</code>의 <code>예제 8-2</code></span></header>
 <p>HTML 문서 하나와 PDF 문서 두 개(설비 매뉴얼, 스캔 문서)를 단순한 방법(HTML은 태그만 지우기, PDF는 모든 쪽의 글자 층)으로 뽑은 글과 <code>corpus.read_text()</code>가 뽑은 본문을 비교합니다. 글자 수가 얼마나 줄었는지, 본문에서 뺀 줄이 무엇인지, 스캔 문서에서 몇 글자가 나오는지 봅니다. API를 호출하지 않습니다.</p>
@@ -773,7 +773,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 <figcaption>틀린 답은 검색 결과에 근거가 있었는지로 먼저 나누고, 그에 따라 고칠 단계를 정합니다.</figcaption>
 </figure>
 
-<p>생성 실패 가운데 문서끼리의 충돌은 메타데이터 필터로 풀리지 않습니다. 이 코퍼스에서 작업 표준 SOP-MD-001에는 QX48의 트랜스퍼 시간이 12초로 적혀 있고, 그보다 나중의 회의록 MTG-20261116에는 11월 23일부터 14초로 바꾼다는 결정이 적혀 있습니다. 두 문서는 모두 유효합니다. 표준 문서가 아직 개정되지 않았을 뿐이므로, 어느 값이 맞는지는 문서 관리 규칙(회의 결정이 표준 개정 전에 효력이 있는지)에 달려 있습니다. 날짜 기준을 프롬프트에 적으면 모델은 늦은 문서의 값을 고르지만, 그 선택이 규칙에 맞는다는 보장은 없습니다. 실습 P3의 E41에서도 모델은 회의록의 14초를 답했습니다. 그 실행에서 12초가 적힌 문서로 검색된 것은 작업 표준이 아니라 품질 이슈 보고서(QIR-2025-031, QIR-2026-019)였습니다. RAG가 할 수 있는 일은 두 값을 함께 보여 주고 다르다는 것을 알리는 것입니다.</p>
+<p>생성 실패 가운데 문서끼리의 충돌은 메타데이터 필터로 풀리지 않습니다. 이 코퍼스에서 작업 표준 SOP-MD-001에는 QX48의 트랜스퍼 시간이 12초로 적혀 있고, 그보다 나중의 회의록 MTG-20261116에는 11월 23일부터 14초로 바꾼다는 결정이 적혀 있습니다. 두 문서는 모두 유효합니다. 표준 문서가 아직 개정되지 않았을 뿐이므로, 어느 값이 맞는지는 문서 관리 규칙(회의 결정이 표준 개정 전에 효력이 있는지)이 정합니다. 날짜 기준을 프롬프트에 적으면 모델은 늦은 문서의 값을 고르지만, 그 선택이 규칙에 맞는다는 보장은 없습니다. 실습 P3의 E41에서도 모델은 회의록의 14초를 답했습니다. 그 실행에서 12초가 적힌 문서로 검색된 것은 작업 표준이 아니라 품질 이슈 보고서(QIR-2025-031, QIR-2026-019)였습니다. RAG가 할 수 있는 일은 두 값을 함께 보여 주고 다르다는 것을 알리는 것입니다.</p>
 <p>문서 안에 모델에게 보내는 지시문이 숨어 있으면, 그 문서가 검색될 때 지시문도 함께 입력에 들어갑니다. 이 코퍼스에도 그런 문서가 네 건 있습니다. 이 문제는 15장 "보안과 거버넌스"에서 다룹니다.</p>
 <h2 id="개념-확인-실습">개념 확인 실습</h2>
 <p>실습은 장 노트북의 빈칸을 채워 실행합니다. 코드를 실행하기 전에 결과를 먼저 예측해 적고, 실행한 뒤 예측과 다른 부분을 이 장의 원리로 설명해 봅니다.</p>
@@ -839,7 +839,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 <p>검색은 PC의 임베딩 모델로 하고, 답을 만드는 데 API를 5번 호출합니다.</p>
 <details class="answer">
 <summary>힌트 보기</summary>
-<p>답에서 출처 번호는 <code>re.findall(r'[A-Z]+-[\w-]+#\d+', text)</code>로 찾을 수 있습니다. 1단계의 <code>answer()</code>는 결과의 <code>question</code>에 보낸 글(여기서는 프롬프트 전체)을 넣으므로, 질문으로 다시 바꿔 둡니다.</p>
+<p>답에서 출처 번호는 <code>re.findall(r'[A-Z]+-[\w-]+#\d+', text)</code>로 찾을 수 있습니다. 1단계의 <code>answer()</code>는 결과의 <code>question</code>에 보낸 글(여기서는 프롬프트 전체)을 넣으므로, 질문으로 다시 바꿔 둡니다. 모델이 근거 없음 문구를 따옴표나 굵게(<code>**</code>)로 감싸거나 마침표를 붙여 답할 수 있으므로, 답 앞뒤의 이런 기호를 지운 뒤 <code>ABSTAIN</code>과 비교합니다.</p>
 </details>
 <div class="codehilite"><pre><span></span><code><span class="n">ABSTAIN</span> <span class="o">=</span> <span class="s1">'검색한 문서에서 찾지 못했습니다'</span>          <span class="c1"># RAG_PROMPT의 근거 없음 문구</span>
 
@@ -858,7 +858,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 
 <details class="answer">
 <summary>풀이 보기</summary>
-<p>검색, 프롬프트, 1단계의 <code>answer()</code>를 차례로 부르고, 답에 적힌 출처를 검색한 청크와 비교합니다. 근거 없음 문구가 답에 들어 있기만 하면 출처 검사를 건너뛰게 작성하면, 문구 뒤에 덧붙인 근거 없는 값이 "완료"로 저장됩니다.</p>
+<p>검색, 프롬프트, 1단계의 <code>answer()</code>를 차례로 부르고, 답에 적힌 출처를 검색한 청크와 비교합니다. 근거 없음 문구가 답에 들어 있기만 하면 출처 검사를 건너뛰게 작성하면, 문구 뒤에 덧붙인 근거 없는 값이 "완료"로 표시됩니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">ABSTAIN</span> <span class="o">=</span> <span class="s1">'검색한 문서에서 찾지 못했습니다'</span>          <span class="c1"># RAG_PROMPT의 근거 없음 문구</span>
 
 
@@ -870,7 +870,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
     <span class="n">result</span><span class="p">[</span><span class="s1">'hits'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">hit</span><span class="p">[</span><span class="s1">'chunk_id'</span><span class="p">]</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">]</span>
     <span class="n">result</span><span class="p">[</span><span class="s1">'sources'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[A-Z]+-[\w-]+#\d+'</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">])))</span>
     <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'완료'</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">'".'</span><span class="p">)</span> <span class="o">==</span> <span class="n">ABSTAIN</span><span class="p">:</span>   <span class="c1"># 근거 없음 문구만 답했으면 출처가 없어도 됩니다</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">' </span><span class="se">\n</span><span class="s1">"*.。'</span><span class="p">)</span> <span class="o">==</span> <span class="n">ABSTAIN</span><span class="p">:</span>    <span class="c1"># 근거 없음 문구만 답했으면 출처가 없어도 됩니다. 따옴표, 굵게(**), 마침표는 무시합니다</span>
             <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'근거 없음'</span>
         <span class="k">elif</span> <span class="n">ABSTAIN</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s1">'answer'</span><span class="p">]:</span>                    <span class="c1"># 문구를 포함하기만 하면 덧붙인 내용의 출처를 검사하지 못합니다</span>
             <span class="n">result</span><span class="p">[</span><span class="s1">'status'</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'확인 필요'</span><span class="p">,</span> <span class="s1">'근거 없음 문구에 다른 내용을 덧붙임'</span>
@@ -889,7 +889,7 @@ E31 QX48의 리드 코플래너리티는 몇 mm를 넘으면 불량인가요?
 </code></pre></div>
 
 <p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
-<p>교재의 실행에서 E06, E24, E28, E41은 "완료"였습니다. E06, E24, E28은 정답 값을 출처와 함께 답했고, E28은 유효한 문서만 검색했으므로 구판의 4시간이 나오지 않았습니다. 문서끼리 충돌하는 E41은 최근 회의록의 14초를 답하고, 이전 문서의 12초와 다르다는 것을 함께 적었습니다. 답이 없는 E55는 찾지 못했다고 답했지만, "라고만 답한다"는 규칙과 달리 관련 문서의 175℃를 참고로 덧붙였습니다. 근거 없음 규칙도 지시이므로 모델이 늘 그대로 따르지는 않습니다. 덧붙인 값에는 출처가 없으므로, 코드는 이런 답을 "확인 필요"로 표시합니다. 출력의 사유 "end"는 1단계의 <code>answer()</code>가 종료 이유를 사유에 넣었기 때문입니다. 정확한 값을 답했는지는 이 출력만으로는 알 수 없으므로, 4단계(9장)에서 평가셋으로 측정합니다.</p>
+<p>교재의 실행에서 E06, E24, E28, E41은 "완료"였습니다. E06, E24, E28은 정답 값을 출처와 함께 답했고, E28은 유효한 문서만 검색했으므로 구판의 4시간이 나오지 않았습니다. 문서끼리 충돌하는 E41은 최근 회의록의 14초를 답하고, 이전 문서의 12초와 다르다는 것을 함께 적었습니다. 답이 없는 E55는 찾지 못했다고 답했지만, "라고만 답한다"는 규칙과 달리 관련 문서의 175℃를 참고로 덧붙였습니다. 근거 없음 규칙도 지시이므로 모델이 늘 그대로 따르지는 않습니다. 근거 없음 문구 뒤에 다른 내용을 덧붙였으므로, 코드는 이 답을 "확인 필요"(사유 "근거 없음 문구에 다른 내용을 덧붙임")로 표시합니다. 출력의 사유 "end"는 1단계의 <code>answer()</code>가 종료 이유를 사유에 넣었기 때문입니다. 정확한 값을 답했는지는 이 출력만으로는 알 수 없으므로, 4단계(9장)에서 평가셋으로 측정합니다.</p>
 </details>
 </section>
 <h2 id="자가점검">자가점검</h2>

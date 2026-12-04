@@ -507,7 +507,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p>이 장의 예제는 LLM(large language model)을 API(application programming interface)로 호출하지 않습니다. 임베딩 모델(multilingual-e5-small)을 PC에서 실행하고, 재료는 가상 후공정 회사의 문서 120건과 평가 질문 62개입니다(<code>노트북/data/README.md</code>). 유사도 숫자는 라이브러리 버전에 따라 소수점 셋째 자리에서 교재와 다를 수 있습니다.</p>
 <h2 id="키워드-검색">키워드 검색</h2>
 <div class="gist">
-<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 계산이 빠르고 코드나 번호처럼 문서에 그대로 나오는 문자열로 찾을 때 강하지만, 같은 번호를 인용한 다른 문서가 있으면 1위를 놓칠 수 있고, 질문이 문서와 다른 낱말을 쓰면 점수가 0에 가까워집니다.</p>
+<p>키워드 검색은 질문의 낱말이 문서에 몇 번 나오는지, 그 낱말이 다른 문서에는 얼마나 드문지로 점수를 매깁니다. 알람 코드나 문서 번호처럼 문서에 그대로 나오는 문자열로 찾을 때 유리합니다. 다만 같은 번호를 인용한 다른 문서가 있으면 1위를 놓칠 수 있고, 질문이 문서와 다른 낱말을 쓰면 점수가 0에 가까워집니다.</p>
 </div>
 <p><span class="term" tabindex="0" data-def="검색 대상으로 모아 둔 문서 전체">코퍼스</span>(corpus)는 검색 대상으로 모아 둔 문서 전체입니다. 이 교재의 코퍼스는 작업 표준, 설비 매뉴얼, 품질 이슈 보고서, 회의록, 공지 등 120건입니다. <span class="term" tabindex="0" data-def="질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색">키워드 검색</span>(keyword search)은 질문과 문서에 같은 낱말이 얼마나 들어 있는지로 점수를 매기는 검색입니다.</p>
 <p>점수를 매기는 방법 가운데 오래 쓰여 온 것이 <span class="term" tabindex="0" data-def="한 문서 안에서 자주 나오고 다른 문서에는 드문 낱말에 높은 점수를 주는 키워드 검색의 점수 계산 방법">TF-IDF</span>(term frequency–inverse document frequency)입니다. 한 문서 안에서 자주 나오는 낱말(TF)일수록, 다른 문서에는 드문 낱말(IDF)일수록 점수를 높게 줍니다. "와이어"는 와이어 본딩 문서에 여러 번 나오므로 그 문서를 찾는 단서가 되고, "한다"는 모든 문서에 나오므로 단서가 되지 않습니다.</p>
@@ -567,7 +567,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <p><span class="term" tabindex="0" data-def="두 벡터의 방향이 얼마나 같은지 나타내는 값. 같은 방향이면 1, 직각이면 0, 반대 방향이면 -1이다">코사인 유사도</span>(cosine similarity)는 두 벡터 사이 각도의 코사인입니다. 같은 방향이면 1, 직각이면 0, 반대 방향이면 −1입니다. 계산은 두 벡터의 내적을 두 길이의 곱으로 나눈 것입니다. 2차원 예로 a=(0.6, 0.8), b=(0.8, 0.6)이면 내적은 0.6×0.8+0.8×0.6=0.96이고 두 벡터의 길이가 모두 1이므로 유사도도 0.96입니다. 임베딩을 미리 길이 1로 맞춰 두면 나누기가 필요 없어 내적 한 번으로 유사도가 나오고, 문서 수백 건과의 유사도를 행렬 곱 한 번으로 계산할 수 있습니다.</p>
 <section class="box example" id="예제-7-1">
 <header><span class="box-no">예제 7-1</span><span class="box-title">짧은 문장의 유사도와 겹치는 낱말</span><span class="box-where">노트북 <code>07_임베딩과_의미_검색.ipynb</code>의 <code>예제 7-1</code></span></header>
-<p>질문 하나와 문장 다섯 개의 코사인 유사도를 계산하고, 질문과 겹치는 낱말 조각(<code>corpus.words()</code>로 나눈 조각)의 수와 나란히 출력합니다. 출력에서는 이 조각을 "토큰"으로 표시합니다. 정답 문장(캐필러리 교체 기준)은 질문과 낱말이 거의 겹치지 않고, 낱말이 많이 겹치는 문장(세라믹 머그컵)은 관계가 없습니다. 어느 문장이 1위인지, 정답 문장이 관계없는 문장보다 뚜렷하게 앞서는지 봅니다.</p>
+<p>질문 하나와 문장 다섯 개의 코사인 유사도를 계산하고, 질문과 겹치는 낱말 조각(<code>corpus.words()</code>로 나눈 조각)의 수와 나란히 출력합니다. 정답 문장(캐필러리 교체 기준)은 질문과 낱말이 거의 겹치지 않고, 낱말이 많이 겹치는 문장(세라믹 머그컵)은 관계가 없습니다. 어느 문장이 1위인지, 정답 문장이 관계없는 문장보다 뚜렷하게 앞서는지 봅니다.</p>
 <div class="codehilite"><pre><span></span><code><span class="n">question</span> <span class="o">=</span> <span class="s1">'와이어를 꿰어 볼을 누르는 세라믹 툴은 몇 번 쓰고 바꾸나요?'</span>
 <span class="n">sentences</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'캐필러리는 금선 기준 본딩 100만 회마다 교체한다.'</span><span class="p">,</span>
              <span class="s1">'세라믹 머그컵은 몇 번 쓰고 바꾸나요?'</span><span class="p">,</span>
@@ -580,21 +580,12 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 <span class="n">shared</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="n">question</span><span class="p">))</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">corpus</span><span class="o">.</span><span class="n">words</span><span class="p">(</span><span class="n">sentence</span><span class="p">)))</span> <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'차원 </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">question_vector</span><span class="p">)</span><span class="si">}</span><span class="s1">, 벡터의 길이 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">question_vector</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">similarity</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'유사도 </span><span class="si">{</span><span class="n">similarity</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">, 겹치는 토큰 </span><span class="si">{</span><span class="n">shared</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">&gt;2</span><span class="si">}</span><span class="s1">개: </span><span class="si">{</span><span class="n">sentences</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'유사도 </span><span class="si">{</span><span class="n">similarity</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">, 겹치는 조각 </span><span class="si">{</span><span class="n">shared</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s1">&gt;2</span><span class="si">}</span><span class="s1">개: </span><span class="si">{</span><span class="n">sentences</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>차원 384, 벡터의 길이 1.000
-유사도 0.870, 겹치는 토큰 10개: 세라믹 머그컵은 몇 번 쓰고 바꾸나요?
-유사도 0.807, 겹치는 토큰  2개: 와이어 본더의 히터 블록은 리드 프레임을 200℃로 가열한다.
-유사도 0.804, 겹치는 토큰  0개: 캐필러리는 금선 기준 본딩 100만 회마다 교체한다.
-유사도 0.803, 겹치는 토큰  0개: 다이싱 블레이드는 누적 절단 거리가 10km에 이르면 교체한다.
-유사도 0.771, 겹치는 토큰  0개: 클린룸 에어 샤워는 20초 동안 한다.
-</code></pre></div>
-
-</div>
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
-<p>교재의 실행에서 1위는 관계없는 세라믹 머그컵 문장(0.870)이었습니다. 이 문장은 질문과 문장 끝("몇 번 쓰고 바꾸나요?")이 같고, 겹치는 낱말 조각(출력의 "토큰")이 10개입니다. 임베딩 모델도 낱말과 문장 형식의 영향을 받습니다. 정답인 캐필러리 문장(0.804)은 3위였고, 관계없는 히터 블록 문장(0.807), 블레이드 문장(0.803)과 0.003 이내였습니다. 짧은 문장 하나씩만 비교하면 뜻이 가까운 문장이 뚜렷하게 앞서지 않습니다. 그래도 키워드 검색이었다면 겹치는 낱말 조각이 0개인 캐필러리 문장의 점수는 0이었을 것입니다.</p>
+<p>교재의 실행에서 1위는 관계없는 세라믹 머그컵 문장(0.870)이었습니다. 이 문장은 질문과 문장 끝("몇 번 쓰고 바꾸나요?")이 같고, 겹치는 낱말 조각이 10개입니다. 임베딩 모델도 낱말과 문장 형식의 영향을 받습니다. 정답인 캐필러리 문장(0.804)은 3위였고, 관계없는 히터 블록 문장(0.807), 블레이드 문장(0.803)과 0.003 이내였습니다. 짧은 문장 하나씩만 비교하면 뜻이 가까운 문장이 뚜렷하게 앞서지 않습니다. 그래도 키워드 검색이었다면 겹치는 낱말 조각이 0개인 캐필러리 문장의 점수는 0이었을 것입니다.</p>
 <p>다섯 문장의 유사도는 모두 0.77~0.87 사이였습니다. 관계없는 에어 샤워 문장도 0.771이고, 1위(0.870)와 5위(0.771)의 차이는 0.10입니다. 이 숫자를 읽는 방법은 다음 소절에서 설명합니다.</p>
 <h3 id="유사도의-값보다-순위">유사도의 값보다 순위</h3>
 <p>e5 모델의 유사도가 관련 없는 글끼리도 높은 것은 학습의 temperature 때문입니다. e5는 temperature 0.01로 학습했으므로, 유사도가 0.05만 차이 나도 softmax에 들어가는 값은 5만큼 차이 나고 확률은 약 148배(e⁵) 차이 납니다. 그래서 모델은 짝과 짝이 아닌 글의 유사도를 크게 벌릴 필요가 없었고, 유사도는 대부분 0.7~1.0에 모입니다. 모델 카드도 이 분포를 알려 주며, 검색에서 중요한 것은 절대값이 아니라 순위라고 설명합니다.</p>
@@ -614,7 +605,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">rank_of</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">gold</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""점수 순으로 줄 세웠을 때 정답 문서가 처음 나오는 순위"""</span>
+<span class="w">    </span><span class="sd">"""점수 순으로 정렬했을 때 정답 문서가 처음 나오는 순위"""</span>
     <span class="n">order</span> <span class="o">=</span> <span class="p">[</span><span class="n">valid</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">scores</span><span class="p">)]</span>
     <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">rank</span> <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">doc_id</span> <span class="ow">in</span> <span class="n">gold</span><span class="p">)</span>
 
@@ -628,14 +619,7 @@ span.linenos.special { color: #242933; background-color: #D8DEE9; padding-left: 
     <span class="nb">print</span><span class="p">(</span><span class="s1">'  1위를 놓친 질문(id, 임베딩 순위, 키워드 순위):'</span><span class="p">,</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ranks</span> <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">])</span>
 </code></pre></div>
 
-<div class="result">
-<div class="codehilite"><pre><span></span><code>바꿔 말함 8개: 정답 문서가 1위인 질문은 임베딩 6개, 키워드 6개
-  1위를 놓친 질문(id, 임베딩 순위, 키워드 순위): [('E12', 5, 1), ('E13', 2, 5), ('E18', 1, 6)]
-코드 8개: 정답 문서가 1위인 질문은 임베딩 5개, 키워드 6개
-  1위를 놓친 질문(id, 임베딩 순위, 키워드 순위): [('E19', 2, 1), ('E22', 2, 1), ('E23', 3, 4), ('E26', 1, 2)]
-</code></pre></div>
-
-</div>
+<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>
 </section>
 <p>교재의 실행에서 정답 문서가 1위인 질문은 "바꿔 말함"에서 두 검색 모두 6개, "코드"에서 임베딩 5개와 키워드 6개였습니다. 1위의 개수는 비슷했지만 놓친 질문은 달랐습니다.</p>
 <ul>

@@ -1,5 +1,5 @@
-# 설치: python -m pip install transformers torch
-# 위 패키지는 예제 6-2만 씁니다
+# 설치: python -m pip install transformers torch jsonschema
+# transformers와 torch는 예제 6-2만 씁니다
 # 6장과 관통 프로젝트 2단계에서 씁니다
 import csv
 import random
@@ -43,6 +43,19 @@ def validated_json(text, schema):
     data = json.loads(text)
     jsonschema.validate(data, schema)
     return data
+
+
+def usable_rows(reply, schema):
+    """예제 6-3용. 배열 스키마(items)의 응답에서 {id: 행}을 꺼내 (행 dict, 사유)로 돌려줍니다.
+    잘렸거나 거절했으면 파싱하지 않고, 파싱이나 스키마 검증에 실패하면 빈 dict와 사유를 돌려줍니다.
+    json_object나 prompt 방식이면 형식이 보장되지 않으므로 검증합니다"""
+    if reply.stop_reason != 'end':
+        return {}, f'종료 이유 {reply.stop_reason}'
+    try:
+        data = validated_json(reply.text, schema)
+    except (json.JSONDecodeError, jsonschema.ValidationError) as error:
+        return {}, f'검증 실패({type(error).__name__})'
+    return {row['id']: row for row in data['items']}, ''
 
 
 def load_local_model():
