@@ -348,3 +348,34 @@ def test_project_results_come_from_project_run(tmp_path):
 def test_inhouse_result_box_is_marked():
     assert 'class="result inhouse"' in '\n'.join(build.result_markup('가', 'openai'))
     assert 'class="result"' in '\n'.join(build.result_markup('가'))
+
+
+def test_glossary_rejects_missing_first_appearance_column(tmp_path, capsys):
+    malformed = GLOSSARY.replace(' | 1장 |', ' |')
+    root = make_project(tmp_path, glossary=malformed)
+    with pytest.raises(SystemExit):
+        build.build(root)
+    assert '용어집.md:5' in capsys.readouterr().err
+
+
+def test_glossary_rejects_duplicate_term(tmp_path, capsys):
+    root = make_project(tmp_path, glossary=GLOSSARY + '| 토큰 | token | | 다른 정의 | 2장 |\n')
+    with pytest.raises(SystemExit):
+        build.build(root)
+    assert '두 번' in capsys.readouterr().err
+
+
+def test_model_output_cannot_close_results_fence(tmp_path):
+    root = make_project(tmp_path)
+    write_executed(root, [('예제:1-1:1', 'print(2)', '응답\n~~~~\n<b id="unexpected">출력</b>\n~~~~\n')])
+    build.build(root)
+    page = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
+    assert '<b id="unexpected">' not in page
+    assert '&lt;b id=' in page
+
+
+def test_missing_result_is_marked(tmp_path):
+    root = make_project(tmp_path)
+    build.build(root)
+    page = (root / '교재' / '01_시험.html').read_text(encoding='utf-8')
+    assert '현재 코드의 실행 결과가 아직 등록되지 않았습니다' in page

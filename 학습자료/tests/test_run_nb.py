@@ -81,3 +81,24 @@ def test_mask_notebook_hides_values_in_stream_error_and_data():
 
 def test_no_secrets_when_env_is_empty():
     assert run_nb.secrets_from_env({}) == []
+
+
+def test_only_runs_selected_boxes_and_untagged_setup():
+    fresh, _ = notebooks()
+    selected = run_nb.selected_cells(fresh, {'1-2', '예제:1-4:0'})
+    assert [made.source for made in selected] == ['설명', 'setup = 1', 'b = 2  # 고침', 'd = 4']
+
+
+def test_merge_takes_run_by_and_count_from_the_run_that_made_the_output():
+    fresh, executed = notebooks()
+    executed.cells[1].metadata['run_by'] = 'openai'           # 1-1은 이전에 사내 API로 실행
+    executed.cells[1].execution_count = 7
+    ran = new_notebook(cells=[cell('setup = 1', output='준비 새 출력'), cell('a = 1', '예제:1-1:0', '1-1 새 출력'),
+                              cell('b = 2  # 고침', '예제:1-2:0', '1-2 새 출력')])
+    ran.cells[2].execution_count = 3
+    merged = run_nb.merge_outputs(fresh, ran, executed, ['예제:1-2:0'])
+    by_tag = {run_nb.tag_of(made): made for made in merged.cells if run_nb.tag_of(made)}
+    assert by_tag['예제:1-1:0'].metadata['run_by'] == 'openai'      # 다시 넣지 않은 셀은 표시를 지킨다
+    assert by_tag['예제:1-1:0'].execution_count == 7
+    assert 'run_by' not in by_tag['예제:1-2:0'].metadata
+    assert by_tag['예제:1-2:0'].execution_count == 3

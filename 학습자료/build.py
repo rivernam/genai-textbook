@@ -108,10 +108,18 @@ def slug(text):
 def read_glossary(path):
     """용어집.md의 표를 {용어: 정의}로 읽는다."""
     terms = {}
-    for line in path.read_text(encoding='utf-8').splitlines():
-        cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
-        if len(cells) >= 4 and cells[0] not in ('용어', '') and not set(cells[0]) <= set('-: '):
-            terms[cells[0]] = cells[3]
+    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        row = line.strip()
+        if not row.startswith('|'):
+            continue
+        cells = [cell.strip() for cell in row[1:-1].split('|')]
+        if not row.endswith('|') or len(cells) != 5:
+            fail(path, number, '용어집의 각 행에는 용어, 영문, 다른 표기, 정의, 첫 등장 다섯 열이 필요합니다')
+        if cells[0] == '용어' or set(cells[0]) <= set('-: '):
+            continue
+        if cells[0] in terms:
+            fail(path, number, f'용어가 두 번 등록되었습니다: {cells[0]}')
+        terms[cells[0]] = cells[3]
     return terms
 
 
@@ -171,20 +179,22 @@ FOLD_AFTER = 30      # 실행 결과가 이보다 5줄 넘게 길면 앞부분�
 
 
 def result_markup(output, run_by=None):
-    """실행 결과 상자. 출력에 ```가 들어 있어도 깨지지 않게 ~~~~ 로 감싼다.
+    """실행 결과 상자. 모델 출력이 상자를 닫지 못하게, 출력 안의 가장 긴 ~ 줄보다 긴 펜스로 감싼다.
 
     모델의 응답을 그대로 출력하는 예제는 결과가 길다. 긴 결과는 앞 FOLD_AFTER 줄만 보이고
     나머지는 펼쳐 보게 한다. 학습 노트북에는 전체가 들어간다.
     사내 OpenAI 호환 API로 실행한 결과(run_by='openai')는 상자 머리에 그 사실을 표시한다.
     """
     opening = '<div class="result inhouse" markdown="1">' if run_by == 'openai' else '<div class="result" markdown="1">'
-    lines = output.splitlines()
+    lines = [line.rstrip() for line in output.splitlines()]
+    longest = max((len(run) for run in re.findall(r'~+', output)), default=0)
+    fence = '~' * max(4, longest + 1)
     if len(lines) <= FOLD_AFTER + 5:
-        return ['', opening, '', '~~~~', output, '~~~~', '', '</div>', '']
+        return ['', opening, '', fence, '\n'.join(lines), fence, '', '</div>', '']
     head, rest = '\n'.join(lines[:FOLD_AFTER]), '\n'.join(lines[FOLD_AFTER:])
-    return ['', opening, '', '~~~~', head, '~~~~', '',
+    return ['', opening, '', fence, head, fence, '',
             '<details class="more-result" markdown="1">',
-            f'<summary>나머지 {len(lines) - FOLD_AFTER}줄 보기</summary>', '', '~~~~', rest, '~~~~', '',
+            f'<summary>나머지 {len(lines) - FOLD_AFTER}줄 보기</summary>', '', fence, rest, fence, '',
             '</details>', '', '</div>', '']
 
 
@@ -215,6 +225,7 @@ def preprocess(text, terms, path, outputs=None, missing=None):
                     if output is None:
                         if missing is not None:
                             missing.append(tag)
+                        out += ['', '<p class="result-status">현재 코드의 실행 결과가 아직 등록되지 않았습니다.</p>', '']
                     elif output and '건너뜁니다' not in output:
                         out += result_markup(output, learn_nb.run_by(outputs, tag))
                 cell_code = None

@@ -64,17 +64,21 @@ def parse(text):
       section: 상자가 든 절(## 제목)
       guide: 코드 밖의 글
       cells: [(역할, 순서, 코드)]. 역할은 '예제', '실습'(빈칸), '풀이'
+      tabs: 탭에 속하는 (역할, 셀 순서)와 탭 이름
     """
     chapter_title, section, boxes = '', '', []
     stack, box, in_fence, code_lines, role = [], None, False, None, None
-    counters = {}
+    counters, tab_name = {}, ''
     for line in text.split('\n'):
         stripped = line.strip()
         if code_lines is not None:                 # 상자 안의 파이썬 코드 블록
             if stripped == '```':
                 key = (role, box['code'])
                 counters[key] = counters.get(key, -1) + 1
-                box['cells'].append((role, counters[key], '\n'.join(code_lines)))
+                index = counters[key]
+                box['cells'].append((role, index, '\n'.join(code_lines)))
+                if tab_name:
+                    box['tabs'][role, index] = tab_name
                 code_lines = None
             else:
                 code_lines.append(line)
@@ -98,7 +102,9 @@ def parse(text):
                 kind, _, rest = body.partition(' ')
                 if kind in BOX_KINDS and box is None:
                     code, _, title = rest.strip().partition(' ')
-                    box = dict(kind=kind, code=code, title=title.strip(), section=section, guide=[], cells=[])
+                    box = dict(kind=kind, code=code, title=title.strip(), section=section, guide=[], cells=[], tabs={})
+                elif box and kind == '탭':
+                    tab_name = rest.strip()
                 elif box and kind != '풀이' and not in_solution:
                     box['guide'].append(line)
                 stack.append(kind)
@@ -108,6 +114,8 @@ def parse(text):
                     box['guide'] = '\n'.join(box['guide']).strip()
                     boxes.append(box)
                     box = None
+                elif box and kind == '탭':
+                    tab_name = ''
                 elif box and kind != '풀이' and '풀이' not in stack:
                     box['guide'].append(line)
             continue
@@ -225,6 +233,11 @@ def load_outputs(executed_path):
         tags = cell.get('metadata', {}).get('tags', [])
         if cell.cell_type != 'code' or not tags:
             continue
+        # 오류로 멈췄거나 실행하지 않은 셀의 출력은 실행 결과로 싣지 않는다
+        if any(output.output_type == 'error' for output in cell.outputs):
+            continue
+        if cell.execution_count is None and not cell.outputs:
+            continue
         # 표준 오류(경고, 진행 표시줄)는 싣지 않는다. 코드가 print로 출력한 것만 실행 결과다
         text = ''.join(output.get('text', '') for output in cell.outputs
                        if output.output_type == 'stream' and output.get('name') != 'stderr')
@@ -257,6 +270,9 @@ def box_cells(box, outputs, solution):
     for role, index, source in box['cells']:
         if (role == '실습' and solution) or (role == '풀이' and not solution):
             continue
+        tab = box['tabs'].get((role, index))
+        if tab:
+            cells.append(new_markdown_cell(f'**{plain(tab)}**'))
         cell = new_code_cell(source)
         tag = tag_of(role, box['code'], index)
         cell.metadata['tags'] = [tag]

@@ -99,7 +99,8 @@ def test_parse_reads_boxes_sections_and_cells():
     assert [(role, index, source) for role, index, source in practice['cells']] == [
         ('실습', 0, 'guess = None  # TODO'), ('풀이', 0, 'guess = 3\nprint(guess)')]
     assert '결과를 먼저 적어 봅니다' in practice['guide'] and '풀이 설명' not in practice['guide']
-    assert ':::탭 Anthropic' in example['guide'] and "print('가')" not in example['guide']
+    assert example['tabs'] == {('예제', 0): 'Anthropic', ('예제', 1): 'OpenAI 호환'}
+    assert ':::탭' not in example['guide'] and "print('가')" not in example['guide']
     assert learn_nb.is_project(project) and not learn_nb.is_project(practice)
 
 
@@ -241,3 +242,23 @@ def test_earlier_step_keeps_definitions_and_drops_trial_runs():
     kept = learn_nb.definitions_only(source)
     assert kept == ('import re\n\nSYSTEM = "도우미"\n\ndef answer(question):\n    # 보내기\n    return llm.ask(question)'
                     '\n\nno_wait = lambda seconds: None')
+
+
+def test_provider_tab_heading_precedes_its_notebook_code():
+    notebook = learn_nb.chapter_notebook(MANUSCRIPT, SETUP)
+    for provider, expected in [('Anthropic', "print('가')"), ('OpenAI 호환', "print('나')")]:
+        label = next(index for index, cell in enumerate(notebook.cells)
+                     if cell.cell_type == 'markdown' and cell.source == f'**{provider}**')
+        assert notebook.cells[label + 1].source == expected
+
+
+def test_failed_or_unexecuted_cells_are_not_results(tmp_path):
+    good = new_code_cell('print(1)', metadata={'tags': ['예제:1-1:0']}, execution_count=1,
+                         outputs=[new_output('stream', name='stdout', text='출력')])
+    failed = new_code_cell('print(2)', metadata={'tags': ['예제:1-2:0']}, execution_count=2,
+                           outputs=[new_output('stream', name='stdout', text='일부 출력'),
+                                    new_output('error', ename='RuntimeError', evalue='중단', traceback=[])])
+    skipped = new_code_cell('print(3)', metadata={'tags': ['예제:1-3:0']})
+    path = tmp_path / '실행.ipynb'
+    nbformat.write(new_notebook(cells=[good, failed, skipped]), path)
+    assert set(learn_nb.load_outputs(path)) == {'예제:1-1:0'}
