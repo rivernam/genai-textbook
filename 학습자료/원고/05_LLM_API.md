@@ -33,15 +33,15 @@
 <figcaption>요청 하나에 응답 하나가 돌아오며, 응답에는 생성한 글과 함께 토큰 사용량과 종료 이유가 들어 있습니다.</figcaption>
 </figure>
 
-Anthropic API에서 요청에 꼭 넣는 값은 세 가지입니다. `model`은 모델 이름, `max_tokens`는 [[최대 출력 토큰]], `messages`는 대화의 [[메시지]] 목록입니다. OpenAI 호환 API는 `max_tokens`를 넣지 않아도 되지만, 이 교재는 두 API 모두 넣습니다. OpenAI API 문서는 `max_tokens`를 폐기 예정으로 두고 `max_completion_tokens`(thinking 토큰 포함)를 쓰게 하며, OpenAI의 o 시리즈 모델은 `max_tokens`를 지원하지 않습니다(2026-12 확인). 사내 서버가 `max_tokens`에 400을 돌려주면 사내 안내를 확인합니다. 시스템 프롬프트(3장)는 Anthropic API에서는 `system` 파라미터로, OpenAI 호환 API에서는 `messages` 맨 앞의 system 메시지로 보냅니다.
+Anthropic API에서 요청에 꼭 넣는 값은 세 가지입니다. `model`은 모델 이름, `max_tokens`는 [[최대 출력 토큰]], `messages`는 대화의 [[메시지]] 목록입니다. OpenAI 호환 API는 `max_tokens`를 넣지 않아도 되지만, 이 교재는 두 API 모두 넣습니다. OpenAI API 문서는 `max_tokens`를 폐기 예정으로 두고 `max_completion_tokens`(thinking 토큰 포함)를 쓰게 하며, OpenAI의 o 시리즈 모델은 `max_tokens`를 지원하지 않습니다(2026-12 확인). 사내 서버가 `max_tokens`에 400을 돌려주면 사내 안내를 확인하고, 환경 변수 `LLM_OPENAI_MAX_TOKENS_FIELD`를 `max_completion_tokens`로 설정합니다. 그러면 `llm.py`와 예제 5-1이 이 이름으로 최대 출력 토큰을 보냅니다. 시스템 프롬프트(3장)는 Anthropic API에서는 `system` 파라미터로, OpenAI 호환 API에서는 `messages` 맨 앞의 system 메시지로 보냅니다.
 
 응답에서는 세 가지를 읽습니다. 응답 텍스트는 Anthropic API에서는 `content` 목록의 `text` 블록에 있고(그 앞에 thinking 블록이 올 수 있습니다, 2장), OpenAI 호환 API에서는 `choices[0].message.content`에 있습니다. `usage`는 이 요청에 쓴 토큰 수이고, 요금은 이 값으로 계산합니다. [[종료 이유]](stop reason)는 모델이 생성을 멈춘 이유입니다. 종료 이유가 정상 종료가 아니면 응답 텍스트가 있어도 그대로 쓰지 않습니다. 조건은 "정상 종료일 때만 쓴다"로 작성합니다. "잘림이면 버린다"로 작성하면 새로 생긴 종료 이유가 왔을 때 잘못된 응답을 저장합니다.
 
 | 뜻 | Anthropic `stop_reason` | OpenAI 호환 `finish_reason` | `llm.py`의 `Reply.stop_reason` |
 | --- | --- | --- | --- |
-| 정상 종료 | `end_turn` | `stop` | `end` |
+| 정상 종료(요청의 `stop_sequences`에 지정한 문자열에서 멈춘 경우 포함) | `end_turn`, `stop_sequence` | `stop` | `end` |
 | 최대 출력 토큰이나 컨텍스트 윈도우에 닿아 잘림 | `max_tokens`, `model_context_window_exceeded` | `length` | `max_tokens` |
-| 안전 기준에 따른 거절 | `refusal` | `content_filter` | `refusal` |
+| 안전 기준에 따른 거절 | `refusal` | `content_filter`, 또는 `message.refusal`에 거절 문장 | `refusal` |
 | 도구 호출 요청(13장) | `tool_use` | `tool_calls` | `tool_use` |
 | 그 밖의 종료 이유 | `pause_turn` 등 위에 없는 값 | 위에 없는 값 | `other` |
 
@@ -61,7 +61,7 @@ LLM API의 요금은 토큰 수로 계산합니다. [[단가]](price)는 토큰 
 | 기본 | Claude Sonnet 5.5 | 2달러 | 10달러 | 0.10달러 |
 | 대형 | Claude Opus 5.5 | 4달러 | 20달러 | 0.20달러 |
 
-Haiku 5.5의 단가는 프롬프트가 10만 토큰 이하일 때의 값이고, 넘으면 입력 0.50달러, 출력 2.50달러입니다. 캐시 읽기 단가는 "프롬프트 캐싱" 절에서 설명합니다. 사내 API의 단가는 사내 안내를 따릅니다. 노트북 준비 셀의 `PRICES`에 이 표의 단가와 캐시 쓰기 단가(입력 단가의 1.25배)가 들어 있고, `cost(reply, tier)`가 응답 하나의 요금을 계산합니다.
+Haiku 5.5의 단가는 프롬프트가 10만 토큰 이하일 때의 값이고, 넘으면 입력 0.50달러, 출력 2.50달러입니다. 캐시 읽기 단가는 "프롬프트 캐싱" 절에서 설명합니다. 사내 API의 단가는 사내 안내를 따릅니다. 노트북 준비 셀의 `PRICES`에 이 표의 단가와 캐시 쓰기 단가(입력 단가의 1.25배)가 들어 있고, `cost(reply, tier)`가 응답 하나의 요금을 계산합니다. 서버가 토큰 수를 알려 주지 않으면 `cost()`는 `None`을 돌려줍니다.
 
 출력 토큰에는 응답 텍스트뿐 아니라 thinking 토큰도 들어갑니다(2장). 현행 Claude 모델은 thinking 내용을 기본으로 보여 주지 않지만, 생성한 thinking 토큰은 모두 출력 토큰으로 요금이 붙습니다. 그래서 짧게 답한 응답도 출력 토큰이 수백 개일 수 있습니다.
 
@@ -123,15 +123,16 @@ question = 'UPH 1,200인 와이어 본더 3대가 하루 22시간, 가동률 87%
 if llm.provider() == 'openai':
     from openai import OpenAI
     client = OpenAI(base_url=os.environ['OPENAI_BASE_URL'], api_key=os.environ['OPENAI_API_KEY'])
+    limit_field = os.environ.get('LLM_OPENAI_MAX_TOKENS_FIELD', 'max_tokens')   # max_tokens 또는 max_completion_tokens
     response = client.chat.completions.create(
-        model=llm.model_name('소형'), max_tokens=4000,
+        model=llm.model_name('소형'), **{limit_field: 4000},
         messages=[{'role': 'system', 'content': '너는 후공정 라인의 생산 계산을 돕는 도우미다.'},
                   {'role': 'user', 'content': question}])      # 시스템 프롬프트는 맨 앞의 system 메시지입니다
     choice, usage = response.choices[0], response.usage
     details = usage.completion_tokens_details
     thinking = details.reasoning_tokens if details and details.reasoning_tokens is not None else '알 수 없음'
     print(f'종료 이유 {choice.finish_reason}, 입력 {usage.prompt_tokens}토큰, '
-          f'출력 {usage.completion_tokens}토큰(그중 thinking {thinking}) → {choice.message.content.strip()}')
+          f'출력 {usage.completion_tokens}토큰(그중 thinking {thinking}) → {(choice.message.content or '').strip()}')   # 거절하면 content가 None일 수 있습니다
 else:
     print('OpenAI 호환 API를 쓰지 않으므로 건너뜁니다.')
 ```
@@ -163,7 +164,8 @@ messages = [{'role': 'user', 'content': numbered(hard)}]
 for tier in ['소형', '기본', '대형']:
     counted = llm.count_tokens(messages, system=system, model=tier)       # 보내기 전에 셉니다. OpenAI 호환이면 None
     reply = llm.send(messages, system=system, model=tier, max_tokens=16000, timeout=300)  # thinking이 길 수 있어 출력과 대기 시간(초)을 넉넉히 둡니다
-    print(f'{tier}: 정확도 {accuracy(parse_labels(reply.text), hard):.0%}, 입력 {counted}→{reply.input_tokens}토큰, '
+    score = f'{accuracy(parse_labels(reply.text), hard):.0%}' if reply.stop_reason == 'end' else '측정 안 함'   # 잘린 응답은 채점하지 않습니다
+    print(f'{tier}: 종료 이유 {reply.stop_reason}, 정확도 {score}, 입력 {counted}→{reply.input_tokens}토큰, '
           f'출력 {reply.output_tokens:,}토큰, {reply.seconds:.1f}초, {cost(reply, tier):.4f}달러')
 ```
 :::
@@ -176,7 +178,7 @@ for tier in ['소형', '기본', '대형']:
 API 요청의 실패는 세 가지입니다. 기다렸다 다시 보내면 풀리는 오류는 재시도하고, 요청을 고쳐야 풀리는 오류는 바로 멈추고, 예외 없이 끝났지만 쓸 수 없는 응답은 응답 검사로 찾아냅니다.
 :::
 
-서버는 요청이 실패하면 [[상태 코드]](status code)로 이유를 알립니다. 4xx는 요청 쪽의 문제, 5xx는 서버 쪽의 문제입니다. 다만 429(레이트 리밋)는 4xx이지만 기다리면 풀립니다. SDK는 이 상태 코드를 예외로 바꿔 발생시키고, `llm.py`는 다시 `llm.CallError` 하나로 바꿉니다. `CallError`의 `kind`는 오류의 종류이고, `retryable`은 기다렸다 다시 보내면 풀릴 수 있는 오류인지를 알려 줍니다.
+서버는 요청이 실패하면 [[상태 코드]](status code)로 이유를 알립니다. 4xx는 요청 쪽의 문제, 5xx는 서버 쪽의 문제입니다. 다만 429(레이트 리밋)는 4xx이지만 대부분 기다리면 풀립니다. 월 사용 한도에 닿은 429는 예외입니다(아래 "기다리면 풀리는 오류"). SDK는 이 상태 코드를 예외로 바꿔 발생시키고, `llm.py`는 다시 `llm.CallError` 하나로 바꿉니다. `CallError`의 `kind`는 오류의 종류이고, `retryable`은 기다렸다 다시 보내면 풀릴 수 있는 오류인지를 알려 줍니다.
 
 <figure>
 <svg viewBox="0 0 680 214" role="img" aria-label="실패의 세 가지. 첫째, 예외가 나고 기다리면 풀리는 오류: 429 레이트 리밋, 500과 529 서버 과부하, 타임아웃, 연결 실패. 백오프하며 재시도합니다. 둘째, 예외가 나고 요청을 고쳐야 풀리는 오류: 400 잘못된 요청, 401 키 오류, 403 권한 없음, 404 없는 모델. 재시도하지 않고 멈춥니다. 셋째, 예외 없이 끝난 실패: 종료 이유가 max_tokens나 refusal인 응답, 요구한 형식이 아닌 응답, 빈 응답 텍스트. 응답 검사로 찾아 실패 목록에 남깁니다.">
@@ -189,7 +191,7 @@ API 요청의 실패는 세 가지입니다. 기다렸다 다시 보내면 풀�
 
 ### 기다리면 풀리는 오류
 
-[[레이트 리밋]](rate limit)은 일정 시간에 보낼 수 있는 요청 수와 토큰 수의 상한입니다. Anthropic API는 모델마다 분당 요청 수, 분당 입력 토큰 수, 분당 출력 토큰 수의 상한을 두고, 어느 하나라도 넘으면 429 오류가 납니다. 남은 허용량은 정해진 시각에 한꺼번에 초기화되지 않고 시간이 지나는 만큼 조금씩 다시 채워지므로(token bucket 방식), 잠시 기다리면 다시 보낼 수 있습니다. 응답에 `retry-after` 헤더가 있으면 그 초만큼 기다립니다. 같은 429라도 월 사용 한도에 닿은 경우에는 다음 달까지 풀리지 않고 `retry-after` 헤더도 없습니다(2026-11 확인).
+[[레이트 리밋]](rate limit)은 일정 시간에 보낼 수 있는 요청 수와 토큰 수의 상한입니다. Anthropic API는 모델마다 분당 요청 수, 분당 입력 토큰 수, 분당 출력 토큰 수의 상한을 두고, 어느 하나라도 넘으면 429 오류가 납니다. 남은 허용량은 정해진 시각에 한꺼번에 초기화되지 않고 시간이 지나는 만큼 조금씩 다시 채워지므로(token bucket 방식), 잠시 기다리면 다시 보낼 수 있습니다. 응답에 `retry-after` 헤더가 있으면 그 값(초, 또는 HTTP 날짜 형식의 시각)이 지날 때까지 기다립니다. 같은 429라도 월 사용 한도에 닿은 경우에는 다음 달까지 풀리지 않고 `retry-after` 헤더도 없습니다(2026-11 확인).
 
 [[타임아웃]](timeout)은 응답 대기 시간의 상한입니다. 상한 안에 응답이 오지 않으면 SDK가 요청을 포기하고 예외를 발생시킵니다. 출력이 길거나 thinking이 길면 응답이 늦으므로, 타임아웃은 측정한 응답 시간보다 넉넉하게 둡니다.
 
@@ -202,7 +204,7 @@ API 요청의 실패는 세 가지입니다. 기다렸다 다시 보내면 풀�
 <figcaption>재시도할 때마다 대기 시간을 두 배로 늘리고 지터를 더합니다.</figcaption>
 </figure>
 
-SDK에도 자동 재시도가 있습니다. Anthropic SDK는 연결 실패, 타임아웃, 408, 409, 429, 500 이상을 기본 2번 재시도하고, 기본 타임아웃은 10분입니다(2026-11 확인). SDK의 재시도와 직접 작성한 재시도를 함께 쓰면 전체 시도 횟수는 두 횟수의 곱이 됩니다. SDK가 요청 하나를 최대 3번(처음 1번과 재시도 2번) 보내고, 직접 작성한 코드가 이것을 3번 부르면 최대 9번 보냅니다. 그래서 `llm.py`는 SDK의 재시도를 끄고(`max_retries=0`) `llm.ask()` 한 곳에서만 재시도합니다. `llm.ask()`는 지터 없이 1초, 2초를 기다리므로, 여러 요청을 병렬로 보내는 코드에서는 실습 P1처럼 지터를 더한 재시도를 직접 작성합니다.
+SDK에도 자동 재시도가 있습니다. Anthropic SDK는 연결 실패, 타임아웃, 408, 409, 429, 500 이상을 기본 2번 재시도하고, 기본 타임아웃은 10분입니다(2026-11 확인). SDK의 재시도와 직접 작성한 재시도를 함께 쓰면 전체 시도 횟수는 두 횟수의 곱이 됩니다. SDK가 요청 하나를 최대 3번(처음 1번과 재시도 2번) 보내고, 직접 작성한 코드가 이것을 3번 부르면 최대 9번 보냅니다. 그래서 `llm.py`는 SDK의 재시도를 끄고(`max_retries=0`) `llm.ask()` 한 곳에서만 재시도합니다. `llm.ask()`는 대기 시간을 `llm.retry_delay(error, attempt)`로 정합니다. 이 함수는 `retry-after` 헤더가 있으면 그 시간을, 없으면 1초, 2초, 4초에 지터를 더한 시간을 돌려줍니다. 실습 P1처럼 재시도를 직접 작성할 때도 이 함수로 대기 시간을 정합니다.
 
 ### 요청을 고쳐야 풀리는 오류
 
@@ -241,7 +243,7 @@ for name, options in cases.items():
 
 모델은 출력 토큰을 하나씩 생성해 이어 붙이므로(1장), 요청 하나가 몇 초씩 걸립니다. 그동안 요청을 보낸 프로그램은 계산하지 않고 응답을 기다리기만 합니다. 문의 100건을 한 건씩 차례로 보내면 이 대기 시간이 100번 더해집니다. 여러 요청을 차례로 기다리지 않고 한꺼번에 보내는 [[병렬 처리]](parallel requests)를 하면 대기 시간이 겹칩니다. 요청 하나가 3초 걸리고 한 번에 8건까지 병렬로 보내면, 100건은 약 300초가 아니라 약 40초(100 ÷ 8 × 3초)에 끝납니다. 이 계산은 서버가 여러 요청을 함께 처리해 요청 하나의 응답 시간이 그대로라고 가정한 것입니다. 처리 용량이 작은 서버에서는 요청이 서버에서 차례를 기다리므로 요청마다 응답 시간이 늘어납니다.
 
-파이썬에서는 `concurrent.futures.ThreadPoolExecutor`로 요청을 병렬로 보냅니다. 스레드는 한 프로그램 안에서 따로 실행되는 작업 흐름입니다. 파이썬은 한 번에 스레드 하나만 파이썬 코드를 실행하지만, 한 스레드가 응답을 기다리는 동안 다른 스레드가 다음 요청을 보낼 수 있습니다. `with ThreadPoolExecutor(max_workers=8) as pool:` 안에서 `pool.map(함수, 목록)`을 호출하면, 진행 중인 요청이 8건이 될 때까지 보내고 하나가 끝날 때마다 다음 요청을 보냅니다. 결과는 요청이 끝난 순서와 상관없이 입력 순서대로 돌려줍니다. 문의 여러 건을 병렬로 보내고 결과를 저장하는 코드는 관통 프로젝트 2단계(6장)에서 작성합니다.
+파이썬에서는 `concurrent.futures.ThreadPoolExecutor`로 요청을 병렬로 보냅니다. 스레드는 한 프로그램 안에서 따로 실행되는 작업 흐름입니다. 일반적으로 쓰는 파이썬 구현(CPython)은 한 번에 스레드 하나만 파이썬 코드를 실행하지만, 한 스레드가 응답을 기다리는 동안 다른 스레드가 다음 요청을 보낼 수 있습니다. `with ThreadPoolExecutor(max_workers=8) as pool:` 안에서 `pool.map(함수, 목록)`을 호출하면, 진행 중인 요청이 8건이 될 때까지 보내고 하나가 끝날 때마다 다음 요청을 보냅니다. 결과는 요청이 끝난 순서와 상관없이 입력 순서대로 돌려줍니다. 문의 여러 건을 병렬로 보내고 결과를 저장하는 코드는 관통 프로젝트 2단계(6장)에서 작성합니다.
 
 ### 한 번에 보낼 요청 수
 
@@ -278,7 +280,7 @@ Anthropic API의 수치는 다음과 같습니다(2026-11 확인).
 - 앞부분이 512토큰(현행 모델 기준)보다 짧으면 표시를 해도 캐싱하지 않습니다.
 - 응답의 `usage.cache_creation_input_tokens`는 캐시에 쓴 토큰 수, `usage.cache_read_input_tokens`는 캐시에서 읽은 토큰 수입니다. 이 둘은 `input_tokens`와 따로 집계됩니다.
 
-`llm.py`는 캐싱을 요청하지 않으므로 이 교재의 예제에서는 캐시를 쓰지 않습니다. OpenAI 호환 서버가 캐싱을 지원하는지와 그 단가는 사내 안내에서 확인합니다.
+`llm.py`는 Anthropic API에 `cache_control`을 넣지 않으므로, Anthropic API로 실행한 예제는 캐시를 쓰지 않습니다. OpenAI API는 지원 모델에서 프롬프트 캐싱이 기본으로 켜져 있어, 요청에 표시하지 않아도 앞부분을 캐싱합니다. 캐싱하는 최소 길이는 모델과 요청 설정에 따라 다르고, GPT-5.6 이후 모델은 1,024토큰입니다(2026-12 확인). OpenAI 호환 서버가 캐싱을 지원하는지와 그 단가는 사내 안내에서 확인합니다.
 
 ## 개념 확인 실습
 
@@ -290,12 +292,12 @@ Anthropic API의 수치는 다음과 같습니다(2026-11 확인).
 1. 등급마다 한 달 요금을 계산하는 `monthly_cost()`를 작성합니다.
 2. 같은 함수로 시스템 프롬프트를 캐싱할 때(`cached=True`)의 요금도 계산합니다. 캐싱은 첫 요청에서 캐시에 쓰고 나머지 요청은 모두 캐시에서 읽는다고 가정합니다.
 3. 실행하기 전에 `my_guess`에 대형 모델의 두 요금을 어림해 적습니다.
-4. 실행해 등급마다 두 요금이 출력되면 끝납니다. 소형, 캐싱 없음이 1.06달러로 나오면 계산이 맞은 것입니다.
+4. 실행해 등급마다 두 요금이 출력되고 맨 아래의 `assert` 세 줄을 통과하면 끝납니다. 소형은 캐싱 없이 1.06달러, 캐싱하면 0.34달러이고, 요청이 0건이면 캐싱해도 요금이 0달러입니다.
 
 API를 호출하지 않습니다.
 
 :::힌트
-캐싱할 때 시스템 프롬프트는 첫 요청만 캐시 쓰기 단가(`cache_write`)를, 나머지 9,999건은 캐시 읽기 단가(`cache_read`)를 냅니다. 문의와 출력은 캐싱과 관계없이 모든 요청이 입력 단가와 출력 단가를 냅니다.
+캐싱할 때 시스템 프롬프트는 첫 요청만 캐시 쓰기 단가(`cache_write`)를, 나머지 9,999건은 캐시 읽기 단가(`cache_read`)를 냅니다. 문의와 출력은 캐싱과 관계없이 모든 요청이 입력 단가와 출력 단가를 냅니다. 요청이 0건이면 캐시에 쓰는 요청도 없습니다.
 :::
 
 ```python
@@ -308,6 +310,9 @@ my_guess = {'대형, 캐싱 없음': None, '대형, 캐싱': None}  # TODO: 달�
 for tier in PRICES:
     print(f'{tier}: 캐싱 없음 {monthly_cost(tier):,.2f}달러, 캐싱 {monthly_cost(tier, cached=True):,.2f}달러')
 print('예측:', my_guess)
+assert round(monthly_cost('소형'), 2) == 1.06
+assert round(monthly_cost('소형', cached=True), 2) == 0.34
+assert monthly_cost('소형', requests=0, cached=True) == 0
 ```
 
 :::풀이
@@ -316,6 +321,8 @@ print('예측:', my_guess)
 ```python
 def monthly_cost(tier, requests=10_000, system_tokens=800, inquiry_tokens=60, output_tokens=40, cached=False):
     """한 달 요금(달러). PRICES의 단가를 씁니다. cached=True면 시스템 프롬프트를 캐싱합니다"""
+    if requests == 0:                             # 보낸 요청이 없으면 캐시 쓰기 요금도 없습니다
+        return 0.0
     price = PRICES[tier]
     if cached:
         system_cost = system_tokens * (price['cache_write'] + (requests - 1) * price['cache_read'])
@@ -329,6 +336,9 @@ my_guess = {'대형, 캐싱 없음': 50, '대형, 캐싱': 20}
 for tier in PRICES:
     print(f'{tier}: 캐싱 없음 {monthly_cost(tier):,.2f}달러, 캐싱 {monthly_cost(tier, cached=True):,.2f}달러')
 print('예측:', my_guess)
+assert round(monthly_cost('소형'), 2) == 1.06
+assert round(monthly_cost('소형', cached=True), 2) == 0.34
+assert monthly_cost('소형', requests=0, cached=True) == 0
 ```
 
 대형 모델은 캐싱 없이 한 달 42.40달러, 캐싱하면 12.00달러이고, 소형은 1.06달러와 0.34달러입니다. 같은 등급에서는 캐싱으로 요금이 약 70% 줄고, 소형과 대형 사이에는 40배 차이가 납니다. 캐싱해도 출력 요금(대형 8달러)은 그대로이므로 캐싱한 뒤에는 출력이 요금의 대부분을 차지합니다. 출력 40토큰은 thinking을 포함한 가정입니다. 예제 5-2의 건당 출력(약 60~100토큰)처럼 출력을 100토큰으로 잡으면, 대형은 54.40달러에서 24.00달러로 줄어 절감 비율이 약 56%로 낮아집니다. 이 계산은 모든 요청이 앞 요청 뒤 5분 안에 온다고 가정한 것입니다. 간격이 5분을 넘으면 캐시가 만료되어 그때마다 캐시 쓰기 단가를 냅니다.
@@ -344,16 +354,16 @@ print('예측:', my_guess)
 
 할 일
 
-1. 재시도할 오류(`error.retryable`)는 백오프와 지터를 넣어 `tries`번까지 보내고, 고쳐야 풀리는 오류는 다시 보내지 않고 바로 "실패"로 돌려줍니다.
-2. 정상 종료가 아닌 응답은 "확인 필요"로 표시합니다.
+1. 재시도할 오류(`error.retryable`)는 `llm.retry_delay()`가 정한 시간(`retry-after` 헤더의 값, 없으면 백오프와 지터)만큼 기다리며 `tries`번까지 보내고, 고쳐야 풀리는 오류는 다시 보내지 않고 바로 "실패"로 돌려줍니다.
+2. 정상 종료가 아닌 응답과, 정상 종료했지만 응답 텍스트가 비어 있는 응답은 "확인 필요"로 표시합니다.
 3. `send`와 `sleep`을 인자로 받게 합니다. 그러면 아래 테스트처럼 실제 API 대신 [[mock]](미리 정해 둔 응답이나 오류를 돌려주는 테스트용 객체)을 넣어 재시도 동작을 요금 없이 확인할 수 있습니다.
-4. 셀을 실행해 테스트 네 줄과 문의 5건의 답, 요금 합계를 출력합니다.
+4. 셀을 실행해 테스트 다섯 줄과 문의 5건의 답, 요금 합계를 출력합니다.
 
 완료 기준
 
-- 테스트 네 줄이 "완료, 실패, 실패, 확인 필요"로 나오고, 문의 5건의 답과 요금 합계가 출력됩니다.
+- 테스트 다섯 줄이 "완료, 실패, 실패, 확인 필요, 확인 필요"로 나오고, 문의 5건의 답과 요금 합계가 출력됩니다.
 - 429를 두 번 받은 뒤 성공하면 "완료", 세 번 모두 429면 "실패", 404는 한 번만 보내고 "실패"입니다.
-- 종료 이유가 `end`가 아니면 응답 텍스트가 있어도 "확인 필요"입니다.
+- 종료 이유가 `end`가 아니면 응답 텍스트가 있어도 "확인 필요"이고, `end`여도 응답 텍스트가 비어 있으면 "확인 필요"입니다.
 - 잘린 응답의 결과 dict에 `input_tokens` 50, `output_tokens` 2000, 0보다 큰 `cost`, 응답에 적힌 모델 이름 `model`('mock')이 들어 있습니다. 모델 이름은 6장에서 결과를 저장할 때 씁니다.
 
 테스트는 mock으로 실행하므로 API를 호출하지 않고, 문의 5건에 API를 5번 호출합니다.
@@ -361,7 +371,7 @@ print('예측:', my_guess)
 :::힌트
 힌트 1. `for attempt in range(tries):` 안에서 `send([{'role': 'user', 'content': question}], system=SYSTEM, model=tier, max_tokens=2000)`으로 보내고, `except llm.CallError as error:`에서 `error.retryable`이 거짓이면 바로 결과를 돌려줍니다.
 
-힌트 2. 대기 시간은 `2 ** attempt + random.random()`처럼 백오프에 지터를 더합니다. 마지막 시도 뒤에는 기다리지 않습니다.
+힌트 2. 대기 시간은 `llm.retry_delay(error, attempt)`로 정합니다("기다리면 풀리는 오류" 절). 마지막 시도 뒤에는 기다리지 않습니다.
 :::
 
 ```python
@@ -389,6 +399,7 @@ def mock_send(results):
 
 done = llm.Reply(text='완료된 답', input_tokens=50, output_tokens=20, stop_reason='end', model='mock', seconds=0.1)
 cut = llm.Reply(text='잘린 답', input_tokens=50, output_tokens=2000, stop_reason='max_tokens', model='mock', seconds=0.1)
+empty = llm.Reply(text='', input_tokens=50, output_tokens=0, stop_reason='end', model='mock', seconds=0.1)
 busy, missing = llm.CallError('rate_limit', 429, '요청이 많음'), llm.CallError('not_found', 404, '없는 모델')
 no_wait = lambda seconds: None                       # 테스트에서는 기다리지 않습니다
 print('429 두 번 뒤 성공:', answer('질문', send=mock_send([busy, busy, done]), sleep=no_wait)['status'])
@@ -396,16 +407,18 @@ print('429 세 번:', answer('질문', send=mock_send([busy, busy, busy]), sleep
 print('404 한 번(다음 응답은 성공):', answer('질문', send=mock_send([missing, done]), sleep=no_wait)['status'])
 cut_result = answer('질문', send=mock_send([cut]), sleep=no_wait)
 print('잘린 응답:', cut_result['status'], cut_result)
+print('빈 응답:', answer('질문', send=mock_send([empty]), sleep=no_wait)['status'])
 
 results = [answer(item['문의']) for item in inquiries if item['번호'] in ('Q31', 'Q33', 'Q35', 'Q36', 'Q38')]
 for result in results:
     print(f"\n[{result['status']}] {result['question']}\n  → {result['answer'].strip()[:100]}")
-print(f"\n요금 합계 {sum(result['cost'] for result in results):.5f}달러, "
+known = [result['cost'] for result in results if result['cost'] is not None]   # 토큰 수를 알 수 없는 건은 뺍니다
+print(f"\n요금 합계 {sum(known):.5f}달러(토큰 수를 알 수 없는 {len(results) - len(known)}건 제외), "
       f"실패와 확인 필요 목록 {[(result['question'], result['reason']) for result in results if result['status'] != '완료']}")
 ```
 
 :::풀이
-`except`에서 오류를 두 가지로 나누고, 응답을 받으면 종료 이유로 상태를 정합니다.
+`except`에서 오류를 두 가지로 나누고, 응답을 받으면 종료 이유와 응답 텍스트로 상태를 정합니다.
 
 ```python
 SYSTEM = '너는 반도체 후공정 라인의 문의에 답하는 도우미다. 사내 정보를 모르면 지어내지 말고 모른다고 답한다.'
@@ -424,11 +437,13 @@ def answer(question, tier='소형', tries=3, send=llm.send, sleep=time.sleep):
             if not error.retryable:
                 return result                         # 요청을 고쳐야 풀리는 오류는 다시 보내지 않습니다
             if attempt < tries - 1:
-                sleep(2 ** attempt + random.random())  # 1초, 2초 … 백오프에 지터를 더합니다
+                sleep(llm.retry_delay(error, attempt))  # retry-after 헤더의 값, 없으면 1초, 2초 …에 지터를 더한 시간
             continue
+        usable = reply.stop_reason == 'end' and reply.text.strip() != ''   # 정상 종료여도 빈 응답은 쓸 수 없습니다
         result.update(answer=reply.text, input_tokens=reply.input_tokens, output_tokens=reply.output_tokens,
-                      cost=cost(reply, tier), model=reply.model, reason=reply.stop_reason,
-                      status='완료' if reply.stop_reason == 'end' else '확인 필요')
+                      cost=cost(reply, tier), model=reply.model,
+                      reason='빈 응답' if reply.stop_reason == 'end' and not usable else reply.stop_reason,
+                      status='완료' if usable else '확인 필요')
         return result
     return result
 
@@ -447,6 +462,7 @@ def mock_send(results):
 
 done = llm.Reply(text='완료된 답', input_tokens=50, output_tokens=20, stop_reason='end', model='mock', seconds=0.1)
 cut = llm.Reply(text='잘린 답', input_tokens=50, output_tokens=2000, stop_reason='max_tokens', model='mock', seconds=0.1)
+empty = llm.Reply(text='', input_tokens=50, output_tokens=0, stop_reason='end', model='mock', seconds=0.1)
 busy, missing = llm.CallError('rate_limit', 429, '요청이 많음'), llm.CallError('not_found', 404, '없는 모델')
 no_wait = lambda seconds: None                       # 테스트에서는 기다리지 않습니다
 print('429 두 번 뒤 성공:', answer('질문', send=mock_send([busy, busy, done]), sleep=no_wait)['status'])
@@ -454,15 +470,17 @@ print('429 세 번:', answer('질문', send=mock_send([busy, busy, busy]), sleep
 print('404 한 번(다음 응답은 성공):', answer('질문', send=mock_send([missing, done]), sleep=no_wait)['status'])
 cut_result = answer('질문', send=mock_send([cut]), sleep=no_wait)
 print('잘린 응답:', cut_result['status'], cut_result)
+print('빈 응답:', answer('질문', send=mock_send([empty]), sleep=no_wait)['status'])
 
 results = [answer(item['문의']) for item in inquiries if item['번호'] in ('Q31', 'Q33', 'Q35', 'Q36', 'Q38')]
 for result in results:
     print(f"\n[{result['status']}] {result['question']}\n  → {result['answer'].strip()[:100]}")
-print(f"\n요금 합계 {sum(result['cost'] for result in results):.5f}달러, "
+known = [result['cost'] for result in results if result['cost'] is not None]   # 토큰 수를 알 수 없는 건은 뺍니다
+print(f"\n요금 합계 {sum(known):.5f}달러(토큰 수를 알 수 없는 {len(results) - len(known)}건 제외), "
       f"실패와 확인 필요 목록 {[(result['question'], result['reason']) for result in results if result['status'] != '완료']}")
 ```
 
-테스트 네 줄은 mock으로 확인하므로 어느 API를 쓰든 "완료, 실패, 실패, 확인 필요"로 나옵니다. 교재의 실행에서 문의 5건은 모두 정상 종료했고, 모델은 사내 문서의 위치를 알 수 없다고 답했습니다. 모델은 사내 문서를 본 적이 없고, 시스템 프롬프트가 모르는 사내 정보를 지어내지 말라고 했기 때문입니다. 이 질문에 답하려면 사내 문서를 검색해 입력에 넣어야 하고, 이것이 3단계(7장과 8장)입니다. 답의 내용과 요금 합계는 모델과 실행마다 다릅니다.
+테스트 다섯 줄은 mock으로 확인하므로 어느 API를 쓰든 "완료, 실패, 실패, 확인 필요, 확인 필요"로 나옵니다. 교재의 실행에서 문의 5건은 모두 정상 종료했고, 모델은 사내 문서의 위치를 알 수 없다고 답했습니다. 모델은 사내 문서를 본 적이 없고, 시스템 프롬프트가 모르는 사내 정보를 지어내지 말라고 했기 때문입니다. 이 질문에 답하려면 사내 문서를 검색해 입력에 넣어야 하고, 이것이 3단계(7장과 8장)입니다. 답의 내용과 요금 합계는 모델과 실행마다 다릅니다.
 :::
 :::
 
@@ -515,3 +533,4 @@ effort는 출력 토큰(주로 thinking)을 줄이고, 프롬프트 캐싱은 �
 - Anthropic. Claude API 문서: Messages API의 `usage` 필드(`output_tokens_details.thinking_tokens`), 종료 이유(2026-11 확인).
 - Anthropic. Claude API 문서: Pricing, Token counting, Effort, Rate limits, Errors, Prompt caching(2026-11 확인).
 - OpenAI Python SDK 3.16.2: `CompletionUsage`의 `completion_tokens_details.reasoning_tokens`(2026-11 확인).
+- OpenAI. API 문서: Prompt caching(지원 모델에서 기본으로 켜지는 캐싱, 캐싱하는 최소 길이)(2026-12 확인).

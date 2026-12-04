@@ -4,6 +4,8 @@
 import csv
 import random
 
+import jsonschema                                  # Jupyter를 설치하면 함께 설치됩니다
+
 with open(f'{DATA}/문의.csv', encoding='utf-8') as file:
     inquiries = list(csv.DictReader(file))        # 문의 60건. 열: 번호, 문의, 라벨, 긴급, 비고
 LABELS = ['설비 이상', '품질', '안전', '문서와 데이터 요청']
@@ -14,9 +16,17 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, '
 
 
 def cost(reply, tier):
-    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다.
+    서버가 토큰 수를 알려 주지 않았으면(None) 요금도 None입니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
+
+
+def format_cost(value):
+    """요금을 출력할 글로 바꿉니다. 토큰 수를 몰라 요금이 None이면 "알 수 없음"입니다"""
+    return '알 수 없음' if value is None else f'{value:.5f}달러'
 
 
 def parsed(text):
@@ -25,6 +35,14 @@ def parsed(text):
         return json.loads(text)
     except json.JSONDecodeError:
         return f'파싱 오류: {text.strip()[:40]!r}'
+
+
+def validated_json(text, schema):
+    """응답 텍스트를 JSON으로 파싱하고 스키마에 맞는지 검사합니다.
+    파싱하지 못하면 json.JSONDecodeError, 스키마에 맞지 않으면 jsonschema.ValidationError가 발생합니다"""
+    data = json.loads(text)
+    jsonschema.validate(data, schema)
+    return data
 
 
 def load_local_model():

@@ -15,9 +15,17 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50, 'cache_write': 0.125, 'cache
 
 
 def cost(reply, tier):
-    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다.
+    서버가 토큰 수를 알려 주지 않았으면(None) 요금도 None입니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
+
+
+def format_cost(value):
+    """요금을 출력할 글로 바꿉니다. 토큰 수를 몰라 요금이 None이면 "알 수 없음"입니다"""
+    return '알 수 없음' if value is None else f'{value:.5f}달러'
 
 
 def numbered(items):

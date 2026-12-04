@@ -19,7 +19,10 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, '
 
 
 def cost(reply, tier):
-    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다.
+    서버가 토큰 수를 알려 주지 않았으면(None) 요금도 None입니다"""
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     price = PRICES[tier]
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
 
