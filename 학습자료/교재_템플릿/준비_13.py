@@ -1,4 +1,4 @@
-# 설치: python -m pip install pypdf beautifulsoup4 transformers
+# 설치: python -m pip install pypdf beautifulsoup4 transformers jsonschema
 # 13장과 관통 프로젝트 5단계에서 씁니다. 예제 13-1은 1장의 토크나이저만 씁니다(모델은 내려받지 않습니다)
 import embed
 from doc_tools import CATALOG, TOOLS, read_doc, search_docs   # 사내 문서 120건의 검색과 읽기, 도구 정의(노트북/doc_tools.py)

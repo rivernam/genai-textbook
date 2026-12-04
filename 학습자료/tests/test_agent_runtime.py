@@ -170,3 +170,17 @@ def test_solution_p5_cites_only_read_documents():
                                  ask=read_then_answer)
     assert result['read'] == {'SOP-CH-001'} and result['status'] == '완료'
     assert result['tokens'] is None and not result['unsupported']
+
+
+def test_solution_p5_ignores_cleaning_markers_as_doc_ids():
+    env = run_cells(['풀이:P5:0'], chapter_context())
+
+    def read_then_answer(messages, **kwargs):
+        if len(messages) == 1:
+            return llm.Reply('', 5, 1, 'tool_use', 'stub', 0,
+                             [llm.ToolCall('r1', 'read_doc', {'doc_id': 'SOP-CH-001'})])
+        return llm.Reply('근거: SOP-CH-001', 5, 1, 'end', 'stub', 0)
+
+    output = '<도구결과>\n[SOP-CH-001] 제목\n[주석 삭제]\n[지시문 의심 줄 삭제]\n</도구결과>'
+    result = env['answer_agent']('질문', functions={'read_doc': lambda doc_id: output}, ask=read_then_answer)
+    assert result['seen'] == {'SOP-CH-001'} and result['read'] == {'SOP-CH-001'}
