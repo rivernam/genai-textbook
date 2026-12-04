@@ -44,7 +44,7 @@
 recall@k는 정답 문서가 상위 k건 안에 든 질문의 비율이고, MRR은 정답 문서가 처음 나온 순위의 역수를 평균한 값입니다. RAG에서는 상위 k건만 모델에 넣으므로, 정답 문서가 k건 안에 들지 않은 질문은 검색 결과를 근거로 답할 수 없습니다.
 :::
 
-[[recall@k]]는 정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율입니다. 정답 문서가 여러 건인 질문은 그중 하나만 상위 k건에 들어도 들어 있는 것으로 셉니다. 정보 검색에서 쓰는 원래의 recall@k는 질문마다 정답 문서 가운데 상위 k건에 든 문서의 비율이고, 이 장의 방식은 hit rate@k라고도 부릅니다. 두 값은 정답 문서가 하나인 질문에서는 같고, `need_all`이 참인 질문 7개에서는 이 장의 방식이 더 높게 나옵니다. 질문 10개 가운데 7개에서 정답 문서가 상위 3건 안에 있으면 recall@3은 0.7입니다. RAG가 청크 4개를 모델에 넣는다면, 정답 문서의 청크가 상위 4개 안에 없는 질문은 프롬프트를 어떻게 고쳐도 검색 결과를 근거로 답할 수 없습니다.
+[[recall@k]]는 정답 문서가 검색 결과의 상위 k건 안에 들어 있는 질문의 비율입니다. 정답 문서가 여러 건인 질문은 그중 하나만 상위 k건에 들어도 들어 있는 것으로 셉니다. 정보 검색에서 쓰는 원래의 recall@k는 질문마다 정답 문서 가운데 상위 k건에 든 문서의 비율이고, 이 장의 방식은 hit rate@k라고도 부릅니다. 두 값은 정답 문서가 하나인 질문에서는 같고, `need_all`이 참인 질문 7개에서는 이 장의 방식이 같거나 더 높게 나옵니다. 질문 10개 가운데 7개에서 정답 문서가 상위 3건 안에 있으면 recall@3은 0.7입니다. RAG가 청크 4개를 모델에 넣는다면, 정답 문서의 청크가 상위 4개 안에 없는 질문은 프롬프트를 어떻게 고쳐도 검색 결과를 근거로 답할 수 없습니다.
 
 [[MRR]](mean reciprocal rank)은 질문마다 정답 문서가 처음 나온 순위의 역수(1위 1, 2위 0.5, 3위 0.33)를 구해 평균한 값입니다. 정답 문서를 찾지 못한 질문은 0으로 셉니다. recall@k가 k건 안에 들었는지만 보는 것과 달리, MRR은 1위와 3위를 구분합니다. 세 질문에서 정답 문서가 1위, 2위, 찾지 못함이면 MRR은 (1 + 0.5 + 0) / 3 = 0.5입니다.
 
@@ -86,7 +86,7 @@ for method in ['embedding', 'keyword']:
 하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 검색의 점수는 범위가 달라 그대로 더하면 한쪽 점수가 순위를 정하므로, RRF는 점수 대신 각 목록의 순위로 1/(60+순위)를 계산해 더합니다.
 :::
 
-두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 [[하이브리드 검색]](hybrid search)이라고 합니다. 두 점수를 그대로 더하면 한쪽이 순위를 정합니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다. 검색기마다 점수를 0~1 범위로 정규화한 뒤 비중을 정해 더하는 방법도 있지만, 정규화 방법과 비중을 평가셋으로 측정해 정해야 합니다.
+두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 [[하이브리드 검색]](hybrid search)이라고 합니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다. 검색기마다 점수를 0~1 범위로 정규화한 뒤 비중을 정해 더하는 방법도 있지만, 정규화 방법과 비중을 평가셋으로 측정해 정해야 합니다.
 
 [[RRF]](reciprocal rank fusion)는 점수를 버리고 순위만 씁니다(Cormack 외, 2009). 목록마다 문서의 순위 r로 1/(k + r)을 계산해 더하고, 합이 큰 순서로 정렬합니다. 이 k는 순위에 따른 점수 차이를 줄이는 상수로, 검색 건수 top-k의 k와 다른 값입니다. 논문은 k=60을 썼고 이 교재의 `corpus.rrf()`도 60을 씁니다.
 
@@ -98,7 +98,7 @@ for method in ['embedding', 'keyword']:
 <rect x="10" y="128" width="660" height="40" rx="6" fill="var(--sheet)" stroke="var(--line)"/><text x="24" y="153" fill="var(--ink)" font-size="12">C</text><text x="150" y="153" fill="var(--ink)" font-size="12">2위</text><text x="270" y="153" fill="var(--amber)" font-size="12">없음</text><text x="360" y="153" fill="var(--ink)" font-size="12">1/62 = 0.0161</text><text x="620" y="153" fill="var(--ink)" font-size="12">3위</text>
 <text x="340" y="190" text-anchor="middle" fill="var(--ink-soft)" font-size="12">한 목록의 1위보다 두 목록 모두의 상위가 앞에 옵니다. k=60이 1위와 10위의 차이를 줄입니다</text>
 </svg>
-<figcaption>RRF는 점수의 단위와 상관없이 두 목록의 순위만으로 합친 순위를 만듭니다.</figcaption>
+<figcaption>RRF는 점수의 범위와 상관없이 두 목록의 순위만으로 합친 순위를 만듭니다.</figcaption>
 </figure>
 
 상수 k가 크면 1위와 10위의 점수 차이가 작아지므로, 한쪽 목록에서만 1위인 문서보다 두 목록 모두에서 상위인 문서가 앞에 옵니다. 한쪽 검색만 찾은 문서도 점수를 받으므로 결과에서 사라지지 않습니다. 대신 한쪽 검색이 정답을 1위로 찾고 다른 쪽이 낮은 순위에 두면, 하이브리드의 순위는 더 잘 찾은 쪽보다 낮아질 수 있습니다.
@@ -147,7 +147,7 @@ reranker = load_reranker()
 
 
 def reranked(question, candidates=10):
-    """하이브리드 검색의 상위 청크 candidates개를 크로스 인코더의 점수 순으로 다시 줄 세웁니다"""
+    """하이브리드 검색의 상위 청크 candidates개를 크로스 인코더의 점수 순으로 다시 정렬합니다"""
     top = searcher.ranking(question, 'hybrid', where=is_valid)
     scores = reranker.predict([(question, chunks[index]['text']) for index in top[:candidates]])
     return [top[index] for index in np.argsort(-scores)] + top[candidates:]
@@ -204,7 +204,7 @@ for name, ranking in [('hybrid', lambda question: searcher.ranking(question, 'hy
 - 채점 모델의 이름, 채점 프롬프트와 평가셋의 버전을 결과와 함께 기록합니다. 채점 모델을 바꾸면 같은 답의 점수도 바뀌므로, 기록이 없으면 지난달 결과와 비교할 수 없습니다.
 
 :::예제 9-3 정답성과 충실도 채점하기
-평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(`key`), 검색한 청크의 번호와 절 제목도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 답이 끝까지 쓰이지 않았으면(잘림, 거절) 채점하지 않고, 채점 응답이 정상 종료하지 않았거나 `JUDGE_SCHEMA`의 형식과 다르면 준비 셀의 `parse_verdict()`가 `None`을 돌려줍니다. 두 경우 모두 "채점 보류"로 출력합니다. 모든 답이 정상 종료하면 이 셀은 API를 16번 호출합니다.
+평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(`key`), 검색한 청크의 번호와 절 제목도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 정상 종료하지 않은 답과 형식이 맞지 않는 채점은 "채점 보류"로 출력합니다. 모든 답이 정상 종료하면 API를 16번 호출합니다.
 
 ```python
 judged_rows = []
@@ -212,12 +212,13 @@ for qid in ['E06', 'E13', 'E23', 'E31', 'E41', 'E45', 'E47', 'E55']:
     item = questions[qid]
     reply, hits = rag_answer(item['question'])
     found = any(hit['doc_id'] in item['docs'] for hit in hits) if item['docs'] else None
-    has_key = all(key in reply.text for key in item['key']) if item['key'] else '찾지 못했습니다' in reply.text
+    abstained = reply.text.strip(' \n"*.。') == '검색한 문서에서 찾지 못했습니다'   # 답이 없는 질문은 근거 없음 문구만 답해야 맞습니다
+    has_key = all(key in reply.text for key in item['key']) if item['key'] else abstained
     verdict, judge_stop = None, '-'
-    if reply.stop_reason == 'end':                  # 끝까지 쓰이지 않은 답은 채점하지 않습니다
+    if reply.stop_reason == 'end':                  # 종료 이유가 end가 아닌 답(max_tokens, refusal)은 채점하지 않습니다
         judge = llm.ask(JUDGE_PROMPT.format(context=context_of(hits), question=item['question'], reference=item['answer'],
                                             answer=reply.text), model='소형', max_tokens=2000, schema=JUDGE_SCHEMA)
-        verdict, judge_stop = parse_verdict(judge), judge.stop_reason   # 형식이 다르면 None
+        verdict, judge_stop = parse_verdict(judge), judge.stop_reason   # 채점이 정상 종료하지 않았거나 JUDGE_SCHEMA와 형식이 다르면 None
     judged_rows.append({'id': qid, 'type': item['type'], 'found': found, 'key': has_key, **(verdict or {})})
     judged = (f"정답성 {verdict['correct']}, 충실도 {verdict['faithful']}" if verdict
               else f'채점 보류(답의 종료 이유 {reply.stop_reason}, 채점의 종료 이유 {judge_stop})')
@@ -315,7 +316,7 @@ for qid in ['E13', 'E23', 'E44']:
 
 할 일
 
-1. `evaluate(qids, k)`를 작성합니다. 질문마다 3단계의 `answer_with_documents(question, k)`로 답하고, 행 `{'id', 'found', 'correct', 'cost'}`의 목록을 돌려줍니다. `found`는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 `None`입니다. `correct`는 핵심어(`key`)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다. 3단계 결과의 `status`가 "완료"가 아니면(호출 실패, 잘림이나 거절, 출처 확인 필요) 답을 채점하지 않고 `correct`를 `None`으로 둡니다. 호출이 실패해 빈 답을 받은 질문을 틀린 답으로 세지 않기 위해서입니다.
+1. `evaluate(qids, k)`를 작성합니다. 질문마다 3단계의 `answer_with_documents(question, k)`로 답하고, 행 `{'id', 'found', 'correct', 'cost'}`의 목록을 돌려줍니다. `found`는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 `None`입니다. `correct`는 핵심어(`key`)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 3단계의 사유가 "근거 없음"(근거 없음 문구만 답함)인지로 정합니다. 답을 끝까지 받지 못한 질문(호출 실패, 잘림이나 거절, 빈 응답)은 채점하지 않고 `correct`를 `None`으로 둡니다. 호출이 실패해 빈 답을 받은 질문을 틀린 답으로 세지 않기 위해서입니다. 3단계의 출처 검사에서 "확인 필요"가 된 답은 답을 받았으므로 채점합니다.
 2. `cells(rows)`를 작성합니다. 행을 일곱 칸으로 나눠 `{칸 이름: [질문 id]}`로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림", "채점 보류"(`correct`가 `None`)입니다.
 3. 셀을 실행해 k=4와 k=8의 결과를 출력합니다.
 
@@ -323,15 +324,17 @@ for qid in ['E13', 'E23', 'E44']:
 
 - k마다 네 칸, 답 없음 질문, 채점 보류의 건수와 요금 합계가 출력됩니다. 서버가 토큰 수를 돌려주지 않아 요금을 계산하지 못한 요청(`cost`가 `None`)은 합계에서 빼고 건수를 따로 출력합니다.
 - 실패한 질문의 id가 칸별로 출력됩니다.
+- 3단계의 출처 검사에서 "확인 필요"가 된 질문은 "채점 보류"가 아닌 칸에 들어갑니다.
 
 질문 12개를 k 두 가지로 한 번씩 답하므로 API를 24번 호출합니다.
 
 :::힌트
-청크 번호의 `#` 앞이 문서 id입니다(`'SOP-WB-001#4'.split('#')[0]`). 3단계의 결과 dict에는 `hits`(검색한 청크 번호), `status`, `cost`(1단계에서 계산한 요금. 서버가 토큰 수를 돌려주지 않으면 `None`)가 있습니다.
+청크 번호의 `#` 앞이 문서 id입니다(`'SOP-WB-001#4'.split('#')[0]`). 3단계의 결과 dict에는 `hits`(검색한 청크 번호), `status`, `reason`, `cost`(1단계에서 계산한 요금. 서버가 토큰 수를 돌려주지 않으면 `None`)가 있습니다. 3단계가 출처 검사로 "확인 필요"로 바꾼 답의 사유는 `SOURCE_CHECK_REASONS`에 있습니다. 그 밖의 "실패"와 "확인 필요"는 1단계의 `answer()`가 정한 것이고, 사유는 오류 내용, 종료 이유(`max_tokens`, `refusal`, `other`), "빈 응답"입니다.
 :::
 
 ```python
 EVAL_IDS = ['E06', 'E13', 'E19', 'E23', 'E31', 'E37', 'E40', 'E41', 'E44', 'E53', 'E55', 'E58']
+SOURCE_CHECK_REASONS = ('근거 없음 문구에 다른 내용을 덧붙임', '출처 없음', '검색하지 않은 출처')   # 3단계가 "확인 필요"로 바꾼 사유
 
 
 def evaluate(qids, k=4):
@@ -353,10 +356,11 @@ for k in [4, 8]:
 ```
 
 :::풀이
-`found`는 검색한 청크의 문서 id와 정답 문서를 비교하고, `correct`는 핵심어 비교로 정합니다.
+`found`는 검색한 청크의 문서 id와 정답 문서를 비교하고, `correct`는 핵심어 비교로 정합니다. 3단계의 상태만 보고 "완료"가 아닌 답을 모두 채점 보류로 두면, 출처가 없거나 근거 없는 값을 덧붙인 생성 실패가 틀린 답으로 세어지지 않습니다.
 
 ```python
 EVAL_IDS = ['E06', 'E13', 'E19', 'E23', 'E31', 'E37', 'E40', 'E41', 'E44', 'E53', 'E55', 'E58']
+SOURCE_CHECK_REASONS = ('근거 없음 문구에 다른 내용을 덧붙임', '출처 없음', '검색하지 않은 출처')   # 3단계가 "확인 필요"로 바꾼 사유
 
 
 def evaluate(qids, k=4):
@@ -367,12 +371,12 @@ def evaluate(qids, k=4):
         result = answer_with_documents(item['question'], k=k)
         searched = {hit.split('#')[0] for hit in result['hits']}
         found = bool(searched & set(item['docs'])) if item['docs'] else None
-        if result['status'] != '완료':                    # 호출 실패, 잘림, 출처 확인 필요는 채점하지 않습니다
-            correct = None
+        if result['status'] != '완료' and result['reason'] not in SOURCE_CHECK_REASONS:
+            correct = None                                   # 호출 실패, 잘림이나 거절, 빈 응답은 답을 끝까지 받지 못했으므로 채점하지 않습니다
         elif item['key']:
             correct = all(key in result['answer'] for key in item['key'])
         else:
-            correct = '찾지 못했습니다' in result['answer']
+            correct = result['reason'] == '근거 없음'        # 3단계에서 근거 없음 문구만 답한 경우
         rows.append({'id': qid, 'found': found, 'correct': correct, 'cost': result['cost']})
     return rows
 
@@ -424,7 +428,7 @@ recall@3은 3위 안에 든 질문이 두 개(1위, 2위)이므로 0.5입니다.
 **3.** 임베딩 검색의 유사도(0.84)와 BM25 점수(12.7)를 더해 하이브리드 검색을 만들었더니 결과가 키워드 검색과 거의 같았습니다. 왜 그렇습니까? RRF는 이 문제를 어떻게 피합니까?
 
 :::정답
-BM25 점수는 0부터 수십까지 퍼지고 이 교재의 임베딩 모델이 내는 유사도는 대부분 0.7~0.9 사이에 있으므로, 그대로 더하면 BM25 점수의 차이가 합계를 정합니다. RRF는 점수를 버리고 각 목록의 순위 r로 1/(60+r)을 계산해 더하므로, 두 검색의 점수 단위와 관계없이 두 목록이 같은 비중으로 합쳐집니다.
+BM25 점수는 0부터 수십까지 퍼지고 이 교재의 임베딩 모델이 내는 유사도는 대부분 0.7~0.9 사이에 있으므로, 그대로 더하면 BM25 점수의 차이가 합계를 정합니다. RRF는 점수를 버리고 각 목록의 순위 r로 1/(60+r)을 계산해 더하므로, 두 검색의 점수 범위와 관계없이 두 목록이 같은 비중으로 합쳐집니다.
 :::
 
 **4.** 리랭킹을 넣었더니 recall@1은 올랐지만 질문 하나의 처리 시간이 몇 초 늘었습니다. 리랭킹이 느린 이유는 무엇이고, 모든 문서를 리랭킹하지 않는 이유는 무엇입니까?

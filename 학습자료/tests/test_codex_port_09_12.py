@@ -78,33 +78,39 @@ def p4_scope(results):
     """실습 P4 풀이를 가짜 3단계 결과로 실행할 scope. results: {질문 id: 3단계 결과 dict}"""
     questions = {qid: {'question': qid, 'docs': ['DOC-A'], 'key': ['정답']} for qid in EVAL_IDS}
     questions['E55'] = {'question': 'E55', 'docs': [], 'key': []}
-    default = {'status': '완료', 'answer': '정답 [DOC-A#1]', 'hits': ['DOC-A#1'], 'cost': 0.001}
+    default = {'status': '완료', 'reason': 'end', 'answer': '정답 [DOC-A#1]', 'hits': ['DOC-A#1'], 'cost': 0.001}
     return {'questions': questions,
             'answer_with_documents': lambda question, k=4: dict(default, **results.get(question, {}))}
 
 
 def test_p4_holds_unfinished_answers_and_reports_missing_costs():
     scope = p4_scope({
-        'E13': {'status': '실패', 'answer': '', 'cost': 0.0},              # 호출 실패: 틀린 답으로 세지 않음
-        'E23': {'status': '확인 필요', 'answer': '정답이 잘', 'cost': None},  # 잘림, 토큰 수 없음
+        'E13': {'status': '실패', 'reason': 'timeout', 'answer': '', 'cost': 0.0},           # 호출 실패: 틀린 답으로 세지 않음
+        'E23': {'status': '확인 필요', 'reason': 'max_tokens', 'answer': '정답이 잘', 'cost': None},  # 잘림, 토큰 수 없음
+        'E31': {'status': '확인 필요', 'reason': '빈 응답', 'answer': ''},                    # 빈 응답: 채점 보류
+        'E37': {'status': '확인 필요', 'reason': '근거 없음 문구에 다른 내용을 덧붙임',
+                'answer': '검색한 문서에서 찾지 못했습니다. 참고로 175℃입니다.'},            # 생성 실패: 채점함
+        'E58': {'status': '확인 필요', 'reason': '출처 없음', 'answer': '정답입니다'},         # 출처만 없음: 채점함
         'E40': {'answer': '모르겠습니다', 'hits': ['DOC-B#2']},               # 못 찾고 틀림
-        'E55': {'answer': '검색한 문서에서 찾지 못했습니다'},
+        'E55': {'answer': '검색한 문서에서 찾지 못했습니다', 'reason': '근거 없음'},
     })
     output = io.StringIO()
     with redirect_stdout(output):
         exec(compile(cell('09', '풀이:P4:0'), '풀이 P4', 'exec'), scope)
     rows = scope['evaluate'](EVAL_IDS, 4)
     by_id = {row['id']: row for row in rows}
-    assert by_id['E13']['correct'] is None and by_id['E23']['correct'] is None
+    assert by_id['E13']['correct'] is None and by_id['E23']['correct'] is None and by_id['E31']['correct'] is None
+    assert by_id['E37']['correct'] is False and by_id['E58']['correct'] is True
     assert by_id['E40'] == {'id': 'E40', 'found': False, 'correct': False, 'cost': 0.001}
     assert by_id['E55']['found'] is None and by_id['E55']['correct'] is True
     grouped = scope['cells'](rows)
-    assert grouped['채점 보류'] == ['E13', 'E23']
+    assert grouped['채점 보류'] == ['E13', 'E23', 'E31']
+    assert grouped['찾고 틀림(생성 실패)'] == ['E37']
     assert grouped['못 찾고 틀림(검색 실패)'] == ['E40']
     assert grouped['답 없음, 맞음'] == ['E55']
     assert sum(len(ids) for ids in grouped.values()) == len(EVAL_IDS)
     printed = output.getvalue()
-    assert '요금을 계산하지 못한 요청 1건' in printed and '채점 보류 2건' in printed
+    assert '요금을 계산하지 못한 요청 1건' in printed and '채점 보류 3건' in printed
 
 
 def test_p4_exercise_cell_runs_its_print_loop_with_missing_costs():
