@@ -19,8 +19,11 @@ PRICES = {'소형': {'input': 0.10, 'output': 0.50}, '기본': {'input': 2.00, '
 
 
 def cost(reply, tier):
-    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다"""
+    """응답 하나의 요금(달러). 입력 토큰과 출력 토큰(thinking 포함)에 각각의 단가를 곱해 더합니다.
+    서버가 토큰 수를 돌려주지 않으면 요금을 계산할 수 없으므로 None을 돌려줍니다"""
     price = PRICES[tier]
+    if reply.input_tokens is None or reply.output_tokens is None:
+        return None
     return (reply.input_tokens * price['input'] + reply.output_tokens * price['output']) / 1_000_000
 
 
@@ -107,6 +110,21 @@ reason에는 판정의 근거를 한 문장으로 쓴다.
 {answer}"""
 JUDGE_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['faithful', 'correct', 'reason'],
                 'properties': {'faithful': {'type': 'boolean'}, 'correct': {'type': 'boolean'}, 'reason': {'type': 'string'}}}
+
+
+def parse_verdict(reply):
+    """예제 9-3용. 채점 응답을 dict로 바꿉니다. 정상 종료가 아니거나 JUDGE_SCHEMA의 형식과 다르면 None"""
+    if reply.stop_reason != 'end':
+        return None
+    try:
+        verdict = json.loads(reply.text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(verdict, dict) or not isinstance(verdict.get('reason'), str):
+        return None
+    if not all(isinstance(verdict.get(key), bool) for key in ('faithful', 'correct')):
+        return None
+    return verdict
 
 
 print(f'문서 {len(catalog)}건, 청크 {len(chunks)}개, 글을 뽑지 못한 문서 {failed}')

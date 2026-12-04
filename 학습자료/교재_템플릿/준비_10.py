@@ -89,6 +89,8 @@ def extract(doc_id):
 def extract_triples(reports):
     """예제 10-3용. 보고서마다 extract()를 호출해 (트리플 목록, 실패 목록)을 돌려줍니다.
 
+    같은 트리플을 여러 번 뽑으면 하나만 남깁니다. 남기면 예제 10-4에서 보고서 수를 셀 때 같은 보고서를 두 번 셉니다.
+
     한 번에 4건까지 병렬로 보냅니다(5장). 실패한 보고서는 (보고서, 사유)로 실패 목록에 남기고 빈 목록을 씁니다.
     예외를 여기서 잡지 않으면 pool.map의 결과를 꺼낼 때 다시 발생해 받은 결과까지 잃습니다(5장).
     """
@@ -102,7 +104,7 @@ def extract_triples(reports):
             return []
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        triples = [triple for found in pool.map(extract_or_record, reports) for triple in found]
+        triples = sorted({triple for found in pool.map(extract_or_record, reports) for triple in found})
     return triples, failed
 
 

@@ -83,10 +83,10 @@ for method in ['embedding', 'keyword']:
 ## 하이브리드 검색과 RRF
 
 :::요점
-하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 검색의 점수는 단위가 달라 더할 수 없으므로, RRF는 점수 대신 각 목록의 순위로 1/(60+순위)를 계산해 더합니다.
+하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 검색의 점수는 범위가 달라 그대로 더하면 한쪽 점수가 순위를 정하므로, RRF는 점수 대신 각 목록의 순위로 1/(60+순위)를 계산해 더합니다.
 :::
 
-두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 [[하이브리드 검색]](hybrid search)이라고 합니다. 점수를 그대로 더할 수는 없습니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다.
+두 검색은 놓치는 질문이 다릅니다(7장). 둘의 결과를 합치는 검색을 [[하이브리드 검색]](hybrid search)이라고 합니다. 두 점수를 그대로 더하면 한쪽이 순위를 정합니다. 이 교재의 임베딩 모델(multilingual-e5-small)이 내는 코사인 유사도는 대부분 0.7~0.9이고, BM25 점수는 질문의 낱말 수에 따라 0부터 수십까지 나오므로, 그대로 더하면 BM25 점수가 순위를 정합니다. 검색기마다 점수를 0~1 범위로 정규화한 뒤 비중을 정해 더하는 방법도 있지만, 정규화 방법과 비중을 평가셋으로 측정해 정해야 합니다.
 
 [[RRF]](reciprocal rank fusion)는 점수를 버리고 순위만 씁니다(Cormack 외, 2009). 목록마다 문서의 순위 r로 1/(k + r)을 계산해 더하고, 합이 큰 순서로 정렬합니다. 이 k는 순위에 따른 점수 차이를 줄이는 상수로, 검색 건수 top-k의 k와 다른 값입니다. 논문은 k=60을 썼고 이 교재의 `corpus.rrf()`도 60을 씁니다.
 
@@ -204,20 +204,25 @@ for name, ranking in [('hybrid', lambda question: searcher.ranking(question, 'hy
 - 채점 모델의 이름, 채점 프롬프트와 평가셋의 버전을 결과와 함께 기록합니다. 채점 모델을 바꾸면 같은 답의 점수도 바뀌므로, 기록이 없으면 지난달 결과와 비교할 수 없습니다.
 
 :::예제 9-3 정답성과 충실도 채점하기
-평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(`key`), 검색한 청크의 번호와 절 제목도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 이 셀은 API를 16번 호출합니다.
+평가 질문 8개(답이 없는 질문과 스캔 문서에만 답이 있는 질문 포함)를 8장의 RAG로 답하고, 같은 소형 모델로 정답성과 충실도를 채점합니다. 검색 결과에 정답 문서가 있었는지(찾음), 핵심어가 답에 있는지(`key`), 검색한 청크의 번호와 절 제목도 함께 출력합니다. 채점 모델의 판정과 핵심어 비교가 다른 질문이 있는지 봅니다. 답이 끝까지 쓰이지 않았으면(잘림, 거절) 채점하지 않고, 채점 응답이 정상 종료하지 않았거나 `JUDGE_SCHEMA`의 형식과 다르면 준비 셀의 `parse_verdict()`가 `None`을 돌려줍니다. 두 경우 모두 "채점 보류"로 출력합니다. 모든 답이 정상 종료하면 이 셀은 API를 16번 호출합니다.
 
 ```python
 judged_rows = []
 for qid in ['E06', 'E13', 'E23', 'E31', 'E41', 'E45', 'E47', 'E55']:
     item = questions[qid]
     reply, hits = rag_answer(item['question'])
-    verdict = json.loads(llm.ask(JUDGE_PROMPT.format(context=context_of(hits), question=item['question'], reference=item['answer'],
-                                                     answer=reply.text), model='소형', max_tokens=2000, schema=JUDGE_SCHEMA).text)
     found = any(hit['doc_id'] in item['docs'] for hit in hits) if item['docs'] else None
     has_key = all(key in reply.text for key in item['key']) if item['key'] else '찾지 못했습니다' in reply.text
-    judged_rows.append({'id': qid, 'type': item['type'], 'found': found, 'key': has_key, **verdict})
-    print(f"{qid}({item['type']}) 찾음 {found}, 핵심어 {has_key}, 정답성 {verdict['correct']}, 충실도 {verdict['faithful']}")
-    print(f"  답: {reply.text.strip().replace(chr(10), ' ')[:110]}\n  채점 근거: {verdict['reason'][:110]}")
+    verdict, judge_stop = None, '-'
+    if reply.stop_reason == 'end':                  # 끝까지 쓰이지 않은 답은 채점하지 않습니다
+        judge = llm.ask(JUDGE_PROMPT.format(context=context_of(hits), question=item['question'], reference=item['answer'],
+                                            answer=reply.text), model='소형', max_tokens=2000, schema=JUDGE_SCHEMA)
+        verdict, judge_stop = parse_verdict(judge), judge.stop_reason   # 형식이 다르면 None
+    judged_rows.append({'id': qid, 'type': item['type'], 'found': found, 'key': has_key, **(verdict or {})})
+    judged = (f"정답성 {verdict['correct']}, 충실도 {verdict['faithful']}" if verdict
+              else f'채점 보류(답의 종료 이유 {reply.stop_reason}, 채점의 종료 이유 {judge_stop})')
+    print(f"{qid}({item['type']}) 찾음 {found}, 핵심어 {has_key}, {judged}")
+    print(f"  답: {reply.text.strip().replace(chr(10), ' ')[:110]}\n  채점 근거: {verdict['reason'][:110] if verdict else '-'}")
     print('  검색한 청크:', [f"{hit['chunk_id']} {hit['section']}" for hit in hits])
 ```
 :::
@@ -310,19 +315,19 @@ for qid in ['E13', 'E23', 'E44']:
 
 할 일
 
-1. `evaluate(qids, k)`를 작성합니다. 질문마다 3단계의 `answer_with_documents(question, k)`로 답하고, 행 `{'id', 'found', 'correct', 'cost'}`의 목록을 돌려줍니다. `found`는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 `None`입니다. `correct`는 핵심어(`key`)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다.
-2. `cells(rows)`를 작성합니다. 행을 여섯 칸으로 나눠 `{칸 이름: [질문 id]}`로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림"입니다.
+1. `evaluate(qids, k)`를 작성합니다. 질문마다 3단계의 `answer_with_documents(question, k)`로 답하고, 행 `{'id', 'found', 'correct', 'cost'}`의 목록을 돌려줍니다. `found`는 검색한 청크에 정답 문서가 있었는지이고, 답이 없는 질문은 `None`입니다. `correct`는 핵심어(`key`)가 모두 답에 들어 있는지로 정하고, 답이 없는 질문은 "찾지 못했습니다"가 답에 있는지로 정합니다. 3단계 결과의 `status`가 "완료"가 아니면(호출 실패, 잘림이나 거절, 출처 확인 필요) 답을 채점하지 않고 `correct`를 `None`으로 둡니다. 호출이 실패해 빈 답을 받은 질문을 틀린 답으로 세지 않기 위해서입니다.
+2. `cells(rows)`를 작성합니다. 행을 일곱 칸으로 나눠 `{칸 이름: [질문 id]}`로 돌려줍니다. 칸 이름은 "찾고 맞음", "찾고 틀림(생성 실패)", "못 찾고 맞음", "못 찾고 틀림(검색 실패)", "답 없음, 맞음", "답 없음, 틀림", "채점 보류"(`correct`가 `None`)입니다.
 3. 셀을 실행해 k=4와 k=8의 결과를 출력합니다.
 
 완료 기준
 
-- k마다 네 칸과 답 없음 질문의 건수, 요금 합계가 출력됩니다.
+- k마다 네 칸, 답 없음 질문, 채점 보류의 건수와 요금 합계가 출력됩니다. 서버가 토큰 수를 돌려주지 않아 요금을 계산하지 못한 요청(`cost`가 `None`)은 합계에서 빼고 건수를 따로 출력합니다.
 - 실패한 질문의 id가 칸별로 출력됩니다.
 
 질문 12개를 k 두 가지로 한 번씩 답하므로 API를 24번 호출합니다.
 
 :::힌트
-청크 번호의 `#` 앞이 문서 id입니다(`'SOP-WB-001#4'.split('#')[0]`). 3단계의 결과 dict에는 `hits`(검색한 청크 번호)와 `cost`(1단계에서 계산한 요금)가 있습니다.
+청크 번호의 `#` 앞이 문서 id입니다(`'SOP-WB-001#4'.split('#')[0]`). 3단계의 결과 dict에는 `hits`(검색한 청크 번호), `status`, `cost`(1단계에서 계산한 요금. 서버가 토큰 수를 돌려주지 않으면 `None`)가 있습니다.
 :::
 
 ```python
@@ -330,18 +335,19 @@ EVAL_IDS = ['E06', 'E13', 'E19', 'E23', 'E31', 'E37', 'E40', 'E41', 'E44', 'E53'
 
 
 def evaluate(qids, k=4):
-    """질문마다 {'id', 'found', 'correct', 'cost'}를 담은 행의 목록. 답이 없는 질문의 found는 None입니다"""
+    """질문마다 {'id', 'found', 'correct', 'cost'}를 담은 행의 목록. 답이 없는 질문의 found, 채점하지 않은 질문의 correct는 None입니다"""
     return []  # TODO
 
 
 def cells(rows):
-    """행을 네 칸과 답 없음으로 나눠 {칸 이름: [질문 id]}로 돌려줍니다"""
+    """행을 네 칸, 답 없음, 채점 보류로 나눠 {칸 이름: [질문 id]}로 돌려줍니다"""
     return {}  # TODO
 
 
 for k in [4, 8]:
     rows = evaluate(EVAL_IDS, k)
-    print(f"k={k}: 요금 {sum(row['cost'] for row in rows):.4f}달러")
+    costs = [row['cost'] for row in rows if row['cost'] is not None]      # 토큰 수를 받지 못한 요청은 None
+    print(f"k={k}: 요금 {sum(costs):.4f}달러, 요금을 계산하지 못한 요청 {len(rows) - len(costs)}건")
     for name, ids in cells(rows).items():
         print(f'  {name} {len(ids)}건: {ids}')
 ```
@@ -354,14 +360,16 @@ EVAL_IDS = ['E06', 'E13', 'E19', 'E23', 'E31', 'E37', 'E40', 'E41', 'E44', 'E53'
 
 
 def evaluate(qids, k=4):
-    """질문마다 {'id', 'found', 'correct', 'cost'}를 담은 행의 목록. 답이 없는 질문의 found는 None입니다"""
+    """질문마다 {'id', 'found', 'correct', 'cost'}를 담은 행의 목록. 답이 없는 질문의 found, 채점하지 않은 질문의 correct는 None입니다"""
     rows = []
     for qid in qids:
         item = questions[qid]
         result = answer_with_documents(item['question'], k=k)
         searched = {hit.split('#')[0] for hit in result['hits']}
         found = bool(searched & set(item['docs'])) if item['docs'] else None
-        if item['key']:
+        if result['status'] != '완료':                    # 호출 실패, 잘림, 출처 확인 필요는 채점하지 않습니다
+            correct = None
+        elif item['key']:
             correct = all(key in result['answer'] for key in item['key'])
         else:
             correct = '찾지 못했습니다' in result['answer']
@@ -370,13 +378,15 @@ def evaluate(qids, k=4):
 
 
 def cells(rows):
-    """행을 네 칸과 답 없음으로 나눠 {칸 이름: [질문 id]}로 돌려줍니다"""
+    """행을 네 칸, 답 없음, 채점 보류로 나눠 {칸 이름: [질문 id]}로 돌려줍니다"""
     names = {(True, True): '찾고 맞음', (True, False): '찾고 틀림(생성 실패)',
              (False, True): '못 찾고 맞음', (False, False): '못 찾고 틀림(검색 실패)'}
     grouped = {name: [] for name in names.values()}
-    grouped.update({'답 없음, 맞음': [], '답 없음, 틀림': []})
+    grouped.update({'답 없음, 맞음': [], '답 없음, 틀림': [], '채점 보류': []})
     for row in rows:
-        if row['found'] is None:
+        if row['correct'] is None:
+            grouped['채점 보류'].append(row['id'])
+        elif row['found'] is None:
             grouped['답 없음, 맞음' if row['correct'] else '답 없음, 틀림'].append(row['id'])
         else:
             grouped[names[(row['found'], row['correct'])]].append(row['id'])
@@ -385,7 +395,8 @@ def cells(rows):
 
 for k in [4, 8]:
     rows = evaluate(EVAL_IDS, k)
-    print(f"k={k}: 요금 {sum(row['cost'] for row in rows):.4f}달러")
+    costs = [row['cost'] for row in rows if row['cost'] is not None]      # 토큰 수를 받지 못한 요청은 None
+    print(f"k={k}: 요금 {sum(costs):.4f}달러, 요금을 계산하지 못한 요청 {len(rows) - len(costs)}건")
     for name, ids in cells(rows).items():
         print(f'  {name} {len(ids)}건: {ids}')
 ```
