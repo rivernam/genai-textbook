@@ -262,3 +262,14 @@ def test_failed_or_unexecuted_cells_are_not_results(tmp_path):
     path = tmp_path / '실행.ipynb'
     nbformat.write(new_notebook(cells=[good, failed, skipped]), path)
     assert set(learn_nb.load_outputs(path)) == {'예제:1-1:0'}
+
+
+def test_definitions_only_drops_assignments_that_read_dropped_names():
+    source = ('def answer(x):\n    return x\n\n'
+              'results = [answer(n) for n in range(3)]\n'
+              'known = [r for r in results if r]\n'
+              'LIMIT = 3\n'
+              'print(sum(known))')
+    kept = learn_nb.definitions_only(source)
+    assert 'def answer' in kept and 'LIMIT = 3' in kept
+    assert 'results' not in kept and 'known' not in kept

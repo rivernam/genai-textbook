@@ -179,10 +179,17 @@ def _retry_after_seconds(headers) -> float | None:
         return None
 
 
+RETRY_AFTER_LIMIT = 60
+
+
 def retry_delay(error: CallError, attempt: int) -> float:
-    """첫 실패를 0으로 세어 다음 시도의 대기 시간(초)을 계산한다."""
+    """첫 실패를 0으로 세어 다음 시도의 대기 시간(초)을 계산한다.
+
+    retry-after가 있으면 그 값에 0~1초의 지터를 더한다(같은 때 429를 받은 병렬 요청이 같은 때 다시 보내지 않게).
+    너무 긴 값은 RETRY_AFTER_LIMIT초로 줄인다. 없으면 1초, 2초, 4초 …로 늘리고 그 25%까지 지터를 더한다.
+    """
     if error.retry_after is not None:
-        return error.retry_after
+        return min(error.retry_after, RETRY_AFTER_LIMIT) + random.uniform(0, 1)
     backoff = 2 ** min(attempt, 6)
     return backoff + random.uniform(0, backoff * 0.25)
 
@@ -318,6 +325,8 @@ def send(messages: list[dict], *, system: str | None = None, model: str = '기�
                       usage.completion_tokens if usage else None,
                       # 구조화 출력의 거절은 종료 이유가 아니라 message.refusal 필드로 온다
                       'refusal' if getattr(choice.message, 'refusal', None)
+                      # 도구 호출을 담고도 finish_reason을 "stop"으로 돌려주는 서버가 있어 도구 호출이 있으면 tool_use로 본다
+                      else 'tool_use' if calls
                       else _OPENAI_STOP.get(choice.finish_reason, 'other'), response.model)
     except sdk.APIError as error:
         raise _to_call_error(error, sdk) from error

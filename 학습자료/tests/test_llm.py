@@ -519,7 +519,22 @@ def test_retry_after_is_honored(openai_env):
     openai_env.response_headers = {'Retry-After': '7'}
     openai_env.script = [(429, ERROR), (200, openai_body())]
     llm.ask('질문')
-    assert openai_env.waits == [7]
+    assert openai_env.waits == [7]          # random.uniform은 픽스처에서 아래쪽 끝(0)을 돌려준다
+
+
+def test_retry_after_is_capped_and_jittered(monkeypatch):
+    monkeypatch.setattr('random.uniform', lambda low, high: high)
+    error = llm.CallError('rate_limit', 429, '혼잡', retry_after=3600)
+    assert llm.retry_delay(error, 0) == llm.RETRY_AFTER_LIMIT + 1
+
+
+def test_openai_tool_calls_with_stop_finish_reason_are_tool_use(openai_env):
+    body = openai_body()
+    body['choices'][0]['message']['tool_calls'] = [
+        {'id': 'call_1', 'type': 'function', 'function': {'name': 'search_docs', 'arguments': '{"query": "x"}'}}]
+    body['choices'][0]['finish_reason'] = 'stop'
+    openai_env.script = [(200, body)]
+    assert llm.ask('질문').stop_reason == 'tool_use'
 
 
 def test_retry_backoff_includes_jitter(monkeypatch):

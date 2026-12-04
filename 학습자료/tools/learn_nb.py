@@ -317,7 +317,8 @@ def chapter_notebook(text, setup_text, outputs=None, html_name='', solution=Fals
 def definitions_only(source):
     """풀이 셀에서 뒤 단계가 쓰는 정의만 남긴다. 정의를 확인하려고 실행하는 줄(출력, 반복, 호출)은 뺀다.
 
-    남기는 것: import, 함수와 클래스 정의, 그리고 그 셀의 함수를 부르지 않는 대입문과 with 문.
+    남기는 것: import, 함수와 클래스 정의, 그리고 그 셀의 함수를 부르지 않고 뺀 줄이 만든 이름도 읽지 않는
+    대입문과 with 문.
     그 셀의 함수를 부르는 줄(예: 문의 몇 건을 보내 보는 반복문)과 print 같은 식 문장은 뺀다. 앞 단계의 첫 풀이 셀은
     정의 뒤에 문의 몇 건을 실제로 보내 보는 줄이 있어서, 그대로 넣으면 노트북을 위에서부터 실행할 때
     앞 단계마다 API를 다시 부른다.
@@ -330,16 +331,23 @@ def definitions_only(source):
         return any(isinstance(child, ast.Call) and isinstance(child.func, ast.Name) and child.func.id in defined
                    for child in ast.walk(node))
 
+    dropped = set()                      # 뺀 문장이 값을 넣은 이름. 이 이름을 읽는 대입문도 뺀다
+
+    def names(node, context):
+        return {child.id for child in ast.walk(node) if isinstance(child, ast.Name) and isinstance(child.ctx, context)}
+
     def keep(node):
         if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             return True
         if isinstance(node, (ast.With, ast.Assign, ast.AnnAssign)):
-            return not calls_defined(node)
+            return not calls_defined(node) and not names(node, ast.Load) & dropped
         return False
 
     kept = []
     for node in tree.body:
-        if keep(node):
+        if not keep(node):
+            dropped |= names(node, ast.Store)
+        else:
             start = min([node.lineno] + [decorator.lineno for decorator in getattr(node, 'decorator_list', [])])
             kept.append('\n'.join(lines[start - 1:node.end_lineno]))
     return '\n\n'.join(kept)

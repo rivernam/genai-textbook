@@ -9,7 +9,13 @@ STOP_STATUS = {'max_tokens': '출력 잘림', 'refusal': '거절'}
 def run_tool_loop(question, *, system, tools, functions, max_steps=6, model='소형',
                   authorize=None, write_tools=(), approve=None, ask=None,
                   on_reply=None, on_tool_result=None):
-    """정상 종료만 답으로 반환합니다. 도구 호출은 검증, 권한, 승인 순으로 확인합니다."""
+    """질문 하나를 도구를 쓰는 루프로 처리하고 결과 사전을 돌려줍니다. 정상 종료(end)만 답으로 인정합니다.
+
+    도구 호출은 등록 여부와 인자(스키마), 권한(authorize), 사람 승인(write_tools에 든 도구만 approve) 순으로
+    확인합니다. 빈 id나 이미 처리한 id가 오면 상태 '오류'로 멈춥니다.
+    결과: answer, status('완료', '단계 상한', '출력 잘림', '거절', '오류'), error, steps,
+    tokens(입력과 출력 토큰의 합. 서버가 알려 주지 않으면 None), trace([(도구 이름, 인자, 오류 여부)])
+    """
     if max_steps < 1:
         raise ValueError('단계 상한은 1 이상이어야 합니다.')
     ask = llm.ask_messages if ask is None else ask
@@ -26,7 +32,7 @@ def run_tool_loop(question, *, system, tools, functions, max_steps=6, model='소
         try:
             reply = ask(messages, system=system, tools=tools, model=model, max_tokens=2000)
         except llm.CallError as error:
-            result.update(status='오류', error=error.kind, tokens=None)
+            result.update(status='오류', error=error.kind)    # 앞 단계까지 센 토큰은 그대로 둡니다
             break
         if result['tokens'] is not None:
             if reply.input_tokens is None or reply.output_tokens is None:
@@ -77,6 +83,9 @@ def _run_tool(call, validator, functions, authorize, write_tools, approve):
         if not isinstance(output, str):
             return '도구 결과가 문자열이 아닙니다.', True
         return output, False
+    except ValueError as error:
+        # 도구 함수가 모델에 알려 주려고 발생시킨 오류(예: 없는 문서 번호)는 메시지를 그대로 돌려줍니다
+        return str(error), True
     except Exception:
-        # 내부 예외의 상세 메시지는 도구 결과에 넣지 않습니다.
+        # 그 밖의 예외 메시지에는 내부 경로나 설정이 들어 있을 수 있으므로 도구 결과에 넣지 않습니다
         return '도구 실행에 실패했습니다. 도구와 인자를 확인하세요.', True
