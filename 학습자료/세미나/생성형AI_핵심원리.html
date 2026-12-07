@@ -35,7 +35,7 @@ h2{font-size:clamp(26px,2.7vw,42px)}
 [data-s].dim{opacity:.22}
 .key{background:var(--wash);border-left:4px solid var(--teal);padding:10px 14px;border-radius:4px;margin:.6em 0}
 .warn{background:var(--redw);border-left:4px solid var(--red)}
-.fig{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.fig{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:10px}
 .fig svg{width:100%;height:100%;display:block}
 .cap{font-size:.78em;color:var(--soft);margin:0}
 .panel{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
@@ -176,6 +176,25 @@ input[type=range]{accent-color:var(--teal);width:200px}
  .help{display:none}
 }
 @media (max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.cand{grid-template-columns:5.5em minmax(0,1fr) 3.8em}.memrow{grid-template-columns:6.5em minmax(0,1fr) 4.6em}}
+.wsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wsrc .chip{transition:all .4s;opacity:.35;font-size:.78em}
+.wsrc .chip.in{opacity:1;border-color:var(--teal);background:var(--wash)}
+.wsrc .chip.now{background:var(--teal);color:var(--bg);opacity:1}
+.wiki{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.wpage{font-size:.76em;line-height:1.45}
+.wpage h4{margin:.5em 0 .2em;font-size:1em;color:var(--teal)}
+.wpage h4:first-child{margin-top:0}
+.wpage ul{margin:0;padding-left:1.1em}
+.wpage li{margin:2px 0}
+.wpage .src{display:inline;border:0;padding:0;margin:0;color:var(--soft);font-family:var(--mono);font-size:.9em}
+.wpage .chk{color:var(--red);font-weight:700}
+.wpage .fresh{background:var(--amberw);animation:fresh 2.4s ease-out both}
+@keyframes fresh{from{background:var(--amber);color:var(--bg)}to{background:var(--amberw)}}
+.wlog{font-family:var(--mono);font-size:.68em;line-height:1.5}
+.wtab{width:100%;border-collapse:collapse;font-size:.82em}
+.wtab th,.wtab td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.wtab th{color:var(--soft);font-weight:600}
+@media (max-width:600px){.wiki{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -206,7 +225,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p>슬라이드마다 그림이 움직입니다. 오른쪽 아래 점은 그 슬라이드의 단계 수입니다.</p>
  </div>
  <div class="fig"><div class="route" id="route"></div></div>
- <aside class="notes">1분. 교재 6부 15장 가운데 꼭 알아야 할 것만 골랐습니다. 10장(LLM Wiki, 지식 그래프)과 14장(코딩 에이전트)은 오늘 빼고 교재로 안내합니다.</aside>
+ <aside class="notes">1분. 교재 6부 15장 가운데 꼭 알아야 할 것만 골랐습니다. 10장의 지식 그래프와 14장(코딩 에이전트)은 오늘 빼고 교재로 안내합니다.</aside>
 </section>
 
 <!-- 2 토큰과 BPE -->
@@ -235,7 +254,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 </section>
 
 <!-- 3 확률과 temperature -->
-<section class="slide" data-scene="temp" data-min="5">
+<section class="slide" data-scene="temp" data-min="4">
  <header><p class="part">1부 LLM의 원리 · 다음 토큰 예측</p><h2>모델은 다음 토큰의 확률 분포를 만들고, 그중 하나를 뽑습니다</h2></header>
  <div class="text">
   <p data-s="0">모델은 어휘의 모든 토큰에 점수(logit)를 매기고, softmax가 이를 합이 1인 확률로 바꿉니다.</p>
@@ -357,7 +376,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 </section>
 
 <!-- 10 평가 -->
-<section class="slide" data-scene="evalm" data-min="4">
+<section class="slide" data-scene="evalm" data-min="3">
  <header><p class="part">3부 검색과 RAG · 평가</p><h2>검색은 recall@k와 MRR로 잽니다</h2></header>
  <div class="text">
   <p data-s="0">평가셋: 실제로 들어올 질문과 정답 문서를 모은 것입니다. 문서에 답이 없는 질문도 넣습니다.</p>
@@ -375,7 +394,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 </section>
 
 <!-- 11 개선 -->
-<section class="slide" data-scene="improve" data-min="4">
+<section class="slide" data-scene="improve" data-min="3">
  <header><p class="part">3부 검색과 RAG · 개선</p><h2>틀린 질문을 나눠 보고, 고칠 단계를 고릅니다</h2></header>
  <div class="text">
   <p data-s="0">실패한 질문을 "검색 결과에 정답 문서가 있었는가"와 "답이 맞았는가"로 나누면 네 칸이 됩니다. 건수가 가장 많은 실패 칸부터, 한 번에 하나만 바꿔 다시 잽니다.</p>
@@ -387,7 +406,20 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <aside class="notes">4분. 네 칸 표에서 "있었는데 틀림"은 프롬프트나 메타데이터를, "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 다음 단계에서 두 검색의 점수(BM25 14.2 대 코사인 0.88)를 보여 주고 더할 수 없는 이유를 말합니다. RRF 결과에서 D2는 양쪽 다 하위였지만 둘 다에 있어서 3위로 오릅니다.</aside>
 </section>
 
-<!-- 12 파인튜닝과 LoRA -->
+<!-- 12 LLM Wiki -->
+<section class="slide" data-scene="wiki" data-min="4">
+ <header><p class="part">3부 검색과 RAG · LLM Wiki</p><h2>LLM Wiki는 문서가 들어올 때 정리해 두고, 질문할 때 그 페이지를 읽습니다</h2></header>
+ <div class="text">
+  <p data-s="0">RAG의 모델은 검색된 청크 k개만 봅니다. 경과가 여러 문서에 흩어져 있으면 본 것만으로 답하므로 답이 빠집니다.</p>
+  <p data-s="1">LLM Wiki는 문서가 들어올 때마다 LLM이 주제별 페이지를 쓰고 고쳐 둡니다. 페이지 목록(index.md)과 작업 기록(log.md)을 함께 둡니다.</p>
+  <p data-s="4">원본끼리 값이 다르면 한쪽으로 정하지 않고 [검토 필요]를 붙입니다. 어느 값이 맞는지는 사람이 원본을 열어 정합니다.</p>
+  <p data-s="6" class="key warn">위키의 오류는 페이지에 남아 다음 질문과 다음 갱신의 재료가 됩니다. 문장마다 출처를 붙이고, 사람이 검토하는 규칙을 둡니다.</p>
+ </div>
+ <div class="fig" id="wikiFig"></div>
+ <aside class="notes">4분. 첫 화면은 RAG에 경과를 묻는 장면입니다. 검색된 청크 3개는 2026년 재발 보고서에 몰려 있어서, 2025년의 첫 발생과 11월의 결정이 답에서 빠집니다(설명용 검색 결과). → 키로 원본 다섯 건을 날짜 순으로 하나씩 넣으며 페이지가 고쳐지는 모습을 봅니다. 문서 내용과 [검토 필요] 두 곳(X선 스트립 수, 트랜스퍼 시간)은 교재 10장의 재료와 예제 10-2 실행 결과에 있는 것입니다. 질문 장면에서는 index.md로 페이지 하나를 찾아 경과 전체를 답합니다. 마지막 표는 RAG, LLM Wiki, 지식 그래프를 고르는 기준입니다. Karpathy가 공개한 방식이고, index.md 하나로 찾는 방식은 원본 100건 안팎에서 동작한다고 적었습니다.</aside>
+</section>
+
+<!-- 13 파인튜닝과 LoRA -->
 <section class="slide" data-scene="lora" data-min="4">
  <header><p class="part">4부 모델 바꾸기 · 파인튜닝</p><h2>입력을 바꿀지, 파라미터를 바꿀지 먼저 정합니다</h2></header>
  <div class="text">
@@ -447,7 +479,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p>LLM은 사실을 찾아보지 않고, 토큰 단위로 다루고, 확률로 뽑습니다.</p>
   <p data-s="4" class="key">반드시 지켜야 하는 것은 프롬프트가 아니라 코드와 평가셋으로 지킵니다.</p>
-  <p class="cap">더 읽을 곳: 교재 1~3장(원리), 8~9장(RAG), 13장(에이전트), 15장(보안). 10장(LLM Wiki, 지식 그래프), 14장(코딩 에이전트)은 오늘 다루지 않았습니다.</p>
+  <p class="cap">더 읽을 곳: 교재 1~3장(원리), 8~10장(RAG, LLM Wiki), 13장(에이전트), 15장(보안). 10장의 지식 그래프와 14장(코딩 에이전트)은 오늘 다루지 않았습니다.</p>
  </div>
  <div class="fig"><div class="summ" id="summ"></div></div>
  <aside class="notes">2분. → 키로 세 열을 차례로 켜며 오늘 본 장면을 하나씩 다시 짚습니다. 질문을 받습니다.</aside>
@@ -527,7 +559,7 @@ function updateCands(el, items) {
 
 /* 1 순서 */
 {
-  const parts = [[0, 1, '시작'], [2, 6, '1부 LLM의 원리'], [7, 7, '2부 구조화 출력'], [8, 11, '3부 검색과 RAG'], [12, 13, '4부 모델 바꾸기'], [14, 14, '5부 에이전트'], [15, 16, '6부 보안과 정리']];
+  const parts = [[0, 1, '시작'], [2, 6, '1부 LLM의 원리'], [7, 7, '2부 구조화 출력'], [8, 12, '3부 검색과 RAG, LLM Wiki'], [13, 14, '4부 모델 바꾸기'], [15, 15, '5부 에이전트'], [16, 17, '6부 보안과 정리']];
   scenes.agenda = {steps: 0, render() {
     const mins = parts.map(([a, b]) => slides.slice(a, b + 1).reduce((s, el) => s + +el.dataset.min, 0));
     $('#route').innerHTML = '<span class="runner"></span>' + parts.map(([a, b, name], i) =>
@@ -806,7 +838,59 @@ function updateCands(el, items) {
   }};
 }
 
-/* 12 파인튜닝, LoRA */
+/* 12 LLM Wiki */
+{
+  const SRC = [['QIR-2025-031', '2025-06-23', 'QX48 와이어 스윕 증가'], ['SOP-MD-001', '개정 4', '몰딩 작업 표준'], ['NOTI-2026-017', '2026-08-17', '몰딩 컴파운드 공급사 변경 안내'], ['QIR-2026-019', '2026-09-14', 'QX48 와이어 스윕 재발'], ['MTG-20261116', '2026-11-16', '11월 3주차 주간 품질 회의']];
+  // 단계 k(1~5)에서 더해지는 줄. [절, 내용, 출처]
+  const ADD = [null,
+    [['요약', 'QX48 몰딩 후 X선 검사에서 와이어가 밀려 휘는 불량.', 'QIR-2025-031'], ['경과', '2025-06 와이어 스윕 5% 초과 유닛 4.2%(평소 0.5% 아래). [[몰딩 프레스 M-02]]의 트랜스퍼 시간 10초가 원인. 12초로 늘리고 종결.', 'QIR-2025-031']],
+    [['현재 기준', '트랜스퍼 시간 12초, 로트마다 1스트립 X선 촬영, 와이어 스윕 비율 5% 이하.', 'SOP-MD-001']],
+    [['경과', '2026-09-01 입고분부터 컴파운드를 CMP-A에서 [[CMP-B]]로 변경.', 'NOTI-2026-017']],
+    [['경과', '2026-09 재발. 1.5% 안팎, M-01과 M-02 모두. CMP-B의 점도가 높은 것을 원인으로 확인 중. 트랜스퍼 시간 14초 평가 중.', 'QIR-2026-019'], ['현재 기준', '!로트별 X선 검사: 작업 표준은 1스트립 [SOP-MD-001], 재발 뒤 3스트립으로 늘림 [QIR-2026-019]', '']],
+    [['경과', '2026-11 14초 평가에서 0.4%로 줄어, 11월 23일부터 14초로 바꾸고 작업 표준을 개정하기로 결정.', 'MTG-20261116'], ['현재 기준', '!트랜스퍼 시간: 작업 표준은 12초 [SOP-MD-001], 11월 23일부터 14초로 변경 결정 [MTG-20261116]', '']],
+  ];
+  const fmt = t => esc(t).replace(/\[\[([^\]]+)\]\]/g, '<u>$1</u>').replace(/\[([A-Z]+-[0-9A-Z-]+)\]/g, '<span class="src">[$1]</span>');
+  const BASE = k => k < 4 ? '트랜스퍼 시간 12초, 로트마다 1스트립 X선 촬영, 와이어 스윕 비율 5% 이하.' : k < 5 ? '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.' : '와이어 스윕 비율 5% 이하.';
+  function page(k) {
+    const sec = {'요약': [], '경과': [], '현재 기준': []};
+    for (let i = 1; i <= k; i++) ADD[i].forEach(([h, t, src]) => {
+      if (t.startsWith('!')) sec[h].push({html: `<span class="chk">[검토 필요]</span> ${fmt(t.slice(1))}`, fresh: i === k});
+      else if (src === 'SOP-MD-001') sec[h].push({html: fmt(BASE(k)) + ' <span class="src">[SOP-MD-001]</span>', fresh: i === k || (k >= 4 && k <= 5)});
+      else sec[h].push({html: fmt(t) + ` <span class="src">[${src}]</span>`, fresh: i === k});
+    });
+    return '<div class="wpage"><b>wiki/QX48 와이어 스윕.md</b>' + Object.entries(sec).filter(([, v]) => v.length).map(([h, v]) => `<h4>## ${h}</h4><ul>${v.map(x => `<li class="${x.fresh ? 'fresh' : ''}">${x.html}</li>`).join('')}</ul>`).join('') + '</div>';
+  }
+  const srcRow = k => '<div class="wsrc"><span class="cap">원본(날짜 순으로 하나씩)</span>' + SRC.map(([id, d], i) => `<span class="chip ${i + 1 < k ? 'in' : i + 1 === k ? 'now pop' : ''}" title="${esc(SRC[i][2])}">${id} <small>${d}</small></span>`).join('') + '</div>';
+  const Q = 'QX48 와이어 스윕은 지금까지 어떻게 진행됐나요?';
+  scenes.wiki = {steps: 7, render(n) {
+    const f = $('#wikiFig');
+    if (n === 0) {
+      f.innerHTML = `<div class="panel"><b>질문</b> ${esc(Q)}</div>
+        <div class="panel fadein"><b>RAG: 검색된 청크 3개</b><div style="margin-top:6px"><span class="chip">QIR-2026-019 §현상</span><span class="chip">QIR-2026-019 §조치</span><span class="chip">EDU-004 와이어 본딩 기초</span></div></div>
+        <div class="bub a fadein" style="animation-delay:.6s">9월부터 와이어 스윕이 1.5% 안팎으로 나와, 트랜스퍼 시간 14초를 평가하고 있습니다. [QIR-2026-019]</div>
+        <div class="panel fadein" style="animation-delay:1.2s"><b class="bad">빠진 것</b> 2025년 첫 발생과 12초로 늘린 조치(QIR-2025-031), 11월에 14초로 바꾸기로 한 결정(MTG-20261116). 이 문서들은 검색되지 않았으므로 모델은 있는 줄도 모릅니다.</div>
+        <p class="cap">검색 결과와 답은 설명용 예시입니다.</p>`;
+      return;
+    }
+    if (n <= 5) {
+      const log = SRC.slice(0, n).map(([id], i) => `<div class="${i === n - 1 ? 'fadein' : ''}">${i + 1}. ${id} 반영 → QX48 와이어 스윕${i === 0 ? ' (새 페이지)' : ''}</div>`).join('');
+      f.innerHTML = srcRow(n) + `<div class="wiki"><div class="panel">${page(n)}</div><div class="panel"><b class="mono" style="font-size:.8em">log.md</b><div class="wlog">${log}</div><b class="mono" style="font-size:.8em;display:block;margin-top:8px">index.md</b><div class="wlog">QX48 와이어 스윕: QX48 몰딩 후 와이어 스윕의 경과와 기준</div></div></div><p class="cap">원본의 내용과 [검토 필요] 두 곳은 교재 10장의 재료와 예제 10-2의 실행 결과에서 가져왔습니다. 페이지 문장은 줄여 썼습니다.</p>`;
+      return;
+    }
+    if (n === 6) {
+      f.innerHTML = `<div class="panel"><b>질문</b> ${esc(Q)}</div>
+        <div class="panel fadein"><span class="mono">index.md</span> → <b>QX48 와이어 스윕</b> 페이지 하나를 읽고 답합니다.</div>
+        <div class="bub a fadein" style="animation-delay:.5s">2025년 6월 트랜스퍼 시간 10초가 원인으로 4.2%가 나와 12초로 늘리고 종결했습니다 [QIR-2025-031]. 2026년 9월 컴파운드를 CMP-B로 바꾼 뒤 재발했고 [NOTI-2026-017][QIR-2026-019], 14초 평가에서 0.4%로 줄어 11월 23일부터 14초로 바꾸기로 했습니다 [MTG-20261116]. 작업 표준은 아직 12초이므로 확인이 필요합니다 [SOP-MD-001].</div>
+        <p class="cap fadein" style="animation-delay:1s">답에 붙은 출처를 따라 원본을 열어 확인할 수 있습니다. 답은 설명용 예시입니다.</p>`;
+      return;
+    }
+    const rows = [['정리하는 시점', '질문이 올 때 검색', '문서가 들어올 때 페이지를 고침', '문서가 들어올 때 트리플을 뽑음'], ['잘 답하는 질문', '한두 문서에 적힌 사실과 수치', '여러 문서를 모은 경과, 요약, 판단의 근거', '집계, 멀티홉 질문'], ['틀리는 방식', '검색이 놓친 문서를 모르고 답함', '틀린 정리가 페이지에 남음', '추출 오류, 이름이 다른 같은 개체'], ['문서가 늘 때', '문서 수의 제약이 적음', 'index.md로 찾는 방식은 원본 100건 안팎까지', '온톨로지의 범위가 정함']];
+    f.innerHTML = `<div class="panel" style="overflow-x:auto"><table class="wtab"><tr><th></th><th>RAG</th><th>LLM Wiki</th><th>지식 그래프</th></tr>${rows.map((r, i) => `<tr class="fadein" style="animation-delay:${i * .2}s">${r.map((c, j) => j ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>
+      <div class="panel fadein" style="animation-delay:.9s">셋은 함께 씁니다. 위키 페이지를 RAG의 검색 대상에 넣으면 여러 문서를 모은 페이지가 청크 하나로 검색됩니다.</div><p class="cap">교재 10장 "세 방식을 고르는 기준"의 표에서 네 행을 골랐습니다.</p>`;
+  }};
+}
+
+/* 13 파인튜닝, LoRA */
 {
   const RS = [1, 2, 4, 8, 16, 32, 64];
   function loraDraw() {
