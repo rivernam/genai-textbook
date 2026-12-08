@@ -143,7 +143,7 @@ slide('prompt', 4, P1 + ': 프롬프트와 구조화 출력', '지시는 확률�
       '4분. → 키마다 지시문에 한 줄씩 더해지고(노란 줄), 확률이 옮겨 가는 것을 봅니다. 확률은 설명용 값입니다. 마지막 단계의 구조화 출력은 모델이 조각을 고를 때마다 정해진 형식(스키마)에 어긋나는 후보를 지웁니다. "멈춘 설비"가 긴급인지 같은 판단은 여전히 모델의 확률이 정하므로, 정답을 아는 문의로 따로 채점합니다.')
 
 slide('book', 4, P3 + ': RAG', 'RAG는 오픈북 시험입니다',
-      '  <p data-s="0">모델은 학습한 기억만으로 답합니다. 책을 덮고 보는 시험과 같습니다.</p>\n  <p data-s="1">RAG는 질문마다 회사 문서함에서 관련 문서를 찾아 입력에 붙여 줍니다.</p>\n  <p data-s="2">"찾은 문서만 근거로 답하고 출처를 적으라"고 지시합니다.</p>\n  <p data-s="3" class="key warn">찾은 문서가 지금도 유효한 판인지는 검색이 알려 주지 않습니다. 문서의 상태 정보로 폐기된 판을 따로 뺍니다.</p>',
+      '  <p data-s="0">모델은 학습한 기억만으로 답합니다. 책을 덮고 보는 시험과 같습니다.</p>\n  <p data-s="1">RAG는 질문마다 회사 문서함에서 관련 문서를 찾아 입력에 붙여 줍니다.</p>\n  <p data-s="2">"찾은 문서만 근거로 답하고 출처를 적으라"고 지시합니다.</p>\n  <p data-s="3" class="key warn">찾은 문서가 지금도 유효한 최신 버전인지는 검색이 알려 주지 않습니다. 문서의 상태 정보로 폐기된 이전 버전을 따로 뺍니다.</p>',
       '<div class="fig"><div style="position:relative;flex:1;min-height:260px"><svg id="bkSvg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet"></svg></div><div id="bkPanel"></div></div>',
       '4분. 첫 장면은 문서 없이 답하는 모델입니다(앞 화면의 50μm). 다음 장면에서 돋보기가 문서함을 훑고, 관련 문서 세 건이 입력으로 날아옵니다. 셋째 장면에서 문서에 근거한 답과 출처가 나옵니다. 마지막은 실제 재료의 예입니다. SOP-WB-001 개정 2(폐기)와 개정 3(유효)은 내용이 거의 같아 검색으로는 구분되지 않습니다.')
 
@@ -302,7 +302,7 @@ new_js = r"""
     const ans = n === 0 ? ['50μm 이하입니다.', '✗ 실제 기준은 40μm', 'var(--red)'] : n === 1 ? ['…', '', 'var(--soft)'] : ['뒷면 칩핑은 40μm 이하입니다. [1]', '✓ 문서에 근거한 답과 출처', 'var(--green)'];
     s += `<path d="M386 92 Q 200 110 170 318" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="20" y="318" width="300" height="72" rx="14" fill="var(--sheet)" stroke="${ans[2]}" stroke-width="2"/><text x="170" y="349" text-anchor="middle" font-size="17" fill="var(--ink)" class="fadein">${ans[0]}</text><text x="170" y="375" text-anchor="middle" font-size="15" font-weight="700" fill="${ans[2]}" class="fadein" style="animation-delay:.3s">${ans[1]}</text>`;
     $('#bkSvg').innerHTML = s;
-    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 금선의 와이어 풀 강도 하한은 얼마인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>SOP-WB-001 개정 2</b>, <span class="bad">폐기</span><br>와이어 풀 강도 하한(금선) 5.0gf<div class="cap">내용이 거의 같아 검색 순위도 비슷함</div></div><div class="src s fadein" style="animation-delay:.3s"><b>SOP-WB-001 개정 3</b>, <span class="ok">유효</span><br>와이어 풀 강도 하한(금선) 6.0gf<div class="cap">내용이 거의 같아 검색 순위도 비슷함</div></div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 문서마다 붙여 둔 <b>상태 = 유효</b> 정보로 폐기된 판을 검색 대상에서 뺍니다.</p></div>' : '';
+    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 금선의 와이어 풀 강도 하한은 얼마인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>SOP-WB-001 개정 2</b>, <span class="bad">폐기</span><br>와이어 풀 강도 하한(금선) 5.0gf<div class="cap">내용이 거의 같아 검색 순위도 비슷함</div></div><div class="src s fadein" style="animation-delay:.3s"><b>SOP-WB-001 개정 3</b>, <span class="ok">유효</span><br>와이어 풀 강도 하한(금선) 6.0gf<div class="cap">내용이 거의 같아 검색 순위도 비슷함</div></div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 문서마다 붙여 둔 <b>상태 = 유효</b> 정보로 폐기된 이전 버전을 검색 대상에서 뺍니다.</p></div>' : '';
   }};
 }
 
@@ -322,7 +322,7 @@ new_js = r"""
     $('#evPart').hidden = n === 3;
     if (n < 3) { draw([1, 3, 5][n]); $('#quadPart').innerHTML = ''; return; }
     $('#quadPart').innerHTML = `<div class="quad fadein"><div class="h"></div><div class="h">답이 맞음</div><div class="h">답이 틀림</div>
-      <div class="h">정답 문서를<br>찾음</div><div class="o">통과</div><div class="x"><b>찾고도 틀림</b><br>지시문, 문서 정리(최신 판 표시)를 고칩니다</div>
+      <div class="h">정답 문서를<br>찾음</div><div class="o">통과</div><div class="x"><b>찾고도 틀림</b><br>지시문, 문서 정리(최신 버전 표시)를 고칩니다</div>
       <div class="h">정답 문서를<br>못 찾음</div><div>근거 없이 맞은 답<br><span class="cap">운이 좋았던 것인지 확인</span></div><div class="x"><b>못 찾고 틀림</b><br>검색(문서 나누기, 검색 방식)을 고칩니다</div></div>
       <p class="cap">한 번에 한 가지만 바꾸고, 같은 평가셋으로 다시 평가합니다.</p>`;
   }};
