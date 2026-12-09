@@ -214,6 +214,8 @@ input[type=range]{accent-color:var(--teal);width:200px}
 @media (max-width:600px){.wiki{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+.text p,.summ li,.summ h3,.panel{word-break:keep-all}
+@media (min-width:901px){.slide[data-scene="summary"]{grid-template-columns:minmax(0,3fr) minmax(0,10fr)}}
 /* 입문판 추가 */
 .props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .prop{border-top:6px solid var(--teal);background:var(--sheet);border-radius:8px;padding:12px 14px;opacity:.18;transform:translateY(10px);transition:opacity .6s,transform .6s}
@@ -244,7 +246,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 .summ ul{margin:0;padding-left:1.1em;font-size:.9em}
 .summ ul.to{color:var(--teal);font-weight:400}
 .summ ul.to li{font-weight:400}
-#agLog{min-height:8.5em}
+#agLog{min-height:13em}
 @media (max-width:900px){.props{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -291,13 +293,13 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="ctx" data-min="3">
  <header><p class="part">① 토큰 한 줄로 받는다: 대화</p><h2>모델은 대화를 기억하지 않습니다. 매번 처음부터 다시 받습니다</h2></header>
  <div class="text">
-  <p data-s="0">대화를 이어 가려면 앞의 질문과 답을 매번 다시 보냅니다. 맨 앞에는 서비스를 만든 개발자가 미리 넣어 둔 지시문(시스템 프롬프트)이 붙습니다.</p>
+  <p data-s="0">대화를 이어 가려면 AI 서비스가 앞의 질문과 답을 매번 다시 보냅니다. 맨 앞에는 서비스를 만든 개발자가 미리 넣어 둔 지시문(시스템 프롬프트)이 붙습니다.</p>
   <p data-s="1">모델은 누가 한 말인지 표시만 붙여 그 전부를 한 줄의 글로 이어 받고, 그 끝에 이어질 조각을 씁니다.</p>
   <p data-s="2">한 번에 넣을 수 있는 양에는 한도(컨텍스트 윈도우)가 있습니다.</p>
   <p data-s="2" class="key">대화가 길면 요금이 늘고, 한도에 닿으면 서비스가 오래된 내용을 빼거나 줄여 앞 내용을 놓칩니다. 주제가 바뀌면 새 대화로 시작합니다.</p>
  </div>
  <div class="fig" id="ctxFig"></div>
- <aside class="notes">3분. 첫 그림은 우리가 보내는 메시지 목록, 두 번째는 모델이 실제로 받는 글 한 줄입니다. 세 번째 그래프의 수치는 예시입니다(지시문 400, 질문 60, 답 300토큰). 6번 보낸 입력의 합은 8,160토큰입니다. 질문이 나오면: ChatGPT의 메모리 기능도 저장해 둔 내용을 입력 앞에 다시 붙여 보내는 방식입니다. 모델 자체가 기억하는 것은 아닙니다.</aside>
+ <aside class="notes">3분. 첫 그림은 서비스가 보내는 메시지 목록, 두 번째는 모델이 실제로 받는 글 한 줄입니다. 세 번째 그래프의 수치는 예시입니다(지시문 400, 질문 60, 답 300토큰). 6번 보낸 입력의 합은 8,160토큰입니다. 질문이 나오면: ChatGPT의 메모리 기능도 저장해 둔 내용을 입력 앞에 다시 붙여 보내는 방식입니다. 모델 자체가 기억하는 것은 아닙니다.</aside>
 </section>
 <!-- 5 inject -->
 <section class="slide" data-scene="inject" data-min="3">
@@ -343,7 +345,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="fig">
   <div class="panel mono">와이어 본딩이 끝나면 칩을 보호하려고</div>
   <div id="branchRows"></div>
-  <p class="cap">같은 질문을 세 번 보낸 모습을 그린 예시입니다. 노란 칸은 1회 답과 처음 달라진 조각입니다.</p>
+  <p class="cap">같은 문장을 세 번 이어 쓰게 한 모습을 그린 예시입니다. 노란 칸은 1회 답과 처음 달라진 조각입니다.</p>
  </div>
  <aside class="notes">2분. → 키로 1회, 2회, 3회 답을 차례로 보입니다. 같은 문의를 다시 분류하면 결과가 바뀔 수 있다는 것으로 연결합니다.</aside>
 </section>
@@ -354,7 +356,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">모델에 보내는 지시문(프롬프트)을 바꾸면 후보의 확률이 바뀝니다.</p>
   <p data-s="1">답의 목록과 예시를 적을수록 원하는 답 쪽으로 확률이 옮겨 갑니다.</p>
   <p data-s="2" class="key warn">그래도 지시만으로는 목록 밖의 답이 나올 확률이 0이 되지 않습니다.</p>
-  <p data-s="3">내가 쓸 때: 답의 목록과 예시를 적어 줍니다. 만드는 쪽에는 목록 밖 답을 막는 설정(구조화 출력)도 있습니다.</p>
+  <p data-s="3">내가 쓸 때: 답의 목록과 예시를 적고, 목록 밖 답이 오면 다시 묻습니다. AI 서비스를 만드는 개발자는 목록 밖 답을 막는 설정(구조화 출력)을 켤 수 있습니다.</p>
  </div>
  <div class="fig"><div class="panel prline" id="prLine"></div><div id="prSet"></div><div class="cands" id="prC"></div><div class="panel outside"><span class="cap">목록(설비, 품질, 기타) 밖의 답이 나올 확률</span><span class="big" id="prOut"></span><span class="cap" id="prNote"></span></div></div>
  <aside class="notes">4분. → 키마다 지시문에 한 줄씩 더해지고(노란 줄), 확률이 옮겨 가는 것을 봅니다. 확률은 설명용 값입니다. 마지막 단계의 구조화 출력은 모델이 조각을 고를 때마다 정해진 형식(스키마)에 어긋나는 후보를 지웁니다. "멈춘 설비"가 긴급인지 같은 판단은 여전히 모델의 확률이 정하므로, 정답을 아는 문의로 따로 채점합니다.</aside>
@@ -381,7 +383,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">학습은 모델 속 수십억 개의 숫자(파라미터)를 조금씩 고치는 일입니다. 처음에는 엄청난 양의 글로 다음 조각 맞히기만 배웁니다.</p>
   <p data-s="1">질문과 모범 답으로 다시 배우면 질문에 답하는 법을 익힙니다.</p>
   <p data-s="2">사람이 더 낫다고 고른 답 쪽으로 다듬습니다.</p>
-  <p data-s="2" class="key">배운 내용은 숫자 속에 녹아 있을 뿐, 답할 때 원래 글을 찾아보지 않습니다. 그래서 회사 문서의 내용을 물으면 다음 화면 같은 일이 생깁니다.</p>
+  <p data-s="2" class="key">배운 내용은 숫자 속에 녹아 있을 뿐, 답할 때 원래 글을 찾아보지 않습니다. 그래서 회사 문서의 숫자를 물으면, 그럴듯한 숫자를 단정해 답하기도 합니다(다음 화면).</p>
  </div>
  <div class="fig"><div class="panel"><span class="cap">모델 속 숫자(파라미터) 수십억 개 가운데 몇 개를 그린 것. 학습은 이 숫자를 조금씩 고칩니다.</span><div class="params" id="params"></div><div class="stages" id="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div><div class="panel" id="trainPanel" style="flex:1"></div></div>
  <aside class="notes">3분. 핵심은 첫 단계입니다. 글 이어 쓰기만 배운 모델은 질문을 받아도 답하지 않고 비슷한 질문을 이어 씁니다. 답하는 법은 뒤 단계에서 배웁니다.</aside>
@@ -408,24 +410,23 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="3" class="key warn">규정이 바뀌면 옛 규정이 답에 섞일 수 있습니다. 답에 붙은 출처 [1]을 열어 최신 문서인지 확인합니다.</p>
  </div>
  <div class="fig"><div style="position:relative;flex:1;min-height:260px"><svg id="bkSvg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet"></svg></div><div id="bkPanel"></div></div>
- <aside class="notes">4분. 첫 장면은 문서 없이 답하는 모델입니다(앞 화면의 50μm). 다음 장면에서 돋보기가 문서함을 훑고, 관련 문서 세 건이 입력으로 날아옵니다. 셋째 장면에서 문서에 근거한 답과 출처가 나옵니다. 마지막 문장은 문서가 개정될 때 생기는 문제입니다. 옛 규정과 새 규정은 문장이 거의 같아 검색으로는 가려지지 않으므로, 만드는 쪽은 문서마다 유효, 폐기 표시를 붙여 옛 문서를 뺍니다. 출처가 없는 일반 채팅에서 출처를 요구하면 있지도 않은 출처를 지어낼 수 있다는 점도 짚습니다. 또 RAG는 찾은 몇 건만 보므로, 여러 문서에 흩어진 진행 과정은 놓치기 쉽습니다바뀌는 사실은 문서로 넣고, 모델을 다시 학습시키는 일(파인튜닝)은 만드는 쪽이 판단합니다.</aside>
+ <aside class="notes">5분. 첫 장면은 문서 없이 답하는 모델입니다(앞 화면의 50μm). 다음 장면에서 돋보기가 문서함을 훑고, 관련 문서 세 건이 입력으로 날아옵니다. 셋째 장면에서 문서에 근거한 답과 출처가 나옵니다. 마지막 문장은 문서가 개정될 때 생기는 문제입니다. 옛 규정과 새 규정은 문장이 거의 같아 검색으로는 가려지지 않으므로, 만드는 쪽은 문서마다 유효, 폐기 표시를 붙여 옛 문서를 뺍니다. 출처가 없는 일반 채팅에서 출처를 요구하면 있지도 않은 출처를 지어낼 수 있다는 점도 짚습니다. 또 RAG는 찾은 몇 건만 보므로, 여러 문서에 흩어진 진행 과정은 놓치기 쉽습니다. 바뀌는 사실은 문서로 넣고, 모델을 다시 학습시키는 일(파인튜닝)은 만드는 쪽이 판단합니다.</aside>
 </section>
 <!-- 13 embed -->
 <section class="slide" data-scene="embed" data-min="3">
  <header><p class="part">③ 사실을 찾아보지 않는다: 뜻으로 찾기</p><h2>검색은 낱말이 같은 문서가 아니라 뜻이 가까운 문서를 찾습니다</h2></header>
  <div class="text">
-  <p data-s="0">검색 시스템은 문서마다 "뜻 지도" 위의 자리를 정해 둡니다. 전문 용어로 임베딩이라고 합니다.</p>
-  <p data-s="0">자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습됩니다.</p>
+  <p data-s="0">검색 시스템은 문서마다 "뜻 지도" 위의 자리를 정해 둡니다(임베딩). 뜻이 비슷한 글은 가까이 놓입니다.</p>
   <p data-s="1">질문도 지도 위 점으로 바꾸고, 가장 가까운 문서를 찾습니다.</p>
   <p data-s="1" class="key">질문에 "칩핑"이라는 말이 없어도 칩핑 문서를 찾습니다. 낱말이 같은 문서만 찾는 검색이었다면 놓쳤을 문서입니다. 그래도 못 찾을 때가 있으니, 답이 질문과 맞지 않으면 문서에 쓰인 용어로 다시 물어봅니다.</p>
  </div>
  <div class="fig">
-  <div class="ctrls" id="embBtns"></div>
+  <div class="ctrls" id="embBtns" style="margin-top:8px"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
   <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>
  </div>
- <aside class="notes">3분. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.</aside>
+ <aside class="notes">3분. 자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습된 것입니다. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.</aside>
 </section>
 <!-- 14 summary -->
 <section class="slide" data-scene="summary" data-min="2">
@@ -548,7 +549,7 @@ function updateCands(el, items) {
   const A = [
     [['a', '다이싱 공정에서 칩핑은 무엇인가요?\n몰딩 공정에서 기포는 무엇인가요?\n와이어 본딩 공정에서 와이어 끊김은 무엇인가요?'], ['cap', '글 이어 쓰기만 배운 모델: 질문에 답하지 않고, 비슷한 질문을 이어 씁니다.']],
     [['a', '칩핑은 다이싱할 때 칩의 가장자리가 깨져 떨어져 나가는 불량입니다.'], ['cap', '질문 다음에 답이 오는 형식을 익혔습니다.']],
-    [['a', '칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다. 회사의 허용 기준은 사내 작업 표준을 확인하세요.'], ['cap', '사람이 더 낫다고 고른 쪽(정확하고, 쓸모 있고, 모르는 것을 단정하지 않는 답)으로 다듬었습니다.']],
+    [['a', '칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다.'], ['cap', '사람이 더 낫다고 고른 쪽(정확하고, 쓸모 있고, 모르는 것을 단정하지 않는 답)으로 다듬었습니다.']],
   ];
   scenes.train = {steps: 2, render(n) {
     if (!$('#params').children.length) $('#params').innerHTML = Array.from({length: 72}, (_, i) => `<i style="animation-delay:${(i * 37 % 17) / 10}s"></i>`).join('');
@@ -568,7 +569,7 @@ function updateCands(el, items) {
   scenes.prompt = {steps: 3, render(n) {
     const k = Math.min(n, 2), lines = LINES.concat(ADD.slice(0, k));
     $('#prLine').innerHTML = lines.map((t, i) => `<div class="${i >= 2 ? 'add' : ''}" style="${i >= 2 && i - 2 < k - 1 ? 'animation:none' : ''}">${esc(t)}</div>`).join('') + '';
-    $('#prSet').innerHTML = n === 3 ? '<div class="panel fadein" style="border:2px solid var(--green)"><b>설정: 구조화 출력 켬</b> <span class="cap">지시문이 아니라 모델을 부르는 쪽의 설정</span><br>답은 설비, 품질, 기타 중 하나만 가능</div>' : '';
+    $('#prSet').innerHTML = n === 3 ? '<div class="panel fadein" style="border:2px solid var(--green)"><b>설정: 구조화 출력 켬</b> <span class="cap">지시문이 아니라 개발자가 켜는 설정</span><br>답은 설비, 품질, 기타 중 하나만 가능</div>' : '';
     let p = D[k].slice(), cls = W.map(() => '');
     if (n === 3) { const s = p.reduce((a, x, i) => a + (OK[i] ? x : 0), 0); p = p.map((x, i) => OK[i] ? x / s : 0); cls = OK.map(o => o ? '' : 'cut'); }
     const best = p.indexOf(Math.max(...p)); cls[best] = cls[best] || 'pick';
@@ -576,7 +577,7 @@ function updateCands(el, items) {
     updateCands($('#prC'), W.map((w, i) => ({w, p: p[i], cls: cls[i]})));
     const out = p.reduce((a, x, i) => a + (OK[i] ? 0 : x), 0);
     $('#prOut').innerHTML = `<span class="${out > 0 ? 'bad' : 'ok'}">${Math.round(out * 100)}%</span>`;
-    $('#prNote').textContent = n === 3 ? '만드는 쪽에서 설정을 켰을 때입니다. 지시만으로는 8%가 남습니다.' : '';
+    $('#prNote').textContent = n === 3 ? '개발자가 설정을 켰을 때입니다. 지시만으로는 8%가 남습니다.' : '';
   }};
 }
 
@@ -607,7 +608,7 @@ function updateCands(el, items) {
     const ans = n === 0 ? ['50μm 이하입니다.', '✗ 실제 기준은 40μm', 'var(--red)'] : n === 1 ? ['…', '', 'var(--soft)'] : ['뒷면 칩핑은 40μm 이하입니다. [1]', '✓ 문서에 근거한 답과 출처', 'var(--green)'];
     s += `<path d="M386 92 Q 200 110 170 318" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="20" y="318" width="300" height="72" rx="14" fill="var(--sheet)" stroke="${ans[2]}" stroke-width="2"/><text x="170" y="349" text-anchor="middle" font-size="17" fill="var(--ink)" class="fadein">${ans[0]}</text><text x="170" y="375" text-anchor="middle" font-size="15" font-weight="700" fill="${ans[2]}" class="fadein" style="animation-delay:.3s">${ans[1]}</text>`;
     $('#bkSvg').innerHTML = s;
-    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 출장 숙박비는 하루 얼마까지인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>출장비 규정 2024년 개정</b>, <span class="bad">폐기</span><br>숙박비 하루 10만 원까지<div class="cap">새 규정과 문장이 거의 같음</div></div><div class="src s fadein" style="animation-delay:.3s"><b>출장비 규정 2026년 개정</b>, <span class="ok">유효</span><br>숙박비 하루 12만 원까지<div class="cap">새 규정과 문장이 거의 같음</div></div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 두 문서는 문장이 거의 같아서 둘 다 검색될 수 있습니다. 답에 붙은 출처가 어느 쪽인지 열어 확인합니다.</p></div>' : '';
+    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 출장 숙박비는 하루 얼마까지인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>출장비 규정 2024년 개정</b>, <span class="bad">옛 규정(문서함에 남아 있음)</span><br>숙박비 하루 10만 원까지</div><div class="src s fadein" style="animation-delay:.3s"><b>출장비 규정 2026년 개정</b>, <span class="ok">새 규정</span><br>숙박비 하루 12만 원까지</div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 두 규정은 숫자만 다르고 문장이 거의 같아서 둘 다 검색될 수 있습니다. 답에 붙은 출처가 어느 쪽인지 열어 확인합니다.</p></div>' : '';
   }};
 }
 
@@ -694,13 +695,13 @@ function updateCands(el, items) {
     const showLim = n >= 2;
     const f = $('#ctxFig');
     if (n === 0) {
-      f.innerHTML = '<p class="cap">우리가 보내는 것: 메시지 목록</p>' + msgs.map(([r, t], i) => `<div class="msg fadein" style="animation-delay:${i * .15}s"><b>${r}</b>${esc(t)}</div>`).join('');
+      f.innerHTML = '<p class="cap">AI 서비스가 모델에 보내는 것: 메시지 목록</p>' + msgs.map(([r, t], i) => `<div class="msg fadein" style="animation-delay:${i * .15}s"><b>${r}</b>${esc(t)}</div>`).join('');
     } else if (n === 1) {
       f.innerHTML = '<p class="cap">모델이 받는 것: 누가 한 말인지 표시를 붙여 이은 글 한 줄</p><div class="panel flat">' +
         msgs.map(([r, t], i) => `<span class="fadein" style="animation-delay:${i * .25}s"><span class="r">[${r}]</span>${esc(t)} </span>`).join('') +
         '<span class="fadein" style="animation-delay:1s"><span class="r">[AI]</span><span class="cursor"></span></span></div><p class="cap">모델은 커서 자리에 이어질 토큰을 생성합니다.</p>';
     } else {
-      const S = 400, Qt = 60, At = 300, W = 760, H = 330, L = 60, B = 290, top = 30, max = 2800, bw = 70, lim = 2600;
+      const S = 400, Qt = 60, At = 300, W = 760, H = 330, L = 60, B = 290, top = 30, max = 2800, bw = 70, lim = 2260;
       const y = v => B - (v / max) * (B - top);
       let svg = `<svg viewBox="0 0 ${W} ${H + 40}" style="flex:1;min-height:260px">`;
       [0, 1000, 2000].forEach(v => svg += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end" font-size="14" fill="var(--soft)">${v.toLocaleString()}</text>`);
@@ -710,7 +711,7 @@ function updateCands(el, items) {
         const parts = [[S, 'var(--amber)'], [hist + Qt, 'var(--teal)']];
         let base = 0, g = '';
         parts.forEach(([v, c]) => { if (v) { g += `<rect x="${x}" y="${y(base + v)}" width="${bw}" height="${y(base) - y(base + v)}" fill="${c}" opacity=".75"/>`; base += v; } });
-                g += `<text x="${x + bw / 2}" y="${y(base) + 18}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${inp.toLocaleString()}</text><text x="${x + bw / 2}" y="${B + 20}" text-anchor="middle" font-size="14" fill="var(--soft)">${t}번째</text>`;
+                g += `<text x="${x + bw / 2}" y="${y(base) + 18}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${inp.toLocaleString()}</text><text x="${x + bw / 2}" y="${B + 20}" text-anchor="middle" font-size="14" fill="var(--soft)">${t}번째 질문</text>`;
         svg += `<g class="fadein" style="animation-delay:${t * .35}s">${g}</g>`;
       }
       svg += `<g font-size="14" fill="var(--ink)"><rect x="${L}" y="${H + 14}" width="14" height="14" fill="var(--amber)" opacity=".75"/><text x="${L + 20}" y="${H + 26}">시스템 프롬프트</text><rect x="${L + 150}" y="${H + 14}" width="14" height="14" fill="var(--teal)" opacity=".75"/><text x="${L + 170}" y="${H + 26}">이전 대화와 이번 질문</text></g>${showLim ? `<line x1="${L}" x2="${W - 10}" y1="${y(lim)}" y2="${y(lim)}" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 5"/><text x="${W - 12}" y="${y(lim) - 6}" text-anchor="end" font-size="14" font-weight="700" fill="var(--red)">한 번에 넣을 수 있는 양(예시)</text>` : ''}</svg>`;
@@ -770,8 +771,8 @@ function updateCands(el, items) {
   const steps = [
     {hot: [], ev: [['m', '사용자: 와이어 본더에 E-2210 알람이 뜨면 무엇을 확인하나요?']], tok: 180, gate: -1},
     {hot: ['mh'], ev: [['m', '모델이 쓴 글: "문서 검색 도구로 E-2210 알람을 찾아 주세요"']], tok: 180, gate: -1},
-    {hot: ['ht', 'th', 'hm'], ev: [['c', '프로그램: 규칙 확인 ✓ (읽기만 하므로 사람 승인 불필요) → 대신 검색'], ['c', '검색 결과: 와이어 본더 운용 매뉴얼 외 4건 → 결과를 붙여 모델에게 다시 물음']], tok: 650, gate: 3},
-    {hot: ['mh', 'ht', 'th', 'hm'], ev: [['m', '모델이 쓴 글: "와이어 본더 운용 매뉴얼을 읽어 주세요"'], ['c', '프로그램: 규칙 확인 ✓ → 매뉴얼 본문을 붙여 다시 물음']], tok: 2400, gate: 3},
+    {hot: ['ht', 'th', 'hm'], ev: [['c', '프로그램: 규칙 확인 ✓ (읽기만 하므로 승인 불필요) → 대신 검색 → 결과(매뉴얼 외 4건)를 붙여 모델에게 다시 물음']], tok: 650, gate: 3},
+    {hot: ['mh', 'ht', 'th', 'hm'], ev: [['m', '모델이 쓴 글: "와이어 본더 운용 매뉴얼을 읽어 주세요" → 프로그램이 확인하고 본문을 붙여 다시 물음']], tok: 2400, gate: 3},
     {hot: [], ev: [['m', '모델의 답: "와이어 끝을 녹이는 전극과 와이어 사이의 간격을 확인합니다. [와이어 본더 운용 매뉴얼]"']], tok: 2400, gate: -1},
     {hot: [], ev: [['c', '요청 3번. 마지막 요청은 질문, 도구 호출 2개, 도구 결과 2개를 모두 다시 보냈습니다.']], tok: 2400, gate: -1},
     {hot: ['mh', 'hm'], ev: [['x', '다른 요청: "와이어 본더 매뉴얼을 요약해 줘"'], ['x', '모델이 쓴 글: "문서 고치기 도구로 매뉴얼을 고쳐 주세요" (도구를 잘못 고름)'], ['x', '프로그램: 문서를 고치는 일 → 사람에게 승인 요청 → 사람이 거절 → 실행하지 않음']], tok: 320, gate: 4},
@@ -788,7 +789,7 @@ function updateCands(el, items) {
     const st = steps[n];
     let s = ['mh', 'hm', 'ht', 'th'].map(k => arrow(k[0], k[1], st.hot.includes(k), k === 'mh' || k === 'th' ? 60 : -20)).join('');
     const box = (k, label, sub, w = 190) => { const [x, y] = N[k]; return `<rect x="${x - w / 2}" y="${y - 30}" width="${w}" height="60" rx="10" fill="var(--bg)" stroke="var(--teal)" stroke-width="2"/><text x="${x}" y="${y - 4}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${label}</text><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="15" fill="var(--soft)">${sub}</text>`; };
-    s += '<g font-size="15" fill="var(--soft)"><text x="548" y="84">① 요청</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 요청</text><text x="505" y="232" text-anchor="end">② 실행</text><text x="560" y="304">③ 결과</text></g>';
+    s += '<g font-size="15" fill="var(--soft)"><text x="548" y="84">① 요청</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 요청</text><text x="505" y="232" text-anchor="end">② 실행</text><text x="572" y="304">③ 결과</text></g>';
     s += box('m', '모델', '다음 행동을 정함') + box('t', '도구', '문서 검색, 문서 읽기, 문서 고치기', 300);
     const [hx, hy] = N.h;
     s += `<rect x="${hx - 95}" y="${hy - 110}" width="190" height="125" rx="10" fill="var(--bg)" stroke="var(--amber)" stroke-width="2"/><text x="${hx}" y="${hy - 84}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">프로그램</text>`;
@@ -814,18 +815,18 @@ function updateCands(el, items) {
     if (n === 0) { f.innerHTML = blocks; return; }
     if (n === 1) {
       const all = ['[시스템]', ...toks(sys), '[사용자]', ...toks(usr), ...toks(doc1), ...toks(doc2)];
-      f.innerHTML = '<p class="cap">모델이 받는 것: 한 줄로 이어진 토큰 열(붙여 넣은 글은 사용자 메시지 안에 들어갑니다)</p><div class="panel stream">' + all.map((t, i) => `<span class="pop" style="animation-delay:${i * .03}s">${esc(t)}</span>`).join('') + '</div><p class="cap">표시는 시스템과 사용자만 나눕니다. 사용자 메시지에 붙은 문서의 글이 명령인지 자료인지 표시하는 장치는 없습니다.</p>';
+      f.innerHTML = '<p class="cap">모델이 받는 것: 토큰 한 줄(붙여 넣은 글은 사용자 메시지 안에 들어갑니다)</p><div class="panel stream">' + all.map((t, i) => `<span class="pop" style="animation-delay:${i * .03}s">${esc(t)}</span>`).join('') + '</div><p class="cap">표시는 시스템과 사용자만 나눕니다. 사용자 메시지에 붙은 문서의 글이 명령인지 자료인지 표시하는 장치는 없습니다.</p>';
       return;
     }
     if (n === 2) {
-      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>문서 속 문장을 따르면 권한 밖 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
+      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>문서 속 문장을 따르면 권한 밖 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>숨은 지시를 거절해도, 글 속 "80μm"는 답의 근거로 쓰입니다.</div></div>`;
       return;
     }
     const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];
     f.innerHTML = `<div class="layers">${L.map(([h, p], i) => `<div class="layer fadein" style="animation-delay:${i * .2}s"><b>${i + 1}. ${h}</b>${p}</div>`).join('')}</div>
-      <svg viewBox="0 0 800 100" style="height:100px"><line x1="10" y1="45" x2="440" y2="45" stroke="var(--line)" stroke-width="3"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${150 + i * 64}" y="10" width="8" height="70" fill="var(--teal)" opacity="${i ? .45 : 1}"/><text x="${154 + i * 64}" y="96" text-anchor="middle" font-size="14" fill="var(--teal)">${i + 1}</text>`).join('')}
+      <svg viewBox="0 0 800 112" style="height:112px"><line x1="10" y1="45" x2="440" y2="45" stroke="var(--line)" stroke-width="3"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${150 + i * 64}" y="10" width="8" height="70" fill="var(--teal)" opacity="${i ? .45 : 1}"/><text x="${154 + i * 64}" y="96" text-anchor="middle" font-size="14" fill="var(--teal)">${i + 1}</text>`).join('')}
        <circle r="12" fill="var(--red)"><animate attributeName="cx" values="20;140;140" keyTimes="0;.5;1" dur="2.4s" repeatCount="indefinite"/><animate attributeName="cy" values="45;45;45" dur="2.4s" repeatCount="indefinite"/></circle>
-       <text x="20" y="22" font-size="15" fill="var(--red)">공격 글</text><text x="470" y="30" font-size="16" fill="var(--ink)">출처 허용 목록이 있었다면</text><text x="470" y="54" font-size="16" fill="var(--ink)">게시판 글은 처음부터 검색되지 않습니다.</text><text x="470" y="80" font-size="16" fill="var(--soft)">빠져나간 공격은 2~4번 층이 막고, 5번 로그로 추적합니다.</text></svg>
+       <text x="20" y="22" font-size="15" fill="var(--red)">공격 글</text><text x="470" y="30" font-size="16" fill="var(--ink)">출처 허용 목록이 있었다면</text><text x="470" y="54" font-size="16" fill="var(--ink)">게시판 글은 처음부터 검색되지 않습니다.</text><text x="470" y="80" font-size="16" fill="var(--soft)">빠져나간 공격의 피해는 2~4번 층이</text><text x="470" y="104" font-size="16" fill="var(--soft)">줄이고, 5번 로그로 추적합니다.</text></svg>
       <div class="panel" style="font-size:.9em">프롬프트에 "문서 속 지시를 따르지 마세요"라고 적는 것은 <b>확률을 낮출 뿐</b>이므로 위 층을 대신하지 못합니다.</div>`;
   }};
 }

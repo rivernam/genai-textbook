@@ -51,6 +51,8 @@ summary_js = sub(summary_js, """    ['사실을 찾아보지 않는다', '환각
 P1, P2, P3 = '② 확률로 뽑는다', '① 토큰 한 줄로 받는다', '③ 사실을 찾아보지 않는다'
 
 new_css = r"""
+.text p,.summ li,.summ h3,.panel{word-break:keep-all}
+@media (min-width:901px){.slide[data-scene="summary"]{grid-template-columns:minmax(0,3fr) minmax(0,10fr)}}
 /* 입문판 추가 */
 .props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .prop{border-top:6px solid var(--teal);background:var(--sheet);border-radius:8px;padding:12px 14px;opacity:.18;transform:translateY(10px);transition:opacity .6s,transform .6s}
@@ -81,7 +83,7 @@ new_css = r"""
 .summ ul{margin:0;padding-left:1.1em;font-size:.9em}
 .summ ul.to{color:var(--teal);font-weight:400}
 .summ ul.to li{font-weight:400}
-#agLog{min-height:8.5em}
+#agLog{min-height:13em}
 @media (max-width:900px){.props{grid-template-columns:minmax(0,1fr)}}
 """
 
@@ -118,9 +120,9 @@ slide('tok', 3, P2 + ': 토큰', '모델은 글을 조각(토큰)으로 나눠 �
       '3분. 문장이 조각으로 쪼개지는 모습, 조각이 번호로 바뀌는 모습, 영어 문장과 조각 수를 비교하는 모습을 차례로 보입니다. 어휘는 자주 붙어 나오는 조각을 묶어 만듭니다(BPE, byte pair encoding). 영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여, 한국어가 더 잘게 나뉩니다.')
 
 slide('ctx', 3, P2 + ': 대화', '모델은 대화를 기억하지 않습니다. 매번 처음부터 다시 받습니다',
-      '  <p data-s="0">대화를 이어 가려면 앞의 질문과 답을 매번 다시 보냅니다. 맨 앞에는 서비스를 만든 개발자가 미리 넣어 둔 지시문(시스템 프롬프트)이 붙습니다.</p>\n  <p data-s="1">모델은 누가 한 말인지 표시만 붙여 그 전부를 한 줄의 글로 이어 받고, 그 끝에 이어질 조각을 씁니다.</p>\n  <p data-s="2">한 번에 넣을 수 있는 양에는 한도(컨텍스트 윈도우)가 있습니다.</p>\n  <p data-s="2" class="key">대화가 길면 요금이 늘고, 한도에 닿으면 서비스가 오래된 내용을 빼거나 줄여 앞 내용을 놓칩니다. 주제가 바뀌면 새 대화로 시작합니다.</p>',
+      '  <p data-s="0">대화를 이어 가려면 AI 서비스가 앞의 질문과 답을 매번 다시 보냅니다. 맨 앞에는 서비스를 만든 개발자가 미리 넣어 둔 지시문(시스템 프롬프트)이 붙습니다.</p>\n  <p data-s="1">모델은 누가 한 말인지 표시만 붙여 그 전부를 한 줄의 글로 이어 받고, 그 끝에 이어질 조각을 씁니다.</p>\n  <p data-s="2">한 번에 넣을 수 있는 양에는 한도(컨텍스트 윈도우)가 있습니다.</p>\n  <p data-s="2" class="key">대화가 길면 요금이 늘고, 한도에 닿으면 서비스가 오래된 내용을 빼거나 줄여 앞 내용을 놓칩니다. 주제가 바뀌면 새 대화로 시작합니다.</p>',
       '<div class="fig" id="ctxFig"></div>',
-      '3분. 첫 그림은 우리가 보내는 메시지 목록, 두 번째는 모델이 실제로 받는 글 한 줄입니다. 세 번째 그래프의 수치는 예시입니다(지시문 400, 질문 60, 답 300토큰). 6번 보낸 입력의 합은 8,160토큰입니다. 질문이 나오면: ChatGPT의 메모리 기능도 저장해 둔 내용을 입력 앞에 다시 붙여 보내는 방식입니다. 모델 자체가 기억하는 것은 아닙니다.')
+      '3분. 첫 그림은 서비스가 보내는 메시지 목록, 두 번째는 모델이 실제로 받는 글 한 줄입니다. 세 번째 그래프의 수치는 예시입니다(지시문 400, 질문 60, 답 300토큰). 6번 보낸 입력의 합은 8,160토큰입니다. 질문이 나오면: ChatGPT의 메모리 기능도 저장해 둔 내용을 입력 앞에 다시 붙여 보내는 방식입니다. 모델 자체가 기억하는 것은 아닙니다.')
 
 slide('inject', 3, P2 + ': 보안', '모델은 명령과 자료를 확실히 구분하지 못합니다',
       '  <p data-s="0">개발자의 지시, 내 질문, 내가 AI에 넣은 글은 쓴 사람이 다릅니다.</p>\n  <p data-s="1">하지만 모델은 모두 한 줄의 토큰으로 받습니다. 그래서 넣은 글에 숨은 문장(흰 글씨나 작은 글씨로 숨길 수 있음)이 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>\n  <p data-s="2" class="key">출처를 모르는 문서나 메일을 AI에 그대로 넣지 않습니다. 기밀과 개인정보는 회사가 허용한 AI 서비스에만 넣습니다.</p>',
@@ -134,11 +136,11 @@ slide('temp', 4, P1 + ': 다음 조각 뽑기', '모델은 다음 조각의 확�
 
 slide('branch', 2, P1 + ': 갈라지는 답', '조각 하나가 달라지면 뒤의 글 전체가 달라집니다',
       '  <p>뽑힌 조각이 다음 입력이 됩니다. 앞에서 한 조각만 달라도 그 뒤가 모두 바뀝니다.</p>\n  <p class="key" data-s="3">같은 질문에도 답이 매번 다를 수 있습니다. 중요한 답은 다시 물어 비교해 봅니다.</p>',
-      '<div class="fig">\n  <div class="panel mono">와이어 본딩이 끝나면 칩을 보호하려고</div>\n  <div id="branchRows"></div>\n  <p class="cap">같은 질문을 세 번 보낸 모습을 그린 예시입니다. 노란 칸은 1회 답과 처음 달라진 조각입니다.</p>\n </div>',
+      '<div class="fig">\n  <div class="panel mono">와이어 본딩이 끝나면 칩을 보호하려고</div>\n  <div id="branchRows"></div>\n  <p class="cap">같은 문장을 세 번 이어 쓰게 한 모습을 그린 예시입니다. 노란 칸은 1회 답과 처음 달라진 조각입니다.</p>\n </div>',
       '2분. → 키로 1회, 2회, 3회 답을 차례로 보입니다. 같은 문의를 다시 분류하면 결과가 바뀔 수 있다는 것으로 연결합니다.')
 
 slide('prompt', 4, P1 + ': 프롬프트와 구조화 출력', '지시는 확률을 옮길 뿐, 보장하지 않습니다',
-      '  <p data-s="0">모델에 보내는 지시문(프롬프트)을 바꾸면 후보의 확률이 바뀝니다.</p>\n  <p data-s="1">답의 목록과 예시를 적을수록 원하는 답 쪽으로 확률이 옮겨 갑니다.</p>\n  <p data-s="2" class="key warn">그래도 지시만으로는 목록 밖의 답이 나올 확률이 0이 되지 않습니다.</p>\n  <p data-s="3">내가 쓸 때: 답의 목록과 예시를 적어 줍니다. 만드는 쪽에는 목록 밖 답을 막는 설정(구조화 출력)도 있습니다.</p>',
+      '  <p data-s="0">모델에 보내는 지시문(프롬프트)을 바꾸면 후보의 확률이 바뀝니다.</p>\n  <p data-s="1">답의 목록과 예시를 적을수록 원하는 답 쪽으로 확률이 옮겨 갑니다.</p>\n  <p data-s="2" class="key warn">그래도 지시만으로는 목록 밖의 답이 나올 확률이 0이 되지 않습니다.</p>\n  <p data-s="3">내가 쓸 때: 답의 목록과 예시를 적고, 목록 밖 답이 오면 다시 묻습니다. AI 서비스를 만드는 개발자는 목록 밖 답을 막는 설정(구조화 출력)을 켤 수 있습니다.</p>',
       '<div class="fig"><div class="panel prline" id="prLine"></div><div id="prSet"></div><div class="cands" id="prC"></div><div class="panel outside"><span class="cap">목록(설비, 품질, 기타) 밖의 답이 나올 확률</span><span class="big" id="prOut"></span><span class="cap" id="prNote"></span></div></div>',
       '4분. → 키마다 지시문에 한 줄씩 더해지고(노란 줄), 확률이 옮겨 가는 것을 봅니다. 확률은 설명용 값입니다. 마지막 단계의 구조화 출력은 모델이 조각을 고를 때마다 정해진 형식(스키마)에 어긋나는 후보를 지웁니다. "멈춘 설비"가 긴급인지 같은 판단은 여전히 모델의 확률이 정하므로, 정답을 아는 문의로 따로 채점합니다.')
 
@@ -148,7 +150,7 @@ slide('agent', 4, P1 + ': 에이전트', '에이전트: 모델이 할 일을 글
       '4분. → 키로 한 단계씩: 모델이 문서 검색을 요청 → 프로그램이 확인하고 실행 → 결과를 붙여 다시 물음 → 문서 읽기 → 답과 출처 → 다른 요청(요약)에 모델이 문서 고치기 도구를 잘못 골라, 사람이 거절하는 장면. 프로그램의 확인 칸 가운데 마지막 "사람 승인"은 문서를 고치는 것처럼 되돌리기 어려운 요청에만 켜집니다. 지시문에 "고치지 마"라고 적는 것은 확률을 낮출 뿐이라는 점을 지시문 화면과 연결합니다.')
 
 slide('train', 3, P3 + ': 학습', '모델은 글을 이어 쓰는 데서 시작해 답하는 법을 배웁니다',
-      '  <p data-s="0">학습은 모델 속 수십억 개의 숫자(파라미터)를 조금씩 고치는 일입니다. 처음에는 엄청난 양의 글로 다음 조각 맞히기만 배웁니다.</p>\n  <p data-s="1">질문과 모범 답으로 다시 배우면 질문에 답하는 법을 익힙니다.</p>\n  <p data-s="2">사람이 더 낫다고 고른 답 쪽으로 다듬습니다.</p>\n  <p data-s="2" class="key">배운 내용은 숫자 속에 녹아 있을 뿐, 답할 때 원래 글을 찾아보지 않습니다. 그래서 회사 문서의 내용을 물으면 다음 화면 같은 일이 생깁니다.</p>',
+      '  <p data-s="0">학습은 모델 속 수십억 개의 숫자(파라미터)를 조금씩 고치는 일입니다. 처음에는 엄청난 양의 글로 다음 조각 맞히기만 배웁니다.</p>\n  <p data-s="1">질문과 모범 답으로 다시 배우면 질문에 답하는 법을 익힙니다.</p>\n  <p data-s="2">사람이 더 낫다고 고른 답 쪽으로 다듬습니다.</p>\n  <p data-s="2" class="key">배운 내용은 숫자 속에 녹아 있을 뿐, 답할 때 원래 글을 찾아보지 않습니다. 그래서 회사 문서의 숫자를 물으면, 그럴듯한 숫자를 단정해 답하기도 합니다(다음 화면).</p>',
       '<div class="fig"><div class="panel"><span class="cap">모델 속 숫자(파라미터) 수십억 개 가운데 몇 개를 그린 것. 학습은 이 숫자를 조금씩 고칩니다.</span><div class="params" id="params"></div><div class="stages" id="stages" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div><div class="panel" id="trainPanel" style="flex:1"></div></div>',
       '3분. 핵심은 첫 단계입니다. 글 이어 쓰기만 배운 모델은 질문을 받아도 답하지 않고 비슷한 질문을 이어 씁니다. 답하는 법은 뒤 단계에서 배웁니다.')
 
@@ -160,12 +162,12 @@ slide('hal', 3, P3 + ': 환각', '그럴듯한 것과 사실인 것은 다릅니
 slide('book', 5, P3 + ': RAG', 'RAG는 오픈북 시험입니다',
       '  <p data-s="0">모델은 학습한 기억만으로 답합니다. 책을 덮고 보는 시험과 같습니다.</p>\n  <p data-s="1">RAG는 질문마다 회사 문서함에서 관련 문서를 찾아 입력에 붙여 줍니다.</p>\n  <p data-s="2">"찾은 문서만 근거로 답하고 출처를 적으라"고 지시합니다.</p>\n  <p data-s="3" class="key warn">규정이 바뀌면 옛 규정이 답에 섞일 수 있습니다. 답에 붙은 출처 [1]을 열어 최신 문서인지 확인합니다.</p>',
       '<div class="fig"><div style="position:relative;flex:1;min-height:260px"><svg id="bkSvg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMid meet"></svg></div><div id="bkPanel"></div></div>',
-      '4분. 첫 장면은 문서 없이 답하는 모델입니다(앞 화면의 50μm). 다음 장면에서 돋보기가 문서함을 훑고, 관련 문서 세 건이 입력으로 날아옵니다. 셋째 장면에서 문서에 근거한 답과 출처가 나옵니다. 마지막 문장은 문서가 개정될 때 생기는 문제입니다. 옛 규정과 새 규정은 문장이 거의 같아 검색으로는 가려지지 않으므로, 만드는 쪽은 문서마다 유효, 폐기 표시를 붙여 옛 문서를 뺍니다. 출처가 없는 일반 채팅에서 출처를 요구하면 있지도 않은 출처를 지어낼 수 있다는 점도 짚습니다. 또 RAG는 찾은 몇 건만 보므로, 여러 문서에 흩어진 진행 과정은 놓치기 쉽습니다바뀌는 사실은 문서로 넣고, 모델을 다시 학습시키는 일(파인튜닝)은 만드는 쪽이 판단합니다.')
+      '5분. 첫 장면은 문서 없이 답하는 모델입니다(앞 화면의 50μm). 다음 장면에서 돋보기가 문서함을 훑고, 관련 문서 세 건이 입력으로 날아옵니다. 셋째 장면에서 문서에 근거한 답과 출처가 나옵니다. 마지막 문장은 문서가 개정될 때 생기는 문제입니다. 옛 규정과 새 규정은 문장이 거의 같아 검색으로는 가려지지 않으므로, 만드는 쪽은 문서마다 유효, 폐기 표시를 붙여 옛 문서를 뺍니다. 출처가 없는 일반 채팅에서 출처를 요구하면 있지도 않은 출처를 지어낼 수 있다는 점도 짚습니다. 또 RAG는 찾은 몇 건만 보므로, 여러 문서에 흩어진 진행 과정은 놓치기 쉽습니다. 바뀌는 사실은 문서로 넣고, 모델을 다시 학습시키는 일(파인튜닝)은 만드는 쪽이 판단합니다.')
 
 slide('embed', 3, P3 + ': 뜻으로 찾기', '검색은 낱말이 같은 문서가 아니라 뜻이 가까운 문서를 찾습니다',
-      '  <p data-s="0">검색 시스템은 문서마다 "뜻 지도" 위의 자리를 정해 둡니다. 전문 용어로 임베딩이라고 합니다.</p>\n  <p data-s="0">자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습됩니다.</p>\n  <p data-s="1">질문도 지도 위 점으로 바꾸고, 가장 가까운 문서를 찾습니다.</p>\n  <p data-s="1" class="key">질문에 "칩핑"이라는 말이 없어도 칩핑 문서를 찾습니다. 낱말이 같은 문서만 찾는 검색이었다면 놓쳤을 문서입니다. 그래도 못 찾을 때가 있으니, 답이 질문과 맞지 않으면 문서에 쓰인 용어로 다시 물어봅니다.</p>',
-      '<div class="fig">\n  <div class="ctrls" id="embBtns"></div>\n  <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>\n  <div class="grid2" id="embLists"></div>\n  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>\n </div>',
-      '3분. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.')
+      '  <p data-s="0">검색 시스템은 문서마다 "뜻 지도" 위의 자리를 정해 둡니다(임베딩). 뜻이 비슷한 글은 가까이 놓입니다.</p>\n  <p data-s="1">질문도 지도 위 점으로 바꾸고, 가장 가까운 문서를 찾습니다.</p>\n  <p data-s="1" class="key">질문에 "칩핑"이라는 말이 없어도 칩핑 문서를 찾습니다. 낱말이 같은 문서만 찾는 검색이었다면 놓쳤을 문서입니다. 그래도 못 찾을 때가 있으니, 답이 질문과 맞지 않으면 문서에 쓰인 용어로 다시 물어봅니다.</p>',
+      '<div class="fig">\n  <div class="ctrls" id="embBtns" style="margin-top:8px"></div>\n  <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>\n  <div class="grid2" id="embLists"></div>\n  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>\n </div>',
+      '3분. 자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습된 것입니다. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.')
 
 slide('summary', 2, '정리', '세 가지 성질이 오늘 본 주의점 대부분을 만듭니다',
       '  <p>LLM은 모든 입력을 토큰 한 줄로 받고, 확률로 뽑고, 사실을 찾아보지 않습니다.</p>\n  <p data-s="3" class="key">AI의 답은 초안입니다. 숫자와 기준은 원문으로 확인하는 것이 사람의 몫입니다.</p>',
@@ -214,7 +216,7 @@ new_js = r"""
   const A = [
     [['a', '다이싱 공정에서 칩핑은 무엇인가요?\n몰딩 공정에서 기포는 무엇인가요?\n와이어 본딩 공정에서 와이어 끊김은 무엇인가요?'], ['cap', '글 이어 쓰기만 배운 모델: 질문에 답하지 않고, 비슷한 질문을 이어 씁니다.']],
     [['a', '칩핑은 다이싱할 때 칩의 가장자리가 깨져 떨어져 나가는 불량입니다.'], ['cap', '질문 다음에 답이 오는 형식을 익혔습니다.']],
-    [['a', '칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다. 회사의 허용 기준은 사내 작업 표준을 확인하세요.'], ['cap', '사람이 더 낫다고 고른 쪽(정확하고, 쓸모 있고, 모르는 것을 단정하지 않는 답)으로 다듬었습니다.']],
+    [['a', '칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다.'], ['cap', '사람이 더 낫다고 고른 쪽(정확하고, 쓸모 있고, 모르는 것을 단정하지 않는 답)으로 다듬었습니다.']],
   ];
   scenes.train = {steps: 2, render(n) {
     if (!$('#params').children.length) $('#params').innerHTML = Array.from({length: 72}, (_, i) => `<i style="animation-delay:${(i * 37 % 17) / 10}s"></i>`).join('');
@@ -234,7 +236,7 @@ new_js = r"""
   scenes.prompt = {steps: 3, render(n) {
     const k = Math.min(n, 2), lines = LINES.concat(ADD.slice(0, k));
     $('#prLine').innerHTML = lines.map((t, i) => `<div class="${i >= 2 ? 'add' : ''}" style="${i >= 2 && i - 2 < k - 1 ? 'animation:none' : ''}">${esc(t)}</div>`).join('') + '';
-    $('#prSet').innerHTML = n === 3 ? '<div class="panel fadein" style="border:2px solid var(--green)"><b>설정: 구조화 출력 켬</b> <span class="cap">지시문이 아니라 모델을 부르는 쪽의 설정</span><br>답은 설비, 품질, 기타 중 하나만 가능</div>' : '';
+    $('#prSet').innerHTML = n === 3 ? '<div class="panel fadein" style="border:2px solid var(--green)"><b>설정: 구조화 출력 켬</b> <span class="cap">지시문이 아니라 개발자가 켜는 설정</span><br>답은 설비, 품질, 기타 중 하나만 가능</div>' : '';
     let p = D[k].slice(), cls = W.map(() => '');
     if (n === 3) { const s = p.reduce((a, x, i) => a + (OK[i] ? x : 0), 0); p = p.map((x, i) => OK[i] ? x / s : 0); cls = OK.map(o => o ? '' : 'cut'); }
     const best = p.indexOf(Math.max(...p)); cls[best] = cls[best] || 'pick';
@@ -242,7 +244,7 @@ new_js = r"""
     updateCands($('#prC'), W.map((w, i) => ({w, p: p[i], cls: cls[i]})));
     const out = p.reduce((a, x, i) => a + (OK[i] ? 0 : x), 0);
     $('#prOut').innerHTML = `<span class="${out > 0 ? 'bad' : 'ok'}">${Math.round(out * 100)}%</span>`;
-    $('#prNote').textContent = n === 3 ? '만드는 쪽에서 설정을 켰을 때입니다. 지시만으로는 8%가 남습니다.' : '';
+    $('#prNote').textContent = n === 3 ? '개발자가 설정을 켰을 때입니다. 지시만으로는 8%가 남습니다.' : '';
   }};
 }
 
@@ -273,7 +275,7 @@ new_js = r"""
     const ans = n === 0 ? ['50μm 이하입니다.', '✗ 실제 기준은 40μm', 'var(--red)'] : n === 1 ? ['…', '', 'var(--soft)'] : ['뒷면 칩핑은 40μm 이하입니다. [1]', '✓ 문서에 근거한 답과 출처', 'var(--green)'];
     s += `<path d="M386 92 Q 200 110 170 318" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="20" y="318" width="300" height="72" rx="14" fill="var(--sheet)" stroke="${ans[2]}" stroke-width="2"/><text x="170" y="349" text-anchor="middle" font-size="17" fill="var(--ink)" class="fadein">${ans[0]}</text><text x="170" y="375" text-anchor="middle" font-size="15" font-weight="700" fill="${ans[2]}" class="fadein" style="animation-delay:.3s">${ans[1]}</text>`;
     $('#bkSvg').innerHTML = s;
-    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 출장 숙박비는 하루 얼마까지인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>출장비 규정 2024년 개정</b>, <span class="bad">폐기</span><br>숙박비 하루 10만 원까지<div class="cap">새 규정과 문장이 거의 같음</div></div><div class="src s fadein" style="animation-delay:.3s"><b>출장비 규정 2026년 개정</b>, <span class="ok">유효</span><br>숙박비 하루 12만 원까지<div class="cap">새 규정과 문장이 거의 같음</div></div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 두 문서는 문장이 거의 같아서 둘 다 검색될 수 있습니다. 답에 붙은 출처가 어느 쪽인지 열어 확인합니다.</p></div>' : '';
+    $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 출장 숙박비는 하루 얼마까지인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>출장비 규정 2024년 개정</b>, <span class="bad">옛 규정(문서함에 남아 있음)</span><br>숙박비 하루 10만 원까지</div><div class="src s fadein" style="animation-delay:.3s"><b>출장비 규정 2026년 개정</b>, <span class="ok">새 규정</span><br>숙박비 하루 12만 원까지</div></div><p class="fadein" style="animation-delay:.8s;margin:.4em 0 0">→ 두 규정은 숫자만 다르고 문장이 거의 같아서 둘 다 검색될 수 있습니다. 답에 붙은 출처가 어느 쪽인지 열어 확인합니다.</p></div>' : '';
   }};
 }
 
@@ -282,7 +284,7 @@ new_js = r"""
 body_js = head_js + cover_js + new_js + temp_js + branch_js + hal_js + ctx_js + embed_js + agent_js + inject_js + summary_js + nav_js
 
 # 가져온 장면의 화면 글자를 입문판 말투로 맞춘다
-body_js = sub(body_js, "'<p class=\"cap\">우리가 API에 보내는 것: 메시지 목록</p>'", "'<p class=\"cap\">우리가 보내는 것: 메시지 목록</p>'")
+body_js = sub(body_js, "'<p class=\"cap\">우리가 API에 보내는 것: 메시지 목록</p>'", "'<p class=\"cap\">AI 서비스가 모델에 보내는 것: 메시지 목록</p>'")
 for a, b in [
     ("'모델 → 도구 호출: search_docs({\"query\": \"E-2210 알람\"}). 여기서 응답을 멈춤(끝낸 이유: 도구 요청(tool_use))'", "'모델이 쓴 글: \"문서 검색 도구로 E-2210 알람을 찾아 주세요\"'"),
     ("'코드: 단계 상한 ✓ 등록된 도구인가 ✓ 인자가 스키마에 맞는가 ✓ 권한 ✓ (읽기 도구라 승인 불필요) → 실행'", "'프로그램: 규칙 확인 ✓ (읽기만 하므로 사람 승인 불필요) → 대신 검색'"),
@@ -335,6 +337,15 @@ for a, b in [
     ('(검색한 문서는 사용자 메시지에 붙여 넣습니다)', '(붙여 넣은 글은 사용자 메시지 안에 들어갑니다)'),
     ('<span class="cap">${esc(QS[q].q)}</span>', '<span style="font-size:.95em">${esc(QS[q].q)}</span>'),
     ('<b>임베딩 검색 상위 3</b>', '<b>뜻으로 찾은 문서 1~3위</b>'),
+    ('지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.', '숨은 지시를 거절해도, 글 속 "80μm"는 답의 근거로 쓰입니다.'),
+    ('한 줄로 이어진 토큰 열(', '토큰 한 줄('),
+    ("${t}번째</text>", "${t}번째 질문</text>"),
+    ("max = 2800, bw = 70, lim = 2600;", "max = 2800, bw = 70, lim = 2260;"),
+    ("['c', '프로그램: 규칙 확인 ✓ (읽기만 하므로 사람 승인 불필요) → 대신 검색'], ['c', '검색 결과: 와이어 본더 운용 매뉴얼 외 4건 → 결과를 붙여 모델에게 다시 물음']",
+     "['c', '프로그램: 규칙 확인 ✓ (읽기만 하므로 승인 불필요) → 대신 검색 → 결과(매뉴얼 외 4건)를 붙여 모델에게 다시 물음']"),
+    ("['m', '모델이 쓴 글: \"와이어 본더 운용 매뉴얼을 읽어 주세요\"'], ['c', '프로그램: 규칙 확인 ✓ → 매뉴얼 본문을 붙여 다시 물음']",
+     "['m', '모델이 쓴 글: \"와이어 본더 운용 매뉴얼을 읽어 주세요\" → 프로그램이 확인하고 본문을 붙여 다시 물음']"),
+    ('<text x="560" y="304">③ 결과</text>', '<text x="572" y="304">③ 결과</text>'),
 ]:
     body_js = sub(body_js, a, b)
 
