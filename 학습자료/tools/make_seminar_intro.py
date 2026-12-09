@@ -170,7 +170,7 @@ slide('book', 5, P3 + ': RAG', 'RAG는 오픈북 시험입니다',
 
 slide('embed', 3, P3 + ': 뜻으로 찾기', '검색은 낱말이 같은 문서가 아니라 뜻이 가까운 문서를 찾습니다',
       '  <p data-s="0">검색 시스템은 문서마다 "뜻 지도" 위의 자리를 정해 둡니다(임베딩). 뜻이 비슷한 글은 가까이 놓입니다.</p>\n  <p data-s="1">질문도 지도 위 점으로 바꾸고, 가장 가까운 문서를 찾습니다.</p>\n  <p data-s="1" class="key">질문에 "칩핑"이라는 말이 없어도 칩핑 문서를 찾습니다. 낱말이 같은 문서만 찾는 검색이었다면 놓쳤을 문서입니다. 그래도 못 찾을 때가 있으니, 답이 질문과 맞지 않으면 문서에 쓰인 용어로 다시 물어봅니다.</p>',
-      '<div class="fig">\n  <div class="ctrls" id="embBtns" style="margin-top:8px"></div>\n  <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>\n  <div class="grid2" id="embLists"></div>\n  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>\n </div>',
+      '<div class="fig">\n  <div class="ctrls" id="embBtns" style="margin-top:8px"></div>\n  <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>\n  <div class="grid2" id="embLists"></div>\n  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>\n </div>',
       '3분. 자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습된 것입니다. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.')
 
 slide('summary', 2, '정리', '세 가지 성질이 오늘 본 주의점 대부분을 만듭니다',

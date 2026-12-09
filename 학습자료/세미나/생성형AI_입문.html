@@ -428,7 +428,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns" style="margin-top:8px"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. BG256은 가상 제품 이름입니다. 설명용 배치이고, 가까울수록 검색 순위가 높습니다.</p>
  </div>
  <aside class="notes">3분. 자리를 정하는 모델은 뜻이 비슷한 글이 가까이 놓이도록 학습된 것입니다. 문서가 공정별로 모여 있는 지도를 먼저 보이고, → 키로 질문을 별로 찍습니다. BG256은 가상 회사의 제품 이름입니다. 질문은 문서의 "칩핑"이라는 낱말을 쓰지 않아도 가까운 문서를 찾습니다. 알람 코드처럼 글자 그대로가 중요할 때는 낱말이 같은 문서를 찾는 검색(키워드 검색)이 낫고, 실제 시스템은 두 검색을 함께 씁니다.</aside>
 </section>
@@ -744,7 +744,7 @@ function updateCands(el, items) {
   let q = -1, built = false;
   const P = (x, y) => [30 + x * 700, 20 + y * 420];
   function build() {
-    $('#embSvg').innerHTML = '<g id="embLines"></g>' + D.map((d, i) => `<g class="embd" data-i="${i}" style="transition:transform 1.4s ease"><circle r="8" fill="${d[4] === 'c' ? 'var(--bg)' : col[d[4]]}" stroke="${col[d[4]]}" stroke-width="3"/><text x="14" y="6" font-size="20" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(d[1])}</text></g>`).join('') + '<g id="embQ"></g>';
+    $('#embSvg').innerHTML = '<g id="embLines"></g>' + D.map((d, i) => `<g class="embd" data-i="${i}" style="transition:transform 1.4s ease">${d[4] === 'd' ? `<rect x="-7" y="-7" width="14" height="14" fill="${col.d}" stroke="${col.d}" stroke-width="3"/>` : `<circle r="8" fill="${d[4] === 'c' ? 'var(--bg)' : col[d[4]]}" stroke="${col[d[4]]}" stroke-width="3"/>`}<text x="14" y="6" font-size="20" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(d[1])}</text></g>`).join('') + '<g id="embQ"></g>';
     built = true;
   }
   function draw(trained) {
@@ -754,7 +754,7 @@ function updateCands(el, items) {
     $('#embSvg').querySelectorAll('.embd').forEach(g => {
       const i = +g.dataset.i, [x, y] = P(...(trained ? [D[i][2], D[i][3]] : scatter[i])), on = near.includes(i);
       g.style.transform = `translate(${x}px,${y}px)`;
-      g.querySelector('circle').setAttribute('r', on ? 11 : 8);
+      const mk = g.firstElementChild, h = on ? 10 : 7; if (mk.tagName === 'circle') mk.setAttribute('r', on ? 11 : 8); else { mk.setAttribute('x', -h); mk.setAttribute('y', -h); mk.setAttribute('width', 2 * h); mk.setAttribute('height', 2 * h); }
       g.querySelector('text').setAttribute('font-weight', on ? 700 : 400);
     });
     let lines = '', star = '';
