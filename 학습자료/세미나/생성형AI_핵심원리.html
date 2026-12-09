@@ -814,16 +814,16 @@ function updateCands(el, items) {
 /* 8 임베딩 지도 */
 {
   const D = [
-    ['MAN-DS-001', '다이싱 소 운용 매뉴얼', .16, .24, 'a'], ['SOP-DC-001', '다이싱 작업 표준', .29, .30, 'a'], ['QIR-2025-044', 'BG256 뒷면 칩핑 불량', .20, .42, 'a'],
+    ['MAN-DS-001', '다이싱 소 운용 매뉴얼', .14, .22, 'a'], ['SOP-DC-001', '다이싱 작업 표준', .34, .30, 'a'], ['QIR-2025-044', 'BG256 뒷면 칩핑 불량', .20, .46, 'a'],
     ['SOP-WB-001', '와이어 본딩 작업 표준', .62, .20, 'b'], ['EDU-004', '와이어 본딩 기초', .74, .30, 'b'], ['MAN-WB-001', '와이어 본더 운용 매뉴얼', .70, .48, 'b'],
     ['MAN-PM-001', '설비 PM 주기표', .80, .66, 'c'], ['NOTI-2026-004', '와이어 본더 펌웨어 업데이트 안내', .52, .80, 'c'],
     ['SOP-MD-001', '몰딩 작업 표준', .22, .64, 'd'], ['SOP-MD-002', '몰딩 컴파운드 보관과 해동 기준', .06, .78, 'd'], ['QIR-2026-018', 'BG256 몰딩 기포(보이드) 증가', .20, .92, 'd'],
   ];
   const col = {a: 'var(--teal)', b: 'var(--amber)', c: 'var(--soft)', d: 'var(--ink)'};
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const scatter = [[.58, .66], [.04, .30], [.40, .06], [.12, .86], [.66, .40], [.30, .16], [.02, .62], [.70, .86], [.42, .30], [.22, .50], [.36, .96]];
+  const scatter = [[.58, .66], [.70, .86], [.40, .06], [.12, .86], [.66, .40], [.30, .16], [.02, .62], [.02, .40], [.42, .30], [.22, .50], [.36, .96]];
   const QS = [
-    {id: '1', b: '질문 1: 다른 낱말로 물음', q: '웨이퍼를 자를 때 칩 테두리가 깨지는 건 뒷면 기준으로 얼마까지 괜찮나요?', x: .08, y: .36, kw: ['(문서는 "칩핑"이라고 씀: 일치하는 낱말이 적어 정답 문서들이 상위에 없음)'], hit: ['SOP-DC-001', 'MAN-DS-001', 'QIR-2025-044']},
+    {id: '1', b: '질문 1: 다른 낱말로 물음', q: '웨이퍼를 자를 때 칩 테두리가 깨지는 건 뒷면 기준으로 얼마까지 괜찮나요?', x: .26, y: .33, lx: -1, kw: ['(문서는 "칩핑"이라고 씀: 일치하는 낱말이 적어 정답 문서들이 상위에 없음)'], hit: ['SOP-DC-001', 'MAN-DS-001', 'QIR-2025-044']},
     {id: '2', b: '질문 2: 알람 코드로 물음', q: '와이어 본더에 E-2210 알람이 뜨면 무엇을 확인하나요?', x: .68, y: .27, kw: ['1위: MAN-WB-001 와이어 본더 운용 매뉴얼 (E-2210이 그대로 나옴)'], hit: ['MAN-WB-001']},
   ];
   let q = -1, built = false;
@@ -835,7 +835,7 @@ function updateCands(el, items) {
   function draw(trained) {
     if (!built) build();
     let near = [];
-    if (q >= 0) { const Q = QS[q]; near = D.map((d, i) => [Math.hypot(d[2] - Q.x, d[3] - Q.y), i]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]); }
+    if (q >= 0) { const Q = QS[q]; const [qx, qy] = P(Q.x, Q.y); near = D.map((d, i) => { const [x, y] = P(d[2], d[3]); return [Math.hypot(x - qx, y - qy), i]; }).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]); }
     $('#embSvg').querySelectorAll('.embd').forEach(g => {
       const i = +g.dataset.i, [x, y] = P(...(trained ? [D[i][2], D[i][3]] : scatter[i])), on = near.includes(i);
       g.style.transform = `translate(${x}px,${y}px)`;
@@ -846,7 +846,7 @@ function updateCands(el, items) {
     if (q >= 0) {
       const [qx, qy] = P(QS[q].x, QS[q].y);
       near.forEach((i, r) => { const [x, y] = P(D[i][2], D[i][3]); lines += `<line x1="${qx}" y1="${qy}" x2="${x}" y2="${y}" stroke="var(--red)" stroke-width="${4 - r}" class="flow"/>`; });
-      star = `<g class="pop" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy - 14}l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="var(--red)"/><text x="${QS[q].lx ? qx + 16 : qx}" y="${QS[q].lx ? qy + 5 : qy + 30}" text-anchor="${QS[q].lx ? 'start' : 'middle'}" font-size="18" font-weight="700" fill="var(--red)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">질문 ${QS[q].id}</text></g>`;
+      star = `<g class="pop" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy - 14}l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="var(--red)"/><text x="${QS[q].lx ? qx + 16 * QS[q].lx : qx}" y="${QS[q].lx ? qy + 5 : qy + 30}" text-anchor="${QS[q].lx > 0 ? 'start' : QS[q].lx < 0 ? 'end' : 'middle'}" font-size="18" font-weight="700" fill="var(--red)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">질문 ${QS[q].id}</text></g>`;
     }
     $('#embLines').innerHTML = lines; $('#embQ').innerHTML = star;
     $('#embBtns').innerHTML = trained ? QS.map((Q, i) => `<button class="btn ${q === i ? 'on' : ''}" data-q="${i}">${Q.b}</button>`).join('') + (q >= 0 ? `<span class="cap">${esc(QS[q].q)}</span>` : '') : '<span class="cap">임베딩 모델이 학습하기 전: 문서가 뜻과 무관하게 흩어져 있습니다.</span>';
