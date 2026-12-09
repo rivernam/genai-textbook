@@ -37,7 +37,7 @@ h2{font-size:clamp(26px,2.7vw,42px)}
 .warn{background:var(--redw);border-left:4px solid var(--red)}
 .fig{position:relative;min-height:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:10px}
 .fig svg{width:100%;height:100%;display:block}
-.cap{font-size:.78em;color:var(--soft);margin:0}
+.cap{font-size:.84em;color:var(--soft);margin:0}
 .panel{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{border:1px solid var(--teal);background:var(--bg);color:var(--teal);border-radius:6px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600}
@@ -247,9 +247,9 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="bpe" data-min="4">
  <header><p class="part">1부 LLM의 원리: 토큰</p><h2>모델은 글자가 아니라 토큰을 봅니다</h2></header>
  <div class="text">
-  <p data-s="0">토큰은 모델이 읽고 쓰는 글의 조각입니다. 토크나이저는 글을 토큰으로 나누고, 토큰마다 번호(토큰 ID)를 붙입니다. 모델이 아는 토큰의 목록을 어휘라고 합니다.</p>
+  <p data-s="0">토큰은 모델이 읽고 쓰는 글의 조각입니다. 토크나이저는 글을 토큰으로 나누고, 토큰마다 번호를 붙입니다. 모델이 아는 토큰의 목록을 어휘라고 합니다.</p>
   <p data-s="1">어휘는 BPE(byte pair encoding)라는 방법으로 만듭니다. 대량의 글에서 가장 자주 붙어 나온 두 조각을 하나로 묶는 일을 되풀이합니다.</p>
-  <p data-s="3">묶을수록 같은 글이 더 적은 토큰이 됩니다. 실제 토크나이저는 글자보다 작은 바이트(한글 한 글자는 3바이트)에서 시작해 어휘를 수만~십수만 개까지 만듭니다.</p>
+  <p data-s="3">묶을수록 같은 글이 더 적은 토큰이 됩니다. 실제 어휘는 수만~십수만 개입니다.</p>
   <p data-s="5" class="key">영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여 있습니다. 그래서 같은 뜻이라도 한국어 문장이 더 많은 토큰으로 나뉘고, 요금과 컨텍스트를 더 씁니다.</p>
  </div>
  <div class="fig">
@@ -265,7 +265,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   </div>
   <p class="cap">작은 글 묶음(낱말 4개, 앞 숫자는 나온 횟수)에서 글자 단위로 시작합니다. →를 누를 때마다 한 번 묶습니다.</p>
  </div>
- <aside class="notes">4분. → 키를 다섯 번 누르며 묶이는 과정을 보여 줍니다. 오른쪽 표에서 다음에 묶을 쌍(굵은 글씨)이 왜 그것인지 횟수로 확인합니다. 전체 토큰 수가 45에서 줄어드는 것을 짚습니다. 마지막에 한국어가 토큰을 더 쓰는 이유를 이 과정으로 설명합니다. 같은 문장의 토큰 수 비교는 교재 1장 예제에서 직접 셀 수 있습니다.</aside>
+ <aside class="notes">4분. → 키를 다섯 번 누르며 묶이는 과정을 보여 줍니다. 오른쪽 표에서 다음에 묶을 쌍(굵은 글씨)이 왜 그것인지 횟수로 확인합니다. 전체 토큰 수가 45에서 줄어드는 것을 짚습니다. 마지막에 한국어가 토큰을 더 쓰는 이유를 이 과정으로 설명합니다. 실제 토크나이저는 글자보다 작은 바이트(한글 한 글자는 3바이트)에서 시작합니다. 같은 문장의 토큰 수 비교는 교재 1장 예제에서 직접 셀 수 있습니다.</aside>
 </section>
 
 <!-- 3 확률과 temperature -->
@@ -292,7 +292,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">1부 LLM의 원리: 다음 토큰 예측</p><h2>모델은 다음 토큰의 확률 분포를 만들고, 그중 하나를 뽑습니다</h2></header>
  <div class="text">
   <p data-s="0">앞 화면에서 만든 확률대로 다음 토큰 하나를 뽑습니다. 같은 입력이어도 매번 다른 토큰이 뽑힐 수 있습니다.</p>
-  <p data-s="1">temperature(T)는 softmax로 키우기 전에 점수를 나누는 값입니다. 점수 차이를 키우는 정도를 정합니다. T를 낮추면 분포가 1위 쪽으로 모이고, 0이면 늘 1위를 고릅니다(greedy decoding).</p>
+  <p data-s="1">temperature(T)는 softmax로 키우기 전에 점수를 나누는 값입니다. 점수 차이를 키우는 정도를 정합니다. T를 낮추면 분포가 1위 쪽으로 모이고, 0이면 늘 1위를 고릅니다.</p>
   <p data-s="2">T를 높이면 분포가 고르게 펴져 낮은 후보도 자주 뽑힙니다.</p>
   <p data-s="3">top-p는 확률이 큰 후보부터 더해 90%가 될 때까지만 남기고 나머지를 자릅니다. 남은 후보끼리 다시 100%가 되게 나눠 뽑습니다.</p>
  </div>
@@ -308,7 +308,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="panel"><span class="cap">뽑힌 토큰</span><div id="tDraws" style="min-height:2.2em"></div></div>
   <p class="cap">막대 옆 ×n은 10번 중 뽑힌 횟수입니다. logit은 설명을 위해 정한 값이고, 뽑기는 이 화면에서 실제로 확률대로 뽑습니다.</p>
  </div>
- <aside class="notes">4분. 먼저 T=1에서 "10번 뽑기"를 눌러 매번 결과가 다르다는 것을 보여 줍니다. → 키로 T를 0.3, 1.8로 바꾸며 막대 높이와 뽑기 결과를 비교합니다. 마지막 단계에서 top-p를 켜면 낮은 후보가 잘립니다. 질문이 나오면: T=0이어도 서버가 여러 요청을 묶어 계산하면서 1위가 바뀌어 응답이 완전히 같지 않을 수 있습니다(교재 1장 "temperature를 0으로 해도 같지 않은 이유").</aside>
+ <aside class="notes">4분. 먼저 T=1에서 "10번 뽑기"를 눌러 매번 결과가 다르다는 것을 보여 줍니다. → 키로 T를 0.3, 1.8로 바꾸며 막대 높이와 뽑기 결과를 비교합니다. T=0으로 늘 1위를 고르는 방식을 greedy decoding이라고 합니다. 마지막 단계에서 top-p를 켜면 낮은 후보가 잘립니다. 질문이 나오면: T=0이어도 서버가 여러 요청을 묶어 계산하면서 1위가 바뀌어 응답이 완전히 같지 않을 수 있습니다(교재 1장 "temperature를 0으로 해도 같지 않은 이유").</aside>
 </section>
 
 <!-- 4 한 토큰이 뒤를 바꾼다 -->
@@ -332,7 +332,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0"><b>사전 학습</b>: 모델 속 수십억 개의 숫자(파라미터)를 고쳐, 수조 토큰의 글에서 실제로 다음에 나온 토큰의 확률을 높입니다.</p>
   <p data-s="1"><b>모범 답 학습(SFT)</b>: 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
-  <p data-s="2"><b>사람 선호 학습(RLHF, DPO)</b>: 두 답 가운데 사람이 나은 쪽을 고른 데이터로, 나은 쪽 답이 더 잘 나오게 다듬습니다.</p>
+  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 두 답 가운데 사람이 나은 쪽을 고른 데이터로, 나은 쪽 답이 더 잘 나오게 다듬습니다.</p>
   <p data-s="3"><b>thinking 모델</b>: 정답을 확인할 수 있는 문제를 풀게 하고 맞으면 보상을 주는 강화 학습을 거칩니다. 그래서 답 전에 풀이 과정을 먼저 씁니다.</p>
  </div>
  <div class="fig">
@@ -361,8 +361,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">요청에는 시스템 프롬프트(개발자가 모델의 역할과 규칙을 적은 글)와 대화 메시지 여러 개가 들어갑니다.</p>
   <p data-s="1">채팅 템플릿이 이것을 역할 표시 토큰으로 감싸 글 한 덩어리로 잇습니다. 모델은 그 끝에 이어질 토큰을 생성할 뿐입니다.</p>
-  <p data-s="2">대부분의 채팅 API는 이전 요청을 기억하지 않습니다(무상태). 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내야 하므로, 대화가 길어질수록 요청 하나의 입력 토큰이 늘어납니다.</p>
-  <p data-s="2">요금은 보낸 입력의 합(막대 위의 누적)으로 내므로, 대화 길이보다 빠르게 늘어납니다.</p>
+  <p data-s="2">채팅 API는 이전 요청을 기억하지 않습니다. 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내므로 요청 하나의 입력 토큰이 늘고, 요금(보낸 입력의 합)은 대화 길이보다 빠르게 늘어납니다.</p>
   <p data-s="2" class="key">컨텍스트 윈도우는 요청 하나에 넣고 받을 수 있는 토큰의 상한입니다. 입력과 출력이 이 윈도우 하나를 나눠 씁니다. 넣은 문서, 이력, 시스템 프롬프트가 모두 이 윈도우를 함께 차지합니다.</p>
  </div>
  <div class="fig" id="ctxFig"></div>
@@ -376,33 +375,33 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">"JSON(JavaScript Object Notation)으로 답하라"고만 하면 대부분 따르지만, 설명 문장이 붙거나 목록 밖의 값이 섞입니다.</p>
   <p data-s="1">스키마는 허용하는 필드와 값의 목록입니다. 구조화 출력은 토큰을 고를 때마다 스키마에 어긋나는 토큰의 확률을 0으로 만듭니다(제약 디코딩).</p>
   <p data-s="2">남은 후보끼리 다시 100%가 되게 나누고 그중에서 고릅니다. 모델은 그대로이고 뽑는 단계만 제한합니다.</p>
-  <p data-s="4" class="key warn">형식은 보장되지만, 어느 값을 고를지는 여전히 모델의 확률이 정합니다. 틀린 분류도 형식은 맞습니다. 응답이 잘렸거나 모델이 답을 거절했는지는 API가 응답마다 알려 주는 종료 이유(왜 생성을 멈췄는가)로 확인하고, 틀린 값은 사람이 미리 매겨 둔 정답과 비교해 찾습니다.</p>
+  <p data-s="4" class="key warn">형식은 보장되지만, 어느 값을 고를지는 여전히 모델의 확률이 정합니다. 틀린 분류도 형식은 맞으므로, 틀린 값은 사람이 미리 매겨 둔 정답과 비교해 찾습니다.</p>
  </div>
  <div class="fig">
   <div class="panel mono" style="font-size:.85em">스키마: { "분류": "설비" | "품질" | "기타", "긴급": true | false }</div>
   <div class="json" id="jsonLine"></div>
   <div class="cands" id="jsonCands"></div>
-  <p class="cap">문의 "3호기 와이어 본더가 멈췄어요"를 분류하는 장면입니다. 확률은 설명용 값이고, 확률대로 뽑으므로 2위가 뽑힐 수도 있습니다.</p>
+  <p class="cap" id="jsonCap">문의 "3호기 와이어 본더가 멈췄어요"를 분류하는 장면입니다. 확률은 설명용 값이고, 확률대로 뽑으므로 2위가 뽑힐 수도 있습니다.</p>
  </div>
- <aside class="notes">4분. → 키로 원래 분포 → 어긋나는 후보 제거 → 남은 후보끼리 다시 100%로 나누고 선택 → 다음 칸 → 완성 순서로 보입니다. 목록 밖의 값 "장비", "공정"이 지워지는 것을 짚습니다. 마지막에 형식 보장과 내용 보장을 구분합니다.</aside>
+ <aside class="notes">4분. → 키로 원래 분포 → 어긋나는 후보 제거 → 남은 후보끼리 다시 100%로 나누고 선택 → 다음 칸 → 완성 순서로 보입니다. 목록 밖의 값 "장비", "공정"이 지워지는 것을 짚습니다. 마지막에 형식 보장과 내용 보장을 구분합니다. 응답이 잘렸거나 모델이 답을 거절했는지는 API가 응답마다 알려 주는 종료 이유(왜 생성을 멈췄는가)로 확인합니다.</aside>
 </section>
 
 <!-- 8 임베딩 -->
 <section class="slide" data-scene="embed" data-min="4">
  <header><p class="part">3부 검색과 RAG: 임베딩</p><h2>뜻이 가까운 글은 가까운 벡터가 되도록 학습합니다</h2></header>
  <div class="text">
-  <p data-s="0">임베딩은 글 하나를 정해진 개수의 숫자 묶음(벡터)으로 바꾼 것입니다(교재의 모델은 숫자 384개). 쉽게 말해 글을 지도 위 한 점의 좌표로 바꾼 것이고, 뜻이 비슷한 글은 가까운 자리에 놓입니다.</p>
+  <p data-s="0">임베딩은 글 하나를 정해진 개수의 숫자 묶음(벡터)으로 바꾼 것입니다(숫자 수백 개). 쉽게 말해 글을 지도 위 한 점의 좌표로 바꾼 것이고, 뜻이 비슷한 글은 가까운 자리에 놓입니다.</p>
   <p data-s="1">임베딩 모델은 짝을 이루는 두 글(예: 질문과 그 답이 든 문단)은 가깝게, 짝이 아닌 글은 멀게 만드는 대조 학습으로 학습됩니다. 그래서 낱말이 달라도 뜻이 가까운 글이 가까이 모입니다.</p>
-  <p data-s="2">질문도 같은 모델로 벡터를 만들고, 방향이 가까운 문서를 찾습니다. 두 방향이 얼마나 같은지 계산한 값이 코사인 유사도입니다.</p>
-  <p data-s="3" class="key">키워드 검색은 문서에 그대로 나오는 문자열(알람 코드, 문서 번호)에 강하고, 임베딩 검색은 다른 낱말로 물을 때 강합니다. 어느 쪽이 나은지는 평가 질문으로 측정해야 압니다.</p>
+  <p data-s="2">질문도 같은 모델로 벡터를 만들고, 가장 가까운 문서를 찾습니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</p>
+  <p data-s="3" class="key">임베딩 검색은 다른 낱말로 물을 때 강하고(질문 1), 키워드 검색은 문서에 그대로 나오는 문자열에 강합니다(질문 2: 키워드 1위, 임베딩 3위). 실제로는 두 검색 결과를 합쳐 씁니다(하이브리드 검색, 교재 9장).</p>
  </div>
  <div class="fig">
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--green)">●</b> 몰딩 <b style="color:var(--soft)">●</b> 설비. 숫자 384개를 평면에 옮긴 설명용 배치와 순위입니다. 방향이 가까울수록(코사인 유사도가 클수록) 검색 순위가 높고, 평면에서는 가까운 점으로 그렸습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--green)">●</b> 몰딩 <b style="color:var(--soft)">●</b> 설비. 숫자 수백 개를 평면에 옮긴 설명용 배치와 순위입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
- <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다.</aside>
+ <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다.</aside>
 </section>
 
 <!-- 9 RAG -->
@@ -425,30 +424,32 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="evalm" data-min="3">
  <header><p class="part">3부 검색과 RAG: 평가</p><h2>검색이 정답 문서를 몇 위 안에 가져오는지 확인합니다</h2></header>
  <div class="text">
-  <p data-s="0">평가셋: 실제로 들어올 질문과 정답 문서를 모은 것입니다. 문서에 답이 없는 질문도 넣습니다.</p>
+  <p data-s="0">평가셋: 실제로 들어올 질문과 정답 문서를 모은 것입니다.</p>
   <p data-s="1"><b>recall@k</b>: 정답 문서가 상위 k건 안에 든 질문의 비율입니다. RAG는 상위 k건만 모델에 넣으므로, k건 밖의 정답 문서는 없는 것과 같습니다.</p>
   <p data-s="3"><b>MRR</b>(mean reciprocal rank): 정답 문서가 1위면 1점, 2위면 0.5점, 3위면 0.33점처럼 순위가 낮을수록 적은 점수를 주고, 질문 전체의 평균을 낸 값입니다. 정답을 위로 올릴수록 커집니다.</p>
-  <p data-s="4">틀린 질문은 "검색 결과에 정답 문서가 있었는가"와 "답이 맞았는가"로 나눠, 고칠 단계를 고릅니다. 한 번에 하나만 바꾸고 같은 평가셋으로 다시 평가해야 비교할 수 있습니다.</p>
+  <p data-s="3" class="key">검색기나 프롬프트를 바꿀 때마다 같은 평가셋으로 다시 평가해야 비교할 수 있습니다.</p>
  </div>
- <div class="fig"><div id="evPart">
+ <div class="fig"><div>
   <div class="ctrls"><label for="kRange">k = <b id="kVal" class="mono">1</b></label><input id="kRange" type="range" min="1" max="5" step="1" value="1"></div>
   <div class="panel" style="overflow-x:auto"><table class="evt" id="evalTable"></table></div>
   <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR</span><div class="big" id="mrrOut"></div></div></div>
   <p class="cap">질문 6개의 검색 결과 상위 5건을 그린 예시입니다. 열은 순위이고, "정답" 칸이 정답 문서가 나온 자리입니다.</p>
- </div><div id="quadPart"></div></div>
- <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 k와 무관하게 순위만으로 정해집니다(이 예에서는 0.51). 마지막 네 칸 표에서 "있었는데 틀림"은 프롬프트나 메타데이터를, "없었고 틀림"은 검색을 고친다는 것을 짚습니다.</aside>
+ </div></div>
+ <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 k와 무관하게 순위만으로 정해집니다(이 예에서는 0.51).</aside>
 </section>
 
-<!-- 11 개선 -->
-<section class="slide" data-scene="improve" data-min="3">
- <header><p class="part">3부 검색과 RAG: 하이브리드 검색</p><h2>하이브리드 검색은 두 검색의 순위를 합칩니다</h2></header>
+<!-- 11 고칠 곳 -->
+<section class="slide" data-scene="diag" data-min="2">
+ <header><p class="part">3부 검색과 RAG: 고칠 곳 고르기</p><h2>틀린 질문을 네 칸으로 나눠, 고칠 단계를 고릅니다</h2></header>
  <div class="text">
-  <p data-s="0">하이브리드 검색은 키워드 검색과 임베딩 검색의 결과를 합칩니다. 두 점수는 범위가 달라 그대로 더하면 한쪽이 순위를 정합니다.</p>
-  <p data-s="1"><b>RRF</b>(reciprocal rank fusion)는 점수를 버리고 순위만 씁니다. 순위마다 정해진 점수(100 ÷ (60 + 순위))를 주고, 두 검색에서 받은 점수를 더합니다.</p>
-  <p data-s="2" class="key">한쪽에서만 1위인 문서보다 양쪽에 모두 나온 문서가 위로 올라옵니다. 그 밖의 방법(리랭킹, 질의 재작성)은 교재 9장에서 다룹니다.</p>
+  <p>모든 질문을 "검색 결과에 정답 문서가 있었는가"와 "답이 맞았는가"로 나누면 네 칸이 됩니다.</p>
+  <p>답이 틀린 두 칸이 고칠 대상입니다. 건수가 많은 칸부터, 한 번에 하나만 바꿔 다시 평가합니다.</p>
  </div>
- <div class="fig" id="impFig"></div>
- <aside class="notes">3분. 첫 단계에서 두 검색의 점수(BM25 14.2 대 코사인 0.88)를 보여 주고 더할 수 없는 이유를 말합니다. RRF 점수는 100 ÷ (60 + 순위)로, 읽기 쉽게 100을 곱해 보였습니다. 리랭킹은 상위 후보만 질문과 한 쌍씩 모델(크로스 인코더)에 넣어 다시 점수를 매기고, 질의 재작성은 LLM으로 질문을 문서의 표현으로 바꿉니다. RRF 결과에서 D2는 양쪽 다 하위였지만 둘 다에 있어서 3위로 오릅니다.</aside>
+ <div class="fig"><div class="quad"><div class="h"></div><div class="h">답이 맞음</div><div class="h">답이 틀림</div>
+  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과</div><div class="x"><b>생성을 고칩니다</b><br>프롬프트, 메타데이터(최신 문서 표시)</div>
+  <div class="h">정답 문서 없음</div><div>운 좋게 맞은 답<br><span class="cap">근거 없이 맞혔으므로 따로 확인</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색</div></div>
+  <p class="cap">답은 기준 답과 같은 사실인지(정답성), 검색 결과에 근거하는지(충실도)를 따로 채점합니다.</p></div>
+ <aside class="notes">2분. "있었는데 틀림"은 프롬프트나 메타데이터를, "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 리랭킹, 질의 재작성 같은 검색 개선 방법은 교재 9장에 있습니다.</aside>
 </section>
 
 <!-- 12 LLM Wiki -->
@@ -482,11 +483,11 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">4부 모델 바꾸기: 경량화</p><h2>양자화는 숫자 하나의 크기를 줄여 메모리를 아낍니다</h2></header>
  <div class="text">
   <p data-s="0">7B 모델은 파라미터가 70억 개입니다. 파라미터 하나를 2바이트로 저장하면 14GB가 듭니다. 모든 파라미터를 고치는 전체 파인튜닝은 학습 중 계산에 쓰는 값까지 파라미터마다 약 16바이트가 듭니다.</p>
-  <p data-s="1">양자화는 파라미터를 몇 개의 단계로 반올림해 저장합니다. 4비트는 16칸이지만, 그림은 0을 가운데 두고 -7~+7의 15단계를 쓰는 방식입니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
-  <p data-s="2">값을 작은 블록으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트로 양자화한 모델을 고정하고 LoRA만 학습해, 7B 모델의 파라미터를 약 4GB에 담아 학습합니다.</p>
+  <p data-s="1">양자화는 파라미터를 몇 개의 단계로 반올림해 저장합니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
+  <p data-s="2">값을 작은 블록으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트로 양자화한 모델을 고정하고 LoRA만 학습해, 7B 모델이면 4비트 파라미터 3.5GB에 단계 간격과 LoRA 몫이 조금 더해진 약 4GB로 학습합니다.</p>
  </div>
  <div class="fig" id="quantFig"></div>
- <aside class="notes">3분. 첫 화면에서 모델 크기 버튼을 눌러 7B의 16비트(bf16) 14GB, 4비트 3.5GB, 전체 파인튜닝 112GB를 보여 줍니다. 점선은 24GB, 80GB GPU입니다. 실행할 때는 KV 캐시(앞 토큰의 계산 결과를 담아 두는 메모리)와 활성화값이 더 든다는 것을 덧붙입니다. QLoRA의 약 4GB도 활성화값을 뺀 값입니다. 다음 단계의 그림에서 빈 원은 원래 값, 찬 원은 4비트로 반올림한 값입니다. 2.4라는 큰 값 하나 때문에 작은 값들이 0으로 뭉개지는 모습을 보여 줍니다.</aside>
+ <aside class="notes">3분. 첫 화면에서 모델 크기 버튼을 눌러 7B의 16비트(bf16) 14GB, 4비트 3.5GB, 전체 파인튜닝 112GB를 보여 줍니다. 점선은 24GB, 80GB GPU입니다. 실행할 때는 KV 캐시(앞 토큰의 계산 결과를 담아 두는 메모리)와 활성화값이 더 든다는 것을 덧붙입니다. QLoRA의 약 4GB도 활성화값을 뺀 값입니다. 그림은 4비트의 16칸 가운데 0을 가운데 둔 -7~+7의 15단계를 씁니다. 전체 파인튜닝의 16바이트는 파라미터, 기울기, 옵티마이저 상태를 합친 대략값입니다. 다음 단계의 그림에서 빈 원은 원래 값, 찬 원은 4비트로 반올림한 값입니다. 2.4라는 큰 값 하나 때문에 작은 값들이 0으로 뭉개지는 모습을 보여 줍니다.</aside>
 </section>
 
 <!-- 14 에이전트 -->
@@ -494,7 +495,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">5부 에이전트</p><h2>에이전트는 모델이 다음 행동을 정하고, 코드가 실행하는 반복입니다</h2></header>
  <div class="text">
   <p data-s="0">모델은 글만 생성하므로 도구를 직접 실행하지 못합니다. 도구 이름과 인자를 정해진 형식으로 출력할 뿐입니다.</p>
-  <p data-s="2">모델을 감싼 제어 코드(하네스)가 그 출력을 받아 도구를 실행하고, 결과를 붙여 다시 요청합니다. 모델이 도구를 더 요청하지 않을 때까지 반복합니다.</p>
+  <p data-s="2">모델을 감싼 제어 코드가 그 출력을 받아 도구를 실행하고, 결과를 붙여 다시 요청합니다. 모델이 도구를 더 요청하지 않을 때까지 반복합니다.</p>
   <p data-s="4">요청할 때마다 앞의 대화 전체를 다시 보내므로 단계가 늘수록 입력 토큰이 커집니다.</p>
   <p data-s="6" class="key warn">프롬프트에 하지 말라고 적어도 확률이 낮아질 뿐입니다. 반드시 막아야 하는 것은 단계 상한(반복 횟수의 상한), 인자 검증, 권한, 사람의 승인으로 코드에서 막습니다.</p>
  </div>
@@ -522,7 +523,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="summary" data-min="2">
  <header><p class="part">정리</p><h2>세 가지 성질이 오늘의 모든 주의점을 만듭니다</h2></header>
  <div class="text">
-  <p>LLM은 사실을 찾아보지 않고, 모든 입력을 토큰 한 줄로 받고, 확률로 뽑습니다.</p>
+  <p>표지의 한 문장(확률로 골라 붙이고, 다시 고른다)에서 세 가지 성질이 나옵니다. LLM은 사실을 찾아보지 않고, 모든 입력을 토큰 한 줄로 받고, 확률로 뽑습니다.</p>
   <p data-s="4" class="key">반드시 지켜야 하는 것은 프롬프트가 아니라 코드와 평가셋으로 지킵니다.</p>
   <p class="cap">더 읽을 곳: 교재 1~3장(원리), 8~10장(RAG, LLM Wiki), 11~12장(파인튜닝, 경량화), 13장(에이전트), 15장(보안). 10장의 지식 그래프와 14장(코딩 에이전트)은 오늘 다루지 않았습니다.</p>
  </div>
@@ -722,7 +723,7 @@ function updateCands(el, items) {
 
 /* 5 학습 단계 */
 {
-  const ST = [['사전 학습', '수조 토큰의 글로 다음 토큰 예측'], ['모범 답 학습', 'SFT(supervised fine-tuning)'], ['사람 선호 학습', 'RLHF(reinforcement learning from human feedback), DPO(direct preference optimization)'], ['thinking 학습', '풀이를 써 보게 하고 정답이면 보상']];
+  const ST = [['사전 학습', '수조 토큰의 글로 다음 토큰 예측'], ['모범 답 학습', 'SFT(supervised fine-tuning)'], ['사람 선호 학습', 'RLHF(reinforcement learning from human feedback) 등'], ['thinking 학습', '풀이를 써 보게 하고 정답이면 보상']];
   const Q = '다이싱 공정에서 칩핑은 무엇인가요?';
   const A = [
     [['a', '다이싱 공정에서 칩핑은 무엇인가요?\n다이 어태치 공정에서 보이드는 무엇인가요?\n와이어 본딩 공정에서 와이어 스윕은 무엇인가요?'], ['cap', '사전 학습만 마친 모델(베이스 모델): 질문이 실린 글이 이어질 법한 방향(다른 질문)으로 이어 쓰기도 합니다.']],
@@ -776,19 +777,18 @@ function updateCands(el, items) {
       const y = v => B - (v / max) * (B - top);
       let svg = `<svg viewBox="0 0 ${W} ${H + 40}" style="flex:1;min-height:260px">`;
       [0, 1000, 2000].forEach(v => svg += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end" font-size="14" fill="var(--soft)">${v.toLocaleString()}</text>`);
-      let sum = 0;
+      let sum = 0; const cum = [];
       for (let t = 1; t <= 6; t++) {
-        const x = L + 20 + (t - 1) * 110, hist = (t - 1) * (Qt + At), inp = S + hist + Qt; sum += inp;
+        const x = L + 20 + (t - 1) * 110, hist = (t - 1) * (Qt + At), inp = S + hist + Qt; sum += inp; cum.push(sum);
         const parts = [[S, 'var(--amber)'], [hist, 'var(--teal)'], [Qt, 'var(--ink)']];
         let base = 0, g = '';
         parts.forEach(([v, c]) => { if (v) { g += `<rect x="${x}" y="${y(base + v)}" width="${bw}" height="${y(base) - y(base + v)}" fill="${c}" opacity=".75"/>`; base += v; } });
         g += `<rect x="${x}" y="${y(base + At)}" width="${bw}" height="${y(base) - y(base + At)}" fill="none" stroke="var(--teal)" stroke-dasharray="4 3"/>`;
         g += `<text x="${x + bw / 2}" y="${y(base) + 18}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="700" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${inp.toLocaleString()}</text><text x="${x + bw / 2}" y="${B + 20}" text-anchor="middle" font-size="14" fill="var(--soft)">${t}번째</text>`;
-        g += `<text x="${x + bw / 2}" y="${y(base + At) - 8}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber)">누적 ${sum.toLocaleString()}</text>`;
         svg += `<g class="fadein" style="animation-delay:${t * .35}s">${g}</g>`;
       }
       svg += `<g font-size="14" fill="var(--ink)"><rect x="${L}" y="${H + 14}" width="14" height="14" fill="var(--amber)" opacity=".75"/><text x="${L + 20}" y="${H + 26}">시스템 프롬프트</text><rect x="${L + 150}" y="${H + 14}" width="14" height="14" fill="var(--teal)" opacity=".75"/><text x="${L + 170}" y="${H + 26}">이전 대화(다시 보냄)</text><rect x="${L + 340}" y="${H + 14}" width="14" height="14" fill="var(--ink)" opacity=".75"/><text x="${L + 360}" y="${H + 26}">이번 질문</text><rect x="${L + 460}" y="${H + 14}" width="14" height="14" fill="none" stroke="var(--teal)" stroke-dasharray="4 3"/><text x="${L + 480}" y="${H + 26}">출력(같은 윈도우를 씀)</text></g></svg>`;
-      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0"><b>6번 보낸 입력의 합: ${sum.toLocaleString()}토큰</b> <span class="cap">요청 하나가 아니라 대화 전체가 매번 다시 들어갑니다.</span></p>`;
+      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0"><b>보낸 입력의 누적: ${cum.map(v => v.toLocaleString()).join(' → ')}토큰</b> <span class="cap">요청 하나가 아니라 대화 전체가 매번 다시 들어갑니다.</span></p>`;
     }
   }};
 }
@@ -799,7 +799,7 @@ function updateCands(el, items) {
   const F2 = [['true', .38, 1], ['false', .35, 1], ['"높음"', .17, 0], ['아마', .10, 0]];
   const masked = (F, show) => { const s = F.reduce((a, f) => a + (f[2] ? f[1] : 0), 0); return F.map(([w, p, ok]) => ({w, p: ok ? p / s : 0, cls: ok ? '' : 'cut'})); };
   scenes.json = {steps: 4, render(n) {
-    const L = $('#jsonLine'), C = $('#jsonCands');
+    const L = $('#jsonLine'), C = $('#jsonCands'); $('#jsonCap').hidden = n === 4;
     const head = '{"분류": "';
     if (n === 0) { L.innerHTML = esc(head) + '<span class="cursor"></span>'; candRows(C, F1.map(([w, p]) => ({w, p}))); }
     if (n === 1) { L.innerHTML = esc(head) + '<span class="cursor"></span>'; candRows(C, F1.map(([w, p]) => ({w, p}))); setTimeout(() => updateCands(C, F1.map(([w, p, ok]) => ({w, p: ok ? p : 0, cls: ok ? '' : 'cut'}))), 300); }
@@ -822,7 +822,7 @@ function updateCands(el, items) {
   const scatter = [[.55, .62], [.02, .30], [.55, .08], [.02, .82], [.55, .44], [.02, .12], [.02, .64], [.55, .80], [.55, .26], [.02, .48], [.30, .96]];
   const QS = [
     {id: '1', b: '질문 1: 다른 낱말로 물음', q: '웨이퍼를 자를 때 칩 테두리가 깨지는 건 뒷면 기준으로 얼마까지 괜찮나요?', x: .27, y: .37, kw: ['(문서는 "칩핑"이라고 씀: 일치하는 낱말이 적어 정답 문서들이 상위에 없음)'], hit: ['SOP-DC-001', 'MAN-DS-001', 'QIR-2025-044']},
-    {id: '2', b: '질문 2: 알람 코드로 물음', q: '와이어 본더에 E-2210 알람이 뜨면 무엇을 확인하나요?', x: .68, y: .27, kw: ['MAN-WB-001 와이어 본더 운용 매뉴얼 (E-2210이 그대로 나옴)'], hit: ['MAN-WB-001']},
+    {id: '2', b: '질문 2: 알람 코드로 물음', q: '와이어 본더에 E-2210 알람이 뜨면 무엇을 확인하나요?', x: .68, y: .27, kw: ['1위: MAN-WB-001 와이어 본더 운용 매뉴얼 (E-2210이 그대로 나옴)'], hit: ['MAN-WB-001']},
   ];
   let q = -1, built = false;
   const P = (x, y) => [30 + x * 700, 20 + y * 420];
@@ -891,36 +891,8 @@ function updateCands(el, items) {
     $('#mrrOut').textContent = showMrr ? mrr.toFixed(2) : '–';
   }
   $('#kRange').addEventListener('input', e => draw(+e.target.value, sub >= 3));
-  scenes.evalm = {steps: 4, render(n) {
-    $('#evPart').hidden = n === 4;
-    if (n < 4) { draw([1, 1, 3, 5][n], n >= 3); $('#quadPart').innerHTML = ''; return; }
-    $('#quadPart').innerHTML = `<div class="quad fadein"><div class="h"></div><div class="h">답이 맞음</div><div class="h">답이 틀림</div>
-      <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과</div><div class="x"><b>생성을 고칩니다</b><br>프롬프트, 메타데이터(최신 문서 표시)</div>
-      <div class="h">정답 문서 없음</div><div>근거 없이 맞은 답<br><span class="cap">충실도를 확인합니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색(다음 화면), 리랭킹, 질의 재작성</div></div>
-      <p class="cap">답은 정답성(기준 답과 같은 사실인가)과 충실도(검색 결과에 근거하는가)로 따로 채점합니다.</p>`;
-  }};
-}
+  scenes.evalm = {steps: 3, render(n) { draw([1, 1, 3, 5][n], n >= 3); }};
 
-/* 11 개선: 네 칸, RRF */
-{
-  const K = [['D3', 14.2], ['D1', 11.8], ['D7', 9.5], ['D2', 6.1], ['D5', 4.0]];
-  const E = [['D1', .88], ['D4', .87], ['D3', .86], ['D6', .85], ['D2', .84]];
-  const rrf = {};
-  K.forEach(([d], i) => rrf[d] = (rrf[d] || 0) + 1 / (61 + i));
-  E.forEach(([d], i) => rrf[d] = (rrf[d] || 0) + 1 / (61 + i));
-  const merged = Object.entries(rrf).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const parts = d => { const a = K.findIndex(x => x[0] === d), b = E.findIndex(x => x[0] === d); return [a >= 0 ? (100 / (61 + a)).toFixed(2) : '', b >= 0 ? (100 / (61 + b)).toFixed(2) : ''].filter(Boolean).join(' + '); };
-  scenes.improve = {steps: 2, render(n) {
-    const f = $('#impFig'); n++;
-    const col = (title, L, cls, fmt) => `<div><div class="colh">${title}</div>${L.map(([d, v], i) => `<div class="mchip ${cls} fadein" style="animation-delay:${i * .1}s"><b>${i + 1}. ${d}</b><small>${fmt(v, i, d)}</small></div>`).join('')}</div>`;
-    const showR = n >= 2;
-    f.innerHTML = `<div class="cols3">` +
-      col(showR ? '키워드 검색 순위<br><small>BM25 점수 대신 순위 점수</small>' : '키워드 검색<br><small>BM25(Best Matching 25): 낱말이 겹치는 정도</small>', K, 'k', (v, i) => showR ? (100 / (61 + i)).toFixed(2) + '점' : v.toFixed(1)) +
-      col(showR ? '임베딩 검색 순위<br><small>코사인 대신 순위 점수</small>' : '임베딩 검색<br><small>코사인: 뜻이 가까운 정도</small>', E, 'e', (v, i) => showR ? (100 / (61 + i)).toFixed(2) + '점' : v.toFixed(2)) +
-      (n >= 3 ? `<div><div class="colh">RRF로 합친 순위</div>${merged.map(([d, v], i) => `<div class="mchip fadein" style="animation-delay:${.3 + i * .35}s;border-color:var(--red)"><b>${i + 1}. ${d}</b><small>${parts(d)} = ${(v * 100).toFixed(2)}</small></div>`).join('')}</div>`
-        : `<div class="panel" style="align-self:start">${showR ? '점수는 버리고 순위만 씁니다. 1위 1.64점, 2위 1.61점, 3위 1.59점…처럼 순위가 내려갈수록 조금씩 적게 받습니다.<br><b>순위 점수 = 100 ÷ (60 + 순위)</b><br><span class="cap">60을 더해 점수 차를 작게 만들므로, 한쪽에서만 1위인 문서보다 양쪽에 모두 나온 문서가 유리합니다.</span>' : '<b class="bad">14.2 + 0.88?</b><br>두 점수는 범위가 달라 그대로 더하면 키워드 점수가 순위를 정합니다.'}</div>`) +
-      '</div>' + (showR ? '<p class="mono" style="margin:0">순위 점수 = 100 ÷ (60 + 순위)</p>' : '') + '<p class="cap">문서 D1~D7과 점수는 설명용 값입니다.</p>';
-  }};
 }
 
 /* 12 LLM Wiki */
@@ -950,7 +922,7 @@ function updateCands(el, items) {
   let run = 0;
   async function play(id) {
     for (let k = 1; k <= 5; k++) {
-      $('#wikiFig').innerHTML = srcRow(k) + `<div class="panel">${page(k)}</div><p class="cap">원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 밑줄은 다른 위키 페이지로 가는 링크입니다. 원본과 [검토 필요] 두 곳은 교재 10장의 재료와 실행 결과에서 가져왔고, 문장은 줄여 썼습니다.</p>`;
+      $('#wikiFig').innerHTML = srcRow(k) + `<div class="panel">${page(k)}</div><p class="cap">원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 밑줄은 다른 위키 페이지로 가는 링크입니다. 문장은 줄여 썼습니다.</p>`;
       await sleep(2300); if (run !== id) return;
     }
   }
@@ -999,8 +971,8 @@ function updateCands(el, items) {
         <div class="panel"><b>파라미터를 바꾼다</b> <span class="cap">학습 한 번</span><p style="margin:.4em 0">파인튜닝: 답하는 형식, 판단 기준을 몸에 익힘</p><p class="cap">학습 데이터, GPU(graphics processing unit), 평가가 필요합니다. 사실을 바꾸려면 다시 학습해야 합니다.</p></div></div>
         <div class="panel fadein" style="animation-delay:.4s"><b>판단 순서</b><ol class="lst"><li>프롬프트에 목적, 맥락, 형식, 제약을 다 적었는가?</li><li>모르는 사실이 필요한가? → RAG</li><li>적었는데도 형식이나 판단 기준을 지키지 않는가? → 파인튜닝 검토</li></ol></div>`;
     } else {
-      f.innerHTML = `<div class="ctrls"><label for="rRange">rank r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
-        <div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
+      f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="ctrls"><label for="rRange">두께(rank) r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
         <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">가로세로 4096인 숫자표 하나의 경우. 학습이 끝나면 W에 B와 A를 곱한 표를 더해 씁니다.</p>`;
       $('#rRange').addEventListener('input', loraDraw); loraDraw();
     }
@@ -1036,7 +1008,7 @@ function updateCands(el, items) {
       mem();
     } else {
       const W = 760;
-      let s = quantRow(vals, 90, 30, W - 30, '전체에 단계 간격 하나 (4비트: 15단계)');
+      let s = quantRow(vals, 90, 30, W - 30, '전체에 단계 간격 하나');
       if (n === 2) { s += quantRow(vals.slice(0, 6), 220, 30, W / 2 - 20, '블록 1만의 간격'); s += quantRow(vals.slice(6), 220, W / 2 + 20, W - 30, '블록 2만의 간격 (큰 값 2.4 포함)'); }
       f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg viewBox="0 0 ${W} 260" preserveAspectRatio="xMidYMid meet">${s}</svg></div>${n >= 1 ? `<p class="key" style="margin:0"><b>큰 값 하나 때문에 단계 간격이 넓어져, 작은 값들이 같은 칸으로 뭉개집니다.</b></p>` : ''}${n === 2 ? `<p class="panel" style="margin:0">값 12개의 평균 오차: 간격 하나 <b>${qerr(vals).toFixed(3)}</b> → 블록마다 간격 <b>${((qerr(vals.slice(0, 6)) + qerr(vals.slice(6))) / 2).toFixed(3)}</b>. 큰 값이 없는 블록 1은 오차가 거의 사라집니다.</p>` : ''}<p class="cap">빈 원: 원래 값, 찬 원: 반올림한 값, 세로선: 저장할 수 있는 단계. 빈 원과 찬 원이 멀수록 오차가 큽니다. 값 12개는 설명용입니다.</p>`;
     }
@@ -1068,7 +1040,7 @@ function updateCands(el, items) {
     const box = (k, label, sub, w = 190) => { const [x, y] = N[k]; return `<rect x="${x - w / 2}" y="${y - 30}" width="${w}" height="60" rx="10" fill="var(--bg)" stroke="var(--teal)" stroke-width="2"/><text x="${x}" y="${y - 4}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${label}</text><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="13" fill="var(--soft)">${sub}</text>`; };
     s += box('m', '모델', '다음 행동을 정함') + box('t', '도구', 'search_docs, read_doc, update_doc', 260);
     const [hx, hy] = N.h;
-    s += `<rect x="${hx - 95}" y="${hy - 110}" width="190" height="220" rx="10" fill="var(--bg)" stroke="var(--amber)" stroke-width="2"/><text x="${hx}" y="${hy - 84}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">코드(하네스)</text>`;
+    s += `<rect x="${hx - 95}" y="${hy - 110}" width="190" height="220" rx="10" fill="var(--bg)" stroke="var(--amber)" stroke-width="2"/><text x="${hx}" y="${hy - 84}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">제어 코드</text>`;
     gates.forEach((g, i) => { const on = st.gate >= 0 && i <= st.gate, bad = n === 6 && i === 4; s += `<rect x="${hx - 80}" y="${hy - 70 + i * 34}" width="160" height="28" rx="5" fill="${bad ? 'var(--redw)' : on ? 'var(--greenw)' : 'var(--sheet)'}" stroke="${bad ? 'var(--red)' : on ? 'var(--green)' : 'var(--line)'}"/><text x="${hx}" y="${hy - 51 + i * 34}" text-anchor="middle" font-size="14" fill="var(--ink)">${bad ? '✗ ' : on ? '✓ ' : ''}${g}</text>`; });
     const bh = Math.min(260, st.tok / 2600 * 260);
     s += `<text x="70" y="40" text-anchor="middle" font-size="14" fill="var(--soft)">요청 하나의</text><text x="70" y="58" text-anchor="middle" font-size="14" fill="var(--soft)">입력 토큰</text><rect x="45" y="70" width="50" height="260" fill="var(--sheet)" stroke="var(--line)"/><rect x="45" y="${330 - bh}" width="50" height="${bh}" fill="var(--teal)" opacity=".7" style="transition:all .6s"/><text x="70" y="${322 - bh}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${st.tok.toLocaleString()}</text>`;
@@ -1098,7 +1070,7 @@ function updateCands(el, items) {
       f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>문서 속 문장을 따르면 권한 밖 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
       return;
     }
-    const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];
+    const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘(검색 뒤에 거르면 결과가 빌 수 있음)'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];
     f.innerHTML = `<div class="layers">${L.map(([h, p], i) => `<div class="layer fadein" style="animation-delay:${i * .2}s"><b>${i + 1}. ${h}</b>${p}</div>`).join('')}</div>
       <svg viewBox="0 0 800 90" style="height:90px"><line x1="10" y1="45" x2="790" y2="45" stroke="var(--line)" stroke-width="3"/>
        <circle r="12" fill="var(--red)"><animate attributeName="cx" values="20;140;140" keyTimes="0;.5;1" dur="2.4s" repeatCount="indefinite"/><animate attributeName="cy" values="45;45;45" dur="2.4s" repeatCount="indefinite"/></circle>
