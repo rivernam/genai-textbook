@@ -203,7 +203,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 .wpage ul{margin:0;padding-left:1.1em}
 .wpage li{margin:2px 0;opacity:.6}
 .wpage li.fresh,.wpage li:has(.chk){opacity:1}
-.wpage .src{display:inline;border:0;padding:0;margin:0;color:var(--soft);font-family:var(--mono);font-size:.72em}
+.wpage .src{display:inline;border:0;padding:0;margin:0;color:var(--soft);font-size:.9em}
 .wpage .chk{color:var(--red);font-weight:700}
 .wpage .fresh{background:var(--amberw);animation:fresh 2.4s ease-out both}
 @keyframes fresh{from{background:var(--amber);color:var(--bg)}to{background:var(--amberw)}}
@@ -257,7 +257,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="grid2">
    <div class="panel"><div class="words" id="bpeWords"></div></div>
    <div class="panel">
-    <b>붙어 나온 횟수(상위 5)</b>
+    <b>붙어 나온 횟수(많은 순)</b>
     <ol class="pairs" id="bpePairs"></ol>
     <b>어휘에 더한 토큰</b>
     <div id="bpeVocab"></div>
@@ -295,7 +295,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">앞 화면에서 만든 확률대로 다음 토큰 하나를 뽑습니다. 같은 입력이어도 매번 다른 토큰이 뽑힐 수 있습니다.</p>
   <p data-s="1">temperature(T)는 softmax로 키우기 전에 점수를 나누는 값입니다. 점수 차이를 키우는 정도를 정합니다. T를 낮추면 분포가 1위 쪽으로 모이고, 0이면 늘 1위를 고릅니다.</p>
   <p data-s="2">T를 높이면 분포가 고르게 펴져 낮은 후보도 자주 뽑힙니다.</p>
-  <p data-s="3">top-p는 확률이 큰 후보부터 더해 90%가 될 때까지만 남기고 나머지를 자릅니다. 남은 후보끼리 다시 100%가 되게 나눠 뽑습니다.</p>
+  <p data-s="3">top-p는 확률이 큰 후보부터 더해 합이 90%를 처음 넘는 후보까지 남기고 나머지를 자릅니다. 남은 후보끼리 다시 100%가 되게 나눠 뽑습니다.</p>
  </div>
  <div class="fig">
   <div class="panel mono" style="font-size:.95em">와이어 본딩이 끝나면 칩을 보호하려고 <span class="cursor"></span></div>
@@ -336,9 +336,9 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 두 답 가운데 사람이 나은 쪽을 고른 데이터로, 나은 쪽 답이 더 잘 나오게 다듬습니다.</p>
   <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 방식(강화 학습)으로 다듬습니다. 그래서 답 전에 풀이 과정을 먼저 씁니다.</p>
  </div>
- <div class="fig">
+ <div class="fig" style="justify-content:center">
   <div class="stages" id="stages"></div>
-  <div class="panel" id="trainPanel" style="flex:1"></div>
+  <div class="panel" id="trainPanel" style="min-height:15em"></div>
  </div>
  <aside class="notes">3분. 모범 답 학습은 학습 방식은 같고 데이터가 "질문 다음에는 답이 온다"는 글로 바뀐 것입니다. → 키로 단계를 하나씩 켜면 같은 질문에 그 단계의 모델이 어떻게 반응하는지 아래에 나옵니다(설명용 예시). 베이스 모델이 질문에 답하지 않고 다른 질문을 이어 쓰는 장면이 핵심입니다.</aside>
 </section>
@@ -361,7 +361,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">1부 LLM의 원리: 컨텍스트</p><h2>모델은 대화를 기억하지 않습니다. 매번 처음부터 다시 받습니다</h2></header>
  <div class="text">
   <p data-s="0">요청에는 시스템 프롬프트(개발자가 모델의 역할과 규칙을 적은 글)와 대화 메시지 여러 개가 들어갑니다.</p>
-  <p data-s="1">채팅 템플릿이 이것을 역할 표시 토큰으로 감싸 글 한 덩어리로 잇습니다. 모델은 그 끝에 이어질 토큰을 생성할 뿐입니다.</p>
+  <p data-s="1">채팅 템플릿이 메시지를 글 한 덩어리로 잇고, 모델은 그 끝을 이어 씁니다.</p>
   <p data-s="2">채팅 API는 이전 요청을 기억하지 않습니다. 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내므로 요청 하나의 입력 토큰이 늘고, 요금(보낸 입력의 합)은 대화 길이의 대략 제곱으로 늘어납니다.</p>
   <p data-s="3" class="key">컨텍스트 윈도우는 요청 하나에 넣고 받을 수 있는 토큰의 상한입니다. 입력과 출력이 이 윈도우 하나를 나눠 씁니다. 넣은 문서, 이력, 시스템 프롬프트가 모두 이 윈도우를 함께 차지합니다.</p>
  </div>
@@ -393,7 +393,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">임베딩은 글 하나를 정해진 개수의 숫자 묶음(벡터)으로 바꾼 것입니다(숫자 수백~수천 개). 쉽게 말해 글을 지도 위 한 점의 좌표로 바꾼 것이고, 뜻이 비슷한 글은 가까운 자리에 놓입니다.</p>
   <p data-s="1">임베딩 모델은 짝을 이루는 두 글(예: 질문과 그 답이 든 문단)은 가깝게, 짝이 아닌 글은 멀게 만드는 대조 학습으로 학습됩니다. 그래서 낱말이 달라도 뜻이 가까운 글이 가까이 모입니다.</p>
-  <p data-s="2">질문도 같은 모델로 벡터를 만들고, 가장 가까운 문서를 찾습니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지로 계산합니다.</p>
+  <p data-s="2">질문도 같은 모델로 벡터를 만들고, 가장 가까운 문서를 찾습니다.</p>
   <p data-s="3" class="key">임베딩 검색은 다른 낱말로 물을 때 강하고(질문 1), 키워드 검색은 문서에 그대로 나오는 문자열에 강합니다(질문 2: 키워드 1위, 임베딩 3위). 실제로는 두 검색 결과를 합쳐 씁니다(하이브리드 검색, 교재 9장).</p>
  </div>
  <div class="fig">
@@ -434,9 +434,9 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls"><label for="kRange">k = <b id="kVal" class="mono">1</b></label><input id="kRange" type="range" min="1" max="5" step="1" value="1"></div>
   <div class="panel" style="overflow-x:auto"><table class="evt" id="evalTable"></table></div>
   <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR</span><div class="big" id="mrrOut"></div></div></div>
-  <p class="cap">질문 6개의 검색 결과 상위 5건을 그린 예시입니다. 열은 순위이고, "정답" 칸이 정답 문서가 나온 자리입니다.</p>
+  <p class="cap">질문 6개의 검색 결과 상위 5건을 그린 예시입니다. 열은 순위이고, "정답" 칸이 정답 문서가 나온 자리입니다. 5위 안에 없으면 0점으로 계산했습니다.</p>
  </div></div>
- <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 k와 무관하게 순위만으로 정해집니다(이 예에서는 0.51).</aside>
+ <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 슬라이더의 k와 무관하게 상위 5건의 순위만으로 정해집니다(이 예에서는 0.51, 5위 밖은 0점).</aside>
 </section>
 
 <!-- 11 고칠 곳 -->
@@ -458,12 +458,12 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">3부 검색과 RAG: LLM Wiki</p><h2>LLM Wiki는 문서가 들어올 때 정리해 두고, 질문할 때 그 페이지를 읽습니다</h2></header>
  <div class="text">
   <p data-s="0">RAG의 모델은 검색된 청크 k개만 봅니다. 일의 진행 과정이 여러 문서에 흩어져 있으면 본 것만으로 답하므로 답이 빠집니다.</p>
-  <p data-s="1">LLM Wiki(Karpathy가 제안한 방식)는 LLM이 주제마다 요약 페이지를 직접 쓰고 고치는 방식입니다. 문서가 들어올 때마다 관련 페이지를 고쳐 둡니다. 원본끼리 값이 다르면 [검토 필요]를 붙여 사람에게 넘깁니다.</p>
+  <p data-s="1">LLM Wiki(AI 연구자 Karpathy가 제안한 방식)는 LLM이 주제마다 요약 페이지를 직접 쓰고 고치는 방식입니다. 문서가 들어올 때마다 관련 페이지를 고쳐 둡니다. 원본끼리 값이 다르면 [검토 필요]를 붙여 사람에게 넘깁니다.</p>
   <p data-s="6">질문하면 페이지 하나를 읽고 진행 과정 전체를 답합니다.</p>
   <p data-s="6" class="key warn">위키의 오류는 페이지에 남아 다음 질문과 다음 갱신의 재료가 됩니다. 문장마다 출처를 붙이고, 사람이 검토하는 규칙을 둡니다.</p>
  </div>
  <div class="fig" id="wikiFig"></div>
- <aside class="notes">4분. 첫 화면은 RAG에 진행 과정을 묻는 장면입니다. 검색된 청크 3개는 2026년 재발 보고서에 모여 있어서, 2025년의 첫 발생과 11월의 결정이 답에서 빠집니다(설명용 검색 결과). → 키를 누를 때마다 원본 다섯 건이 날짜 순으로 하나씩 들어오고, LLM이 페이지를 고친 결과가 노란 줄로 보입니다. 페이지 속 [QIR-…]는 원본 문서 번호(출처)입니다. 실제로는 페이지 목록(index.md)과 작업 기록(log.md)을 함께 둡니다. 문서 내용과 [검토 필요] 두 곳(X선 스트립 수, 트랜스퍼 시간)은 교재 10장의 재료와 예제 10-2 실행 결과에 있는 것입니다. 마지막 장면은 위키 페이지로 답한 결과와 고르는 기준입니다(교재에는 지식 그래프 열과 더 많은 행이 있습니다). Karpathy가 공개한 방식이고, index.md 하나로 찾는 방식은 원본 100건 안팎에서 동작한다고 적었습니다.</aside>
+ <aside class="notes">4분. 첫 화면은 RAG에 진행 과정을 묻는 장면입니다. 검색된 청크 3개는 2026년 재발 보고서에 모여 있어서, 2025년의 첫 발생과 11월의 결정이 답에서 빠집니다(설명용 검색 결과). → 키를 누를 때마다 원본 다섯 건이 날짜 순으로 하나씩 들어오고, LLM이 페이지를 고친 결과가 노란 줄로 보입니다. 페이지 속 [QIR-…]는 원본 문서 번호(출처)입니다. 실제로는 페이지 목록(index.md)과 작업 기록(log.md)을 함께 둡니다. 문서 내용과 [검토 필요](트랜스퍼 시간)는 교재 10장의 재료와 예제 10-2 실행 결과에 있는 것입니다. 교재의 실행 결과에는 X선 스트립 수의 [검토 필요]도 하나 더 있지만 화면에서는 뺐습니다. 마지막 장면은 위키 페이지로 답한 결과와 고르는 기준입니다(교재에는 지식 그래프 열과 더 많은 행이 있습니다). Karpathy가 공개한 방식이고, index.md 하나로 찾는 방식은 원본 100건 안팎에서 동작한다고 적었습니다.</aside>
 </section>
 
 <!-- 13 파인튜닝과 LoRA -->
@@ -512,12 +512,12 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">6부 보안</p><h2>모델은 지시와 데이터를 확실히 구분하지 못합니다</h2></header>
  <div class="text">
   <p data-s="0">시스템 프롬프트, 사용자 질문, 검색해 온 문서는 출처가 다릅니다.</p>
-  <p data-s="1">하지만 모델은 모두 하나의 토큰 열로 받습니다. 그래서 입력에 섞인 글이 개발자의 지시를 밀어내고 지시처럼 작동할 수 있습니다(프롬프트 인젝션). 사용자가 아니라 검색해 온 문서 같은 데이터에 숨은 경우를 간접 인젝션이라고 합니다.</p>
+  <p data-s="1">하지만 모델은 모두 하나의 토큰 열로 받습니다. 그래서 입력에 섞인 글이 개발자의 지시를 밀어내고 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>
   <p data-s="2">지시를 거절하더라도, 문서에 든 틀린 값은 근거가 되어 답에 들어갈 수 있습니다.</p>
   <p data-s="3" class="key">프롬프트의 규칙은 확률을 낮출 뿐입니다. 반드시 막을 것은 모델 밖의 코드(출처 허용 목록, 검색 전 권한 필터, 최소 권한, 사람 승인)로 막고, 감사 로그로 확인합니다.</p>
  </div>
  <div class="fig" id="injFig"></div>
- <aside class="notes">3분. 첫 화면에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 토큰 열로 합칩니다. 이것이 인젝션이 생기는 이유입니다. 셋째 단계는 두 가지 피해, 넷째 단계는 다층 방어입니다. 권한 필터는 검색한 뒤가 아니라 검색 전에 적용해야 결과가 비지 않는다는 것도 짚습니다. 방어는 막아야 할 입력과 막으면 안 되는 입력을 함께 넣은 보안 평가셋으로, 막아야 할 것을 막은 비율(차단률)과 잘못 막은 비율(오탐률)을 확인합니다. 권한 필터를 검색 뒤에 걸면 상위 k건이 모두 권한 밖이어서 빈 결과가 될 수 있으므로 검색 전에 좁힙니다.</aside>
+ <aside class="notes">3분. 첫 화면에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 토큰 열로 합칩니다. 이것이 인젝션이 생기는 이유입니다. 셋째 단계는 두 가지 피해, 넷째 단계는 다층 방어입니다. 권한 필터는 검색한 뒤가 아니라 검색 전에 적용해야 결과가 비지 않는다는 것도 짚습니다. 방어는 막아야 할 입력과 막으면 안 되는 입력을 함께 넣은 보안 평가셋으로, 막아야 할 것을 막은 비율(차단률)과 잘못 막은 비율(오탐률)을 확인합니다. 사용자가 아니라 검색해 온 문서 같은 데이터에 숨은 경우를 간접 인젝션이라고 합니다.</aside>
 </section>
 
 <!-- 16 정리 -->
@@ -632,7 +632,7 @@ function updateCands(el, items) {
   scenes.bpe = {steps: 5, render(n) {
     const s = states[n];
     $('#bpeWords').innerHTML = s.words.map(([t, f]) => `<div class="word"><span class="f">×${f}</span>${t.map(x => `<span class="tok ${x === s.added ? 'new pop' : ''}">${esc(x)}</span>`).join('')}</div>`).join('');
-    $('#bpePairs').innerHTML = counts(s.words).slice(0, 5).map(([k, c], i) => `<li class="${i === 0 ? 'top' : ''}">${esc(k.replace('\u0001', ' + '))} : ${c}번${i === 0 ? ' ← 다음에 묶음' : ''}</li>`).join('');
+    $('#bpePairs').innerHTML = counts(s.words).slice(0, 5).map(([k, c], i) => `<li class="${i === 0 ? 'top' : ''}">${esc(k.replace('\u0001', ' + '))} : ${c}번${i === 0 ? (n < 5 ? ' ← 다음에 묶음' : ' ← 실제로는 어휘가 목표 크기가 될 때까지 계속 묶음') : ''}</li>`).join('');
     $('#bpeVocab').innerHTML = states.slice(1, n + 1).map(x => `<span class="chip">${esc(x.added)}</span>`).join('') || '<span class="cap">아직 없음(글자만 있음)</span>';
     $('#bpeTotal').innerHTML = `전체 토큰 <span class="big">${total(s)}개</span>` + (n ? ` <span class="cap">처음 ${total(states[0])}개</span>` : '');
   }};
@@ -887,7 +887,7 @@ function updateCands(el, items) {
     $('#kVal').textContent = k; $('#kRange').value = k;
     $('#evalTable').innerHTML = '<tr><th>질문</th>' + [1, 2, 3, 4, 5].map(i => `<th class="c">${i}위</th>`).join('') + `<th>찾음</th>${showMrr ? '<th>점수</th>' : ''}</tr>` +
       Qs.map(([q, r]) => `<tr><td>${esc(q)}</td>` + [1, 2, 3, 4, 5].map(i => `<td class="c ${i === r ? 'ans' + (i > k ? ' out' : '') : ''} ${i > k ? 'off' : ''}"><span>${i === r ? '정답' : '·'}</span></td>`).join('') +
-        `<td>${r && r <= k ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}${r ? '' : ' <small>5위 밖</small>'}</td>${showMrr ? `<td class="mono">${r ? (1 / r).toFixed(2) : '0'}</td>` : ''}</tr>`).join('');
+        `<td>${r && r <= k ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td>${showMrr ? `<td class="mono">${r ? (1 / r).toFixed(2) : '0'}</td>` : ''}</tr>`).join('');
     const hit = Qs.filter(([, r]) => r && r <= k).length;
     $('#recallOut').textContent = `${hit}/6 = ${(hit / 6).toFixed(2)}`;
     $('#mrrOut').textContent = showMrr ? mrr.toFixed(2) : '–';
@@ -902,19 +902,19 @@ function updateCands(el, items) {
   const SRC = [['QIR-2025-031', '2025-06-23', 'QX48 와이어 스윕 증가'], ['SOP-MD-001', '2026-02-23', '몰딩 작업 표준'], ['NOTI-2026-017', '2026-08-17', '몰딩 컴파운드 공급사 변경 안내'], ['QIR-2026-019', '2026-09-14', 'QX48 와이어 스윕 재발'], ['MTG-20261116', '2026-11-16', '11월 3주차 주간 품질 회의']];
   // 단계 k(1~5)에서 더해지는 줄. [절, 내용, 출처]
   const ADD = [null,
-    [['요약', 'QX48 몰딩 후 X선 검사에서 와이어가 밀려 휘는 불량.', 'QIR-2025-031'], ['진행 과정', '2025-06 와이어 스윕 불량률 4.2%(평소 0.5% 아래). [[몰딩 프레스 M-02]]의 트랜스퍼 시간 10초가 원인. 12초로 늘리고 종결.', 'QIR-2025-031']],
-    [['현재 기준', '트랜스퍼 시간 12초, 로트마다 1스트립 X선 촬영, 와이어 스윕 비율 5% 이하.', 'SOP-MD-001']],
-    [['진행 과정', '2026-09-01 입고분부터 컴파운드를 CMP-A에서 [[CMP-B]]로 변경.', 'NOTI-2026-017']],
-    [['진행 과정', '2026-09 재발. 1.5% 안팎, M-01과 M-02 모두. CMP-B의 점도가 높은 것을 원인으로 확인 중. 트랜스퍼 시간 14초 평가 중.', 'QIR-2026-019'], ['현재 기준', '!로트별 X선 검사: 작업 표준은 1스트립 [SOP-MD-001], 재발 뒤 3스트립으로 늘림 [QIR-2026-019]', '']],
+    [['요약', 'QX48 몰딩 후 X선 검사에서 와이어가 밀려 휘는 불량.', 'QIR-2025-031'], ['진행 과정', '2025-06 와이어 스윕 불량률 4.2%(평소 0.5% 아래). 트랜스퍼 시간 10초가 원인. 12초로 늘리고 종결.', 'QIR-2025-031']],
+    [['현재 기준', '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.', 'SOP-MD-001']],
+    [['진행 과정', '2026-09-01 입고분부터 몰딩 컴파운드를 다른 공급사 제품으로 변경.', 'NOTI-2026-017']],
+    [['진행 과정', '2026-09 재발(1.5% 안팎). 새 컴파운드의 점도가 높은 것을 원인으로 보고 트랜스퍼 시간 14초를 평가 중.', 'QIR-2026-019']],
     [['진행 과정', '2026-11 14초 평가에서 0.4%로 줄어, 11월 23일부터 14초로 바꾸고 작업 표준을 개정하기로 결정.', 'MTG-20261116'], ['현재 기준', '!트랜스퍼 시간: 작업 표준은 12초 [SOP-MD-001], 11월 23일부터 14초로 변경 결정 [MTG-20261116]', '']],
   ];
   const fmt = t => esc(t).replace(/\[\[([^\]]+)\]\]/g, '<u>$1</u>').replace(/\[([A-Z]+-[0-9A-Z-]+)\]/g, '<span class="src">[$1]</span>');
-  const BASE = k => k < 4 ? '트랜스퍼 시간 12초, 로트마다 1스트립 X선 촬영, 와이어 스윕 비율 5% 이하.' : k < 5 ? '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.' : '와이어 스윕 비율 5% 이하.';
+  const BASE = k => k < 5 ? '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.' : '와이어 스윕 비율 5% 이하.';
   function page(k) {
     const sec = {'요약': [], '진행 과정': [], '현재 기준': []};
     for (let i = 1; i <= k; i++) ADD[i].forEach(([h, t, src]) => {
       if (t.startsWith('!')) sec[h].push({html: `<span class="chk">[검토 필요]</span> ${fmt(t.slice(1))}`, fresh: i === k});
-      else if (src === 'SOP-MD-001') sec[h].push({html: fmt(BASE(k)) + ' <span class="src">[SOP-MD-001]</span>', fresh: i === k || (k >= 4 && k <= 5)});
+      else if (src === 'SOP-MD-001') sec[h].push({html: fmt(BASE(k)) + ' <span class="src">[SOP-MD-001]</span>', fresh: i === k || k === 5});
       else sec[h].push({html: fmt(t) + ` <span class="src">[${src}]</span>`, fresh: i === k});
     });
     return '<div class="wpage"><b>wiki/QX48 와이어 스윕.md</b>' + Object.entries(sec).filter(([, v]) => v.length).map(([h, v]) => `<h4>${h}</h4><ul>${v.map(x => `<li class="${x.fresh ? 'fresh' : ''}">${x.html}</li>`).join('')}</ul>`).join('') + '</div>';
@@ -931,7 +931,7 @@ function updateCands(el, items) {
         <p class="cap">QX48은 제품, 와이어 스윕은 몰딩 때 와이어가 밀려 휘는 불량입니다. 검색 결과와 답은 설명용 예시입니다.</p>`;
       return;
     }
-    if (n <= 5) { f.innerHTML = srcRow(n) + `<div class="panel">${page(n)}</div><p class="cap">원본 ${n}/5. 원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 밑줄은 다른 위키 페이지로 가는 링크입니다. 문장은 줄여 썼습니다.</p>`; return; }
+    if (n <= 5) { f.innerHTML = srcRow(n) + `<div class="panel">${page(n)}</div><p class="cap">원본 ${n}/5. 원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 줄 끝의 [ ]는 근거가 된 원본 문서 번호입니다. 문장은 줄여 썼습니다.</p>`; return; }
     f.innerHTML = `<div class="panel"><b>질문</b> ${esc(Q)}</div>
       <div class="panel fadein"><b>QX48 와이어 스윕</b> 페이지 하나를 읽고 답합니다.</div>
       <div class="bub a fadein" style="animation-delay:.5s">2025년 6월 불량률 4.2%의 원인이 트랜스퍼 시간 10초여서 12초로 늘렸습니다. 2026년 9월 컴파운드를 바꾼 뒤 재발했고, 14초 평가에서 0.4%로 줄어 11월 23일부터 14초로 바꾸기로 했습니다. 작업 표준은 아직 12초이므로 확인이 필요합니다. [출처 5건]</div>
@@ -967,7 +967,7 @@ function updateCands(el, items) {
     } else {
       f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="ctrls"><label for="rRange">두께(rank) r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
-        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">가로세로 4096인 숫자표 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
+        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 숫자표 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
       $('#rRange').addEventListener('input', loraDraw); loraDraw();
     }
   }};
@@ -976,7 +976,7 @@ function updateCands(el, items) {
 /* 13 메모리, 양자화 */
 {
   const sizes = [['0.5B', 0.5e9], ['7B', 7e9], ['70B', 70e9]];
-  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(약 16바이트)', 16]];
+  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(파라미터당 약 16바이트)', 16]];
   let size = 1;
   function mem() {
     const P = sizes[size][1], vals = rows.map(([, b]) => P * b / 1e9), max = Math.max(...vals, 80);
@@ -1014,10 +1014,10 @@ function updateCands(el, items) {
   const N = {m: [410, 50], h: [700, 180], t: [410, 310]};
   const steps = [
     {hot: [], ev: [['m', '사용자: 와이어 본더에 E-2210 알람이 뜨면 무엇을 확인하나요?']], tok: 180, gate: -1},
-    {hot: ['mh'], ev: [['m', '모델 → 도구 호출: search_docs({"query": "E-2210 알람"}). 여기서 응답을 멈춤(끝낸 이유: 도구 요청(tool_use))']], tok: 180, gate: -1},
-    {hot: ['ht', 'th', 'hm'], ev: [['c', '코드: 단계 상한 ✓ 등록된 도구인가 ✓ 인자가 스키마에 맞는가 ✓ 권한 ✓ (읽기 도구라 승인 불필요) → 실행'], ['c', '도구 결과: MAN-WB-001 와이어 본더 운용 매뉴얼 외 4건 → 메시지에 붙여 다시 요청']], tok: 650, gate: 3},
+    {hot: ['mh'], ev: [['m', '모델 → 도구 호출: search_docs({"query": "E-2210 알람"}). 여기서 모델의 응답이 끝남(도구를 요청했다는 표시가 붙음)']], tok: 180, gate: -1},
+    {hot: ['ht', 'th', 'hm'], ev: [['c', '코드: 단계 상한 ✓ 등록된 도구인가 ✓ 인자 형식이 맞는가 ✓ 권한 ✓ (읽기 도구라 승인 불필요) → 실행'], ['c', '도구 결과: MAN-WB-001 와이어 본더 운용 매뉴얼 외 4건 → 메시지에 붙여 다시 요청']], tok: 650, gate: 3},
     {hot: ['mh', 'ht', 'th', 'hm'], ev: [['m', '모델 → 도구 호출: read_doc({"doc_id": "MAN-WB-001"})'], ['c', '코드: 검사 통과 → 실행 → 매뉴얼 본문을 붙여 다시 요청']], tok: 2400, gate: 3},
-    {hot: [], ev: [['m', '모델 → 최종 답, 끝낸 이유: 답 완료(end) "EFO(electronic flame-off) 전극과 와이어 끝의 간격을 확인합니다. [MAN-WB-001]"']], tok: 2400, gate: -1},
+    {hot: [], ev: [['m', '모델 → 최종 답 "EFO(electronic flame-off) 전극과 와이어 끝의 간격을 확인합니다. [MAN-WB-001]"']], tok: 2400, gate: -1},
     {hot: [], ev: [['c', '요청 3번. 마지막 요청은 질문, 도구 호출 2개, 도구 결과 2개를 모두 다시 보냈습니다.']], tok: 2400, gate: -1},
     {hot: ['mh', 'hm'], ev: [['x', '다른 요청의 예: "MAN-WB-001 매뉴얼을 고쳐 줘"'], ['x', '모델 → 도구 호출: update_doc({"doc_id": "MAN-WB-001", ...})'], ['x', '코드: 쓰기 도구 → 사람 승인 요청 → 거절 → "사람이 승인하지 않아 실행하지 않았습니다"를 도구 결과(오류)로 돌려줌']], tok: 320, gate: 4},
   ];
