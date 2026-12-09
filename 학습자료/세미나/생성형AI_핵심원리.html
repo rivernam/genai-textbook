@@ -333,8 +333,8 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0"><b>사전 학습</b>: 모델 속 수십억 개의 숫자(파라미터)를 고쳐, 수조 토큰의 글에서 실제로 다음에 나온 토큰의 확률을 높입니다.</p>
   <p data-s="1"><b>모범 답 학습(SFT)</b>: 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
-  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 두 답 가운데 사람이 나은 쪽을 고른 데이터로, 나은 쪽 답이 더 잘 나오게 다듬습니다.</p>
-  <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 방식(강화 학습)으로 다듬습니다. 그래서 답 전에 풀이 과정을 먼저 씁니다.</p>
+  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 두 답 가운데 사람이 나은 쪽을 고른 데이터로, 나은 쪽 답이 더 잘 나오게 다듬습니다. RLHF도 보상으로 다듬는 강화 학습의 한 방식입니다.</p>
+  <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 강화 학습으로 다듬습니다. 그래서 답 전에 풀이 과정을 먼저 씁니다.</p>
  </div>
  <div class="fig" style="justify-content:center">
   <div class="stages" id="stages"></div>
@@ -362,7 +362,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">요청에는 시스템 프롬프트(개발자가 모델의 역할과 규칙을 적은 글)와 대화 메시지 여러 개가 들어갑니다.</p>
   <p data-s="1">채팅 템플릿이 메시지를 글 한 덩어리로 잇고, 모델은 그 끝을 이어 씁니다.</p>
-  <p data-s="2">채팅 API는 이전 요청을 기억하지 않습니다. 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내므로 요청 하나의 입력 토큰이 늘고, 요금(보낸 입력의 합)은 대화가 길수록 더 빨리 늘어납니다(길어지면 대화 길이의 대략 제곱).</p>
+  <p data-s="2">채팅 API는 이전 요청을 기억하지 않습니다. 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내므로 요청 하나의 입력 토큰이 늘고, 입력 요금(보낸 입력 토큰의 합)은 대화가 길수록 더 빨리 늘어납니다(길어지면 대화 길이의 대략 제곱).</p>
   <p data-s="3" class="key">컨텍스트 윈도우는 요청 하나에 넣고 받을 수 있는 토큰의 상한입니다. 입력과 출력이 이 윈도우 하나를 나눠 씁니다. 넣은 문서, 이력, 시스템 프롬프트가 모두 이 윈도우를 함께 차지합니다.</p>
  </div>
  <div class="fig" id="ctxFig"></div>
@@ -485,7 +485,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">7B 모델은 파라미터가 70억 개입니다. 파라미터 하나를 2바이트로 저장하면 14GB가 듭니다. 모든 파라미터를 고치는 전체 파인튜닝은 학습에 필요한 값까지 더해 그 몇 배가 듭니다(첫 그림의 막대).</p>
   <p data-s="1">양자화는 파라미터를 몇 개의 단계로 반올림해 저장합니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
-  <p data-s="2">값을 작은 블록으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트 모델을 고정하고 LoRA만 학습합니다. 7B 모델이면 4비트 파라미터 3.5GB에 블록별 간격과 LoRA를 더해 약 4GB입니다.</p>
+  <p data-s="2">값을 블록(연속한 값 수십 개씩 묶은 것)으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트 모델을 고정하고 LoRA만 학습합니다. 7B 모델이면 4비트 파라미터 3.5GB에 블록별 간격과 LoRA를 더해 약 4GB입니다.</p>
  </div>
  <div class="fig" id="quantFig"></div>
  <aside class="notes">3분. 첫 화면에서 모델 크기 버튼을 눌러 7B의 16비트(bf16) 14GB, 4비트 3.5GB, 전체 파인튜닝 112GB, QLoRA 학습의 파라미터 몫 약 4GB를 보여 줍니다. 점선은 24GB, 80GB GPU입니다. 실행할 때는 KV 캐시(앞 토큰의 계산 결과를 담아 두는 메모리)와 활성화값이 더 든다는 것을 덧붙입니다. QLoRA의 약 4GB는 4비트 파라미터 3.5GB에 단계 간격과 LoRA를 더한 값이고, 활성화값은 따로 듭니다. 그림은 4비트의 16칸 가운데 0을 가운데 둔 -7~+7의 15단계를 씁니다. 전체 파인튜닝의 16바이트는 파라미터, 기울기, 옵티마이저 상태를 합친 대략값입니다. 다음 단계의 그림에서 빈 원은 원래 값, 찬 원은 4비트로 반올림한 값입니다. 2.4라는 큰 값 하나 때문에 작은 값들이 0으로 뭉개지는 모습을 보여 줍니다.</aside>
@@ -495,7 +495,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="agent" data-min="4">
  <header><p class="part">5부 에이전트</p><h2>에이전트는 모델이 다음 행동을 정하고, 코드가 실행하는 반복입니다</h2></header>
  <div class="text">
-  <p data-s="0">모델은 글만 생성하므로 도구를 직접 실행하지 못합니다. 도구 이름과 인자를 정해진 형식으로 출력할 뿐입니다.</p>
+  <p data-s="0">모델은 글만 생성하므로 도구를 직접 실행하지 못합니다. 도구 이름과 인자(도구에 넘길 값)를 정해진 형식으로 출력할 뿐입니다.</p>
   <p data-s="2">모델을 감싼 제어 코드가 그 출력을 받아 도구를 실행하고, 결과를 붙여 다시 요청합니다. 모델이 도구를 더 요청하지 않을 때까지 반복합니다.</p>
   <p data-s="4">요청할 때마다 앞의 대화 전체를 다시 보내므로 단계가 늘수록 입력 토큰이 커집니다.</p>
   <p data-s="6" class="key warn">프롬프트에 하지 말라고 적어도 확률이 낮아질 뿐입니다. 반드시 막아야 하는 것은 단계 상한(반복 횟수의 상한), 인자 검증, 권한, 사람의 승인으로 코드에서 막습니다.</p>
@@ -752,7 +752,7 @@ function updateCands(el, items) {
     }
     L.innerHTML = '우리 회사의 뒷면 칩핑 허용 기준은 <span class="tok">50μm 이하</span>입니다.';
     candRows($('#halC'), C.map(([w, p], i) => ({w, p, cls: i === 0 ? 'pick' : ''})));
-    M.innerHTML = `<div class="grid2"><div class="src s pop"><b>SOP-DC-001 다이싱 작업 표준</b><br>뒷면 칩핑은 <b>40μm 이하</b>로 한다.</div><div class="panel fadein" style="animation-delay:.4s"><b class="bad">✗ 모델의 답 50μm</b><br>모델은 이 문서를 본 적이 없습니다. 그래도 그럴듯한 숫자를 확신 있게 씁니다.</div></div>` +
+    M.innerHTML = `<div class="grid2"><div class="src s pop"><b>SOP-DC-001 다이싱 작업 표준</b><br>뒷면 칩핑은 <b>40μm 이하</b>로 한다.</div><div class="panel fadein" style="animation-delay:.4s"><b class="bad">✗ 모델의 답 50μm</b><br>모델은 이 문서를 본 적이 없습니다. 모델 안에서는 34%짜리 후보였지만, 답에는 확인이 필요하다는 말 없이 단정해서 씁니다.</div></div>` +
       (n >= 2 ? `<svg viewBox="0 0 600 84" style="height:110px;margin-top:8px"><line x1="20" y1="40" x2="580" y2="40" stroke="var(--line)" stroke-width="4"/>
         <rect x="20" y="32" width="250" height="16" fill="var(--teal)" opacity=".5"/><text x="145" y="70" text-anchor="middle" fill="var(--ink)" font-size="17">학습한 글</text>
         <rect x="270" y="32" height="16" fill="var(--red)" opacity=".5"><animate attributeName="width" from="0" to="310" dur="3s" fill="freeze"/></rect>
@@ -903,13 +903,13 @@ function updateCands(el, items) {
   // 단계 k(1~5)에서 더해지는 줄. [절, 내용, 출처]
   const ADD = [null,
     [['요약', 'QX48 몰딩 후 X선 검사에서 와이어가 밀려 휘는 불량.', 'QIR-2025-031'], ['진행 과정', '2025-06 와이어 스윕 불량률 4.2%(평소 0.5% 아래). 트랜스퍼 시간 10초가 원인. 12초로 늘리고 종결.', 'QIR-2025-031']],
-    [['현재 기준', '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.', 'SOP-MD-001']],
+    [['현재 기준', '트랜스퍼 시간 12초, 와이어 스윕량(와이어 길이 대비) 5% 이하.', 'SOP-MD-001']],
     [['진행 과정', '2026-09-01 입고분부터 몰딩 컴파운드를 다른 공급사 제품으로 변경.', 'NOTI-2026-017']],
     [['진행 과정', '2026-09 재발(1.5% 안팎). 새 컴파운드의 점도가 높은 것을 원인으로 보고 트랜스퍼 시간 14초를 평가 중.', 'QIR-2026-019']],
     [['진행 과정', '2026-11 14초 평가에서 0.4%로 줄어, 11월 23일부터 14초로 바꾸고 작업 표준을 개정하기로 결정.', 'MTG-20261116'], ['현재 기준', '!트랜스퍼 시간: 작업 표준은 12초 [SOP-MD-001], 11월 23일부터 14초로 변경 결정 [MTG-20261116]', '']],
   ];
   const fmt = t => esc(t).replace(/\[\[([^\]]+)\]\]/g, '<u>$1</u>').replace(/\[([A-Z]+-[0-9A-Z-]+)\]/g, '<span class="src">[$1]</span>');
-  const BASE = k => k < 5 ? '트랜스퍼 시간 12초, 와이어 스윕 비율 5% 이하.' : '와이어 스윕 비율 5% 이하.';
+  const BASE = k => k < 5 ? '트랜스퍼 시간 12초, 와이어 스윕량(와이어 길이 대비) 5% 이하.' : '와이어 스윕량(와이어 길이 대비) 5% 이하.';
   function page(k) {
     const sec = {'요약': [], '진행 과정': [], '현재 기준': []};
     for (let i = 1; i <= k; i++) ADD[i].forEach(([h, t, src]) => {
@@ -956,7 +956,7 @@ function updateCands(el, items) {
       <text x="${S + 90 + w}" y="${20 + S / 2}" font-size="22" fill="var(--ink)">×</text>
       <rect x="${S + 120 + w}" y="${20 + S / 2 - w / 2}" width="${S}" height="${w}" fill="var(--teal)"/>
       <text x="${S + 120 + w + S / 2}" y="${20 + S / 2 - w / 2 - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--teal)">A (${r}×${d})</text>`;
-    $('#loraNum').innerHTML = `새로 학습하는 숫자 <b>${lora.toLocaleString()}개</b> / 원래 숫자 ${full.toLocaleString()}개 → <span class="big" style="font-size:1.4em">${(lora / full * 100).toFixed(2)}%</span>`;
+    $('#loraNum').innerHTML = `새로 학습하는 숫자 ${d}×${r} + ${r}×${d} = <b>${lora.toLocaleString()}개</b> / 원래 숫자 ${full.toLocaleString()}개 → <span class="big" style="font-size:1.4em">${(lora / full * 100).toFixed(2)}%</span>`;
   }
   scenes.lora = {steps: 1, render(n) {
     const f = $('#loraFig');
@@ -1062,7 +1062,7 @@ function updateCands(el, items) {
       return;
     }
     if (n === 2) {
-      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>검색 도구가 사용자보다 넓은 권한으로 돌면, 문서 속 지시대로 이 사용자가 볼 수 없는 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
+      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>검색 도구가 모든 문서를 볼 수 있는 계정으로 돌면, 문서 속 지시대로 이 사용자가 볼 수 없는 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
       return;
     }
     const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];

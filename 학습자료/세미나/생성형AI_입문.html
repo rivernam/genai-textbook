@@ -409,7 +409,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">③ 사실을 찾아보지 않는다: RAG</p><h2>RAG는 오픈북 시험입니다</h2></header>
  <div class="text">
   <p data-s="0">모델은 학습한 기억만으로 답합니다. 책을 덮고 보는 시험과 같습니다.</p>
-  <p data-s="1">RAG(retrieval-augmented generation)는 질문마다 회사 문서함에서 관련 문서를 찾아 질문과 함께 붙여 주는 방식입니다.</p>
+  <p data-s="1">RAG(retrieval-augmented generation)는 질문마다 회사 문서함에서 관련 문서를 찾아 질문과 함께 붙여 주는 방식입니다. 답에 [1]처럼 출처 번호가 붙는 사내 AI가 이 방식입니다.</p>
   <p data-s="2">"찾은 문서만 근거로 답하고 출처를 적으라"고 지시합니다.</p>
   <p data-s="3" class="key warn">규정이 바뀌면 옛 규정이 함께 검색돼 답에 섞일 수 있습니다. 답에 붙은 출처를 열어 개정일이 최신인지 확인합니다.</p>
  </div>
@@ -683,7 +683,7 @@ function updateCands(el, items) {
     }
     L.innerHTML = '우리 회사의 뒷면 칩핑 허용 기준은 <span class="tok">50μm 이하</span>입니다.';
     candRows($('#halC'), C.map(([w, p], i) => ({w, p, cls: i === 0 ? 'pick' : ''})));
-    M.innerHTML = `<div class="grid2"><div class="src s pop"><b>회사 문서: 다이싱 작업 표준</b><br>뒷면 칩핑은 <b>40μm 이하</b>로 한다.</div><div class="panel fadein" style="animation-delay:.4s"><b class="bad">✕ 모델의 답 50μm</b><br>모델은 이 문서를 본 적이 없습니다. 그래도 그럴듯한 숫자를 확신 있게 씁니다.</div></div>` +
+    M.innerHTML = `<div class="grid2"><div class="src s pop"><b>회사 문서: 다이싱 작업 표준</b><br>뒷면 칩핑은 <b>40μm 이하</b>로 한다.</div><div class="panel fadein" style="animation-delay:.4s"><b class="bad">✕ 모델의 답 50μm</b><br>모델은 이 문서를 본 적이 없습니다. 모델 안에서는 34%짜리 후보였지만, 답에는 확인이 필요하다는 말 없이 단정해서 씁니다.</div></div>` +
       (n >= 2 ? `<svg viewBox="0 0 600 84" style="height:110px;margin-top:8px"><line x1="20" y1="40" x2="580" y2="40" stroke="var(--line)" stroke-width="4"/>
         <rect x="20" y="32" width="250" height="16" fill="var(--teal)" opacity=".5"/><text x="145" y="70" text-anchor="middle" fill="var(--ink)" font-size="17">학습한 글</text>
         <rect x="270" y="32" height="16" fill="var(--red)" opacity=".5"><animate attributeName="width" from="0" to="310" dur="3s" fill="freeze"/></rect>
@@ -721,7 +721,7 @@ function updateCands(el, items) {
         svg += `<g class="fadein" style="animation-delay:${t * .35}s">${g}</g>`;
       }
       svg += `<g font-size="14" fill="var(--ink)"><rect x="${L}" y="${H + 14}" width="14" height="14" fill="var(--amber)" opacity=".75"/><text x="${L + 20}" y="${H + 26}">시스템 프롬프트</text><rect x="${L + 150}" y="${H + 14}" width="14" height="14" fill="var(--teal)" opacity=".75"/><text x="${L + 170}" y="${H + 26}">이전 대화와 이번 질문</text></g>${showLim ? `<line x1="${L}" x2="${W - 10}" y1="${y(lim)}" y2="${y(lim)}" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 5"/><text x="${W - 12}" y="${y(lim) - 6}" text-anchor="end" font-size="14" font-weight="700" fill="var(--red)">한 번에 넣을 수 있는 양(예시)</text>` : ''}</svg>`;
-      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0">6번째 질문에서 빨간 선(한도)에 닿습니다. 그 뒤로는 서비스가 오래된 대화를 빼거나 줄입니다. 요금은 매번 보낸 양을 모두 더한 ${cum[cum.length - 1].toLocaleString()}토큰에 붙습니다.</p>`;
+      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0">6번째 질문에서 빨간 선(한도)에 닿습니다. 그 뒤로는 서비스가 오래된 대화를 빼거나 줄입니다. 요금은 매번 보낸 양을 모두 더한 ${cum[cum.length - 1].toLocaleString()}토큰에 붙습니다. 주제마다 새 대화로 6번 물었다면 매번 460토큰, 모두 2,760토큰입니다.</p>`;
     }
   }};
 }
@@ -804,7 +804,7 @@ function updateCands(el, items) {
     s += `<text x="70" y="40" text-anchor="middle" font-size="14" fill="var(--soft)">AI에 보내는</text><text x="70" y="58" text-anchor="middle" font-size="14" fill="var(--soft)">글의 길이</text><rect x="45" y="70" width="50" height="260" fill="var(--sheet)" stroke="var(--line)"/><rect x="45" y="${330 - bh}" width="50" height="${bh}" fill="var(--teal)" opacity=".7" style="transition:all .6s"/><text x="70" y="${322 - bh}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${st.tok.toLocaleString()}</text>`;
     if (n === 6) s += '<text x="70" y="352" text-anchor="middle" font-size="14" font-weight="700" fill="var(--red)">새 요청</text>';
     $('#agSvg').innerHTML = s;
-    $('#agLog').innerHTML = (n >= 3 && n !== 6 ? [steps[0]] : []).concat(steps.slice(n === 6 ? 6 : Math.max(0, n - 2), n + 1)).flatMap(x => x.ev).map(([k, t], i, a) => `<div class="ev ${k} ${i >= a.length - steps[n].ev.length ? 'fadein' : ''}" style="${i < a.length - steps[n].ev.length ? 'opacity:.5' : ''}">${esc(t)}</div>`).join('') + '';
+    $('#agLog').innerHTML = (n === 6 ? steps.slice(6, 7) : steps.slice(0, n + 1)).flatMap(x => x.ev).map(([k, t], i, a) => `<div class="ev ${k} ${i >= a.length - steps[n].ev.length ? 'fadein' : ''}" style="${i < a.length - steps[n].ev.length ? 'opacity:.5' : ''}">${esc(t)}</div>`).join('') + '';
   }};
 }
 
