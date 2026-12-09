@@ -44,13 +44,14 @@ summary_js = block('/* 16 정리 */')
 summary_js = sub(summary_js, """    ['사실을 찾아보지 않는다', '환각, 지식 기준일', 'RAG와 출처 표기, 정답성과 충실도 평가'],
     ['모든 입력을 토큰 한 줄로 받는다', '요금, 윈도우 한계, 인젝션', '이력 줄이기, 넣는 문서 줄이기, 코드로 막는 보안'],
     ['확률로 뽑는다', '응답이 매번 다름, 형식 어긋남', '구조화 출력, 평가셋, 코드로 하는 검사'],""",
-"""    ['① 모든 입력을 토큰 한 줄로 받는다', '대화가 길면 요금이 늘고 앞 내용을 놓침, 문서 속 문장이 명령처럼 작동', '주제가 바뀌면 새 대화로 시작, 출처를 모르는 글은 넣지 않기, 기밀은 회사가 허용한 AI에만'],
+"""    ['① 토큰 한 줄로 받는다', '대화가 길면 요금이 늘고 앞 내용을 놓침, 문서 속 문장이 명령처럼 작동', '주제가 바뀌면 새 대화로 시작, 출처를 모르는 글은 넣지 않기, 기밀은 회사가 허용한 AI에만'],
     ['② 확률로 뽑는다', '같은 질문에도 답이 매번 다름, 지시를 어길 수 있음', '원하는 형식과 예시를 적어 주기, 중요한 답은 다시 물어 비교, AI가 승인을 물으면 내용을 읽고 누르기'],
     ['③ 사실을 찾아보지 않는다', '그럴듯한 거짓(환각), 학습 뒤의 일을 모름', '숫자와 기준은 원문으로 확인, 출처가 붙으면 그 문서를 열어 확인, 답이 맞지 않으면 문서의 용어로 다시 묻기'],""")
 
 P1, P2, P3 = '② 확률로 뽑는다', '① 토큰 한 줄로 받는다', '③ 사실을 찾아보지 않는다'
 
 new_css = r"""
+#embBtns .btn:not(.on){visibility:hidden}
 .prop li{word-break:keep-all}
 #embLists{min-height:7.6em}
 #embBtns .btn{background:none;border:0;padding:0;color:var(--teal);font-weight:700;pointer-events:none}
@@ -128,7 +129,7 @@ slide('ctx', 3, P2 + ': 대화', '모델은 대화를 기억하지 않습니다.
       '3분. 첫 그림은 서비스가 보내는 메시지 목록, 두 번째는 모델이 실제로 받는 글 한 줄입니다. 세 번째 그래프의 수치는 예시입니다(지시문 400, 질문 60, 답 300토큰). 6번 보낸 입력의 합은 8,160토큰입니다. 질문이 나오면: ChatGPT의 메모리 기능도 저장해 둔 내용을 입력 앞에 다시 붙여 보내는 방식입니다. 모델 자체가 기억하는 것은 아닙니다.')
 
 slide('inject', 3, P2 + ': 보안', '모델은 명령과 자료를 확실히 구분하지 못합니다',
-      '  <p data-s="0">개발자의 지시, 내 질문, 내가 AI에 넣은 글은 쓴 사람이 다릅니다.</p>\n  <p data-s="1">하지만 모델은 모두 한 줄의 토큰으로 받습니다. 그래서 넣은 글에 숨은 문장(흰 글씨나 작은 글씨로 숨길 수 있음)이 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>\n  <p data-s="2" class="key">출처를 모르는 문서나 메일을 AI에 그대로 넣지 않습니다. 기밀과 개인정보는 회사가 허용한 AI 서비스에만 넣습니다.</p>',
+      '  <p data-s="0">개발자의 지시, 내 질문, 내가 AI에 넣은 글은 쓴 사람이 다릅니다.</p>\n  <p data-s="1">하지만 모델은 모두 한 줄의 토큰으로 받습니다. 그래서 넣은 글에 숨은 문장(흰 글씨나 작은 글씨로 숨길 수 있음)이 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>\n  <p data-s="2" class="key">출처가 확인되지 않은 글(외부 메일, 인터넷 글, 게시판 글)을 AI에 그대로 넣지 않습니다. 기밀과 개인정보는 회사가 허용한 AI 서비스에만 넣습니다.</p>',
       '<div class="fig" id="injFig"></div>',
       '3분. 첫 그림에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 한 줄로 합칩니다. 셋째 단계는 두 가지 피해(지시처럼 작동, 틀린 값이 근거가 됨)입니다. 만드는 쪽이 막는 방법(검색할 문서의 출처 제한, 권한, 사람 승인)은 말로만 짚습니다.')
 
@@ -143,7 +144,7 @@ slide('branch', 2, P1 + ': 갈라지는 답', '조각 하나가 달라지면 뒤
       '2분. → 키로 1회, 2회, 3회 답을 차례로 보입니다. 같은 문의를 다시 분류하면 결과가 바뀔 수 있다는 것으로 연결합니다.')
 
 slide('prompt', 4, P1 + ': 프롬프트와 구조화 출력', '지시는 확률을 옮길 뿐, 보장하지 않습니다',
-      '  <p data-s="0">모델에 보내는 지시문(프롬프트)을 바꾸면 후보의 확률이 바뀝니다.</p>\n  <p data-s="1">답의 목록과 예시를 적을수록 원하는 답 쪽으로 확률이 옮겨 갑니다.</p>\n  <p data-s="2" class="key warn">그래도 지시만으로는 목록 밖의 답이 나올 확률이 0이 되지 않습니다.</p>\n  <p data-s="3" class="key">내가 쓸 때: 답의 목록과 예시를 적고, 목록 밖 답이 오면 다시 묻습니다.</p>\n  <p data-s="3">AI 서비스를 만드는 개발자에게는 목록 밖 답을 막는 설정(구조화 출력)도 있습니다.</p>',
+      '  <p data-s="0">모델에 보내는 지시문(프롬프트)을 바꾸면 후보의 확률이 바뀝니다.</p>\n  <p data-s="1">답의 목록과 예시를 적을수록 원하는 답 쪽으로 확률이 옮겨 갑니다.</p>\n  <p data-s="2" class="key warn">그래도 지시만으로는 목록 밖의 답이 나올 확률이 0이 되지 않습니다.</p>\n  <p data-s="3" class="key">내가 쓸 때: 답의 목록과 예시를 적고, 목록 밖 답이 오면 다시 묻습니다.</p>',
       '<div class="fig"><div class="panel prline" id="prLine"></div><div id="prSet"></div><div class="cands" id="prC"></div><div class="panel outside"><span class="cap">목록(설비, 품질, 기타) 밖의 답이 나올 확률</span><span class="big" id="prOut"></span><span class="cap" id="prNote"></span></div></div>',
       '4분. → 키마다 지시문에 한 줄씩 더해지고(노란 줄), 확률이 옮겨 가는 것을 봅니다. 확률은 설명용 값입니다. 마지막 단계의 구조화 출력은 모델이 조각을 고를 때마다 정해진 형식(스키마)에 어긋나는 후보를 지웁니다. "멈춘 설비"가 긴급인지 같은 판단은 여전히 모델의 확률이 정하므로, 정답을 아는 문의로 따로 채점합니다.')
 
@@ -187,7 +188,7 @@ new_js = r"""
   const P = [
     ['① 토큰 한 줄로 받는다', `<svg viewBox="0 0 200 110">${['지시','질문','문서'].map((t,i)=>`<g class="slin" style="animation-delay:${i*.4}s"><rect x="${8+i*64}" y="40" width="58" height="34" rx="5" fill="${['var(--wash)','var(--amberw)','var(--sheet)'][i]}" stroke="${['var(--teal)','var(--amber)','var(--soft)'][i]}" stroke-width="2"/><text x="${37+i*64}" y="63" text-anchor="middle" font-size="15" fill="var(--ink)">${t}</text></g>`).join('')}<line x1="8" x2="194" y1="88" y2="88" stroke="var(--ink)" stroke-width="3"/></svg>`, ['글을 조각으로 나눠 읽음', '대화를 기억하지 않음', '문서 속 숨은 명령']],
     ['② 확률로 뽑는다', `<svg viewBox="0 0 200 110">${[[30,.5],[75,.9],[120,.35],[165,.2]].map(([x,h],i)=>`<rect class="wob" style="animation-delay:${i*.3}s" x="${x-16}" y="${100-h*90}" width="32" height="${h*90}" rx="4" fill="var(--teal)" opacity=".7"/>`).join('')}<line x1="5" x2="195" y1="100" y2="100" stroke="var(--line)" stroke-width="2"/></svg>`, ['매번 달라지는 답', '지시문의 힘과 한계', 'AI가 일을 대신할 때(에이전트)']],
-    ['③ 사실을 찾아보지 않는다', `<svg viewBox="0 0 200 110"><rect x="12" y="14" width="120" height="50" rx="12" fill="var(--wash)" stroke="var(--teal)" stroke-width="2"/><text x="72" y="46" text-anchor="middle" font-size="18" fill="var(--ink)">50μm?</text><rect x="140" y="40" width="44" height="60" rx="4" fill="var(--sheet)" stroke="var(--soft)" stroke-width="2"/><line x1="138" y1="38" x2="186" y2="102" stroke="var(--red)" stroke-width="4"/><text x="6" y="98" font-size="14" fill="var(--ink)">문서 안 보고 답함</text></svg>`, ['그럴듯한 거짓', '문서를 찾아 붙여 주기', '뜻으로 찾는 검색']],
+    ['③ 사실을 찾아보지 않는다', `<svg viewBox="0 0 200 110"><rect x="12" y="14" width="120" height="50" rx="12" fill="var(--wash)" stroke="var(--teal)" stroke-width="2"/><text x="72" y="46" text-anchor="middle" font-size="18" fill="var(--ink)">50μm?</text><rect x="140" y="40" width="44" height="60" rx="4" fill="var(--sheet)" stroke="var(--soft)" stroke-width="2"/><line x1="138" y1="38" x2="186" y2="102" stroke="var(--red)" stroke-width="4"/><text x="4" y="100" font-size="17" fill="var(--ink)">문서 안 보고 답함</text></svg>`, ['그럴듯한 거짓', '문서를 찾아 붙여 주기', '뜻으로 찾는 검색']],
   ];
   scenes.three = {steps: 2, render(n) {
     $('#props').innerHTML = P.map(([h, svg, L], i) => `<div class="prop ${i <= n ? 'on' : ''}">${svg}<h3>${h}</h3><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
@@ -222,7 +223,7 @@ new_js = r"""
     [['a', '답 A: 칩핑은 50μm 이하면 괜찮습니다.'], ['cap', '✗ 근거 없이 숫자를 단정함'], ['a', '답 B: 칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다. 허용 기준은 사내 작업 표준을 확인해야 합니다.'], ['cap', '✓ 사람이 고른 쪽. 이런 답 쪽으로 다듬지만, 늘 이렇게 답하지는 않습니다.']],
   ];
   scenes.train = {steps: 2, render(n) {
-    if (!$('#params').children.length) $('#params').innerHTML = Array.from({length: 72}, (_, i) => `<i style="animation-delay:${(i * 37 % 17) / 10}s"></i>`).join('');
+    if (!$('#params').children.length) $('#params').innerHTML = Array.from({length: 36}, (_, i) => `<i style="animation-delay:${(i * 37 % 17) / 10}s"></i>`).join('');
     $('#stages').innerHTML = ST.map(([h, p], i) => `<div class="stage ${i === n ? 'on' : ''}"><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join('');
     $('#trainPanel').innerHTML = `<div class="chat"><div class="bub q fadein">${esc(Q)}</div>` + A[n].map(([k, t], i) =>
       k === 'cap' ? `<p class="cap fadein" style="animation-delay:${i * .3 + .3}s">${esc(t)}</p>` : `<div class="bub a fadein" style="animation-delay:${i * .3 + .3}s">${esc(t)}</div>`).join('') + '</div><p class="cap">답은 단계의 차이를 보이려고 쓴 예시입니다.</p>';
@@ -278,6 +279,7 @@ new_js = r"""
     const ans = n === 0 ? ['50μm 이하입니다.', '✗ 실제 기준은 40μm', 'var(--red)'] : n === 1 ? ['…', '', 'var(--soft)'] : ['뒷면 칩핑은 40μm 이하입니다. [1]', '✓ 문서에 근거한 답과 출처', 'var(--green)'];
     s += `<path d="M386 92 Q 200 110 170 318" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="20" y="318" width="300" height="72" rx="14" fill="var(--sheet)" stroke="${ans[2]}" stroke-width="2"/><text x="170" y="349" text-anchor="middle" font-size="17" fill="var(--ink)" class="fadein">${ans[0]}</text><text x="170" y="375" text-anchor="middle" font-size="15" font-weight="700" fill="${ans[2]}" class="fadein" style="animation-delay:.3s">${ans[1]}</text>`;
     $('#bkSvg').innerHTML = s;
+    const bk = $('#bkSvg').parentElement; bk.style.display = bk.nextElementSibling.style.display = n === 3 ? 'none' : '';
     $('#bkPanel').innerHTML = n === 3 ? '<div class="panel"><b>질문</b> 출장 숙박비는 하루 얼마까지인가요?<div class="grid2" style="margin-top:8px"><div class="src d fadein"><b>출장비 규정 2024년 개정</b>, <span class="bad">옛 규정(문서함에 남아 있음)</span><br>숙박비 하루 10만 원까지</div><div class="src s fadein" style="animation-delay:.3s"><b>출장비 규정 2026년 개정</b>, <span class="ok">새 규정</span><br>숙박비 하루 12만 원까지</div></div><p class="fadein" style="animation-delay:.6s;margin:.4em 0 0">→ 두 규정은 숫자만 다르고 문장이 거의 같아서 둘 다 검색될 수 있습니다.</p><div class="src fadein" style="animation-delay:1.2s;margin-top:6px"><b>AI의 답</b> 숙박비는 하루 10만 원까지입니다. [1]<br><span class="bad">[1]을 열어 보니 2024년 개정(옛 규정)</span> → 새 규정으로 다시 확인합니다.</div></div>' : '';
   }};
 }
@@ -328,7 +330,7 @@ for a, b in [
     ("b: '질문 1: 다른 낱말로 물음'", "b: '질문: 다른 낱말로 물음'"),
     (">질문 ${QS[q].id}</text>", ">질문</text>"),
     ("kw: ['(문서는 \"칩핑\"이라고 씀: 일치하는 낱말이 적어 정답 문서들이 상위에 없음)']", "kw: ['문서는 \"칩핑\"이라고 쓰는데 질문에는 이 낱말이 없어, 정답 문서를 못 찾습니다.']"),
-    ("'설비 PM 주기표'", "'설비 정기 점검표'"),    ('<b>보낸 입력의 누적: ${cum.map(v => v.toLocaleString()).join(\' → \')}토큰</b> <span class="cap">요청 하나가 아니라 대화 전체가 매번 다시 들어갑니다.</span>', '막대 하나가 빨간 선을 넘을 수는 없고, 요금은 막대 여섯 개를 모두 더한 ${cum[cum.length - 1].toLocaleString()}토큰만큼 나옵니다.'),
+    ("'설비 PM 주기표'", "'설비 정기 점검표'"),    ('<b>보낸 입력의 누적: ${cum.map(v => v.toLocaleString()).join(\' → \')}토큰</b> <span class="cap">요청 하나가 아니라 대화 전체가 매번 다시 들어갑니다.</span>', '6번째 질문에서 빨간 선(한도)에 닿습니다. 그 뒤로는 서비스가 오래된 대화를 빼거나 줄입니다. 요금은 매번 보낸 양을 모두 더한 ${cum[cum.length - 1].toLocaleString()}토큰에 붙습니다.'),
     ('const st = steps[n];', 'if (n === 5) n = 6;\n    const st = steps[n];'),
     ('steps.slice(n === 6 ? 6 : Math.max(0, n - 2), n + 1)', '(n >= 3 && n !== 6 ? [steps[0]] : []).concat(steps.slice(n === 6 ? 6 : Math.max(0, n - 2), n + 1))'),
     ('const on = st.gate >= 0 && i <= st.gate, bad = n === 6 && i === 4;', 'const on = st.gate >= 0 && i === 0, bad = n === 6 && i === 1;'),
@@ -350,9 +352,11 @@ for a, b in [
      "['m', '모델이 쓴 글: \"와이어 본더 운용 매뉴얼을 읽어 주세요\" → 프로그램이 확인하고 본문을 붙여 다시 물음']"),
     ('<text x="560" y="304">③ 결과</text>', '<text x="572" y="304">③ 결과</text>'),
     ('모델은 커서 자리에 이어질 토큰을 생성합니다.', '모델은 맨 끝 [AI] 뒤에 이어질 답을 씁니다.'),
-    ('권한 밖 문서 목록이', '내가 볼 수 없는 문서 목록이'),
-    ("const gates = ['규칙 확인', '사람 승인'];", "const gates = ['허용 범위 확인', '사람 승인'];"),
-    ("'프로그램: 규칙 확인 ✓ (읽기만", "'프로그램: 허용 범위 확인 ✓ (읽기만"),
+    ('검색 도구가 사용자보다 넓은 권한으로 돌면, 문서 속 지시대로 이 사용자가 볼 수 없는 문서 목록이', '문서 속 문장을 따르면 내가 볼 수 없는 문서 목록이'),
+    ('<text x="512" y="58">① 도구 호출 출력</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 물음</text>', '<text x="548" y="84">① 요청</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 물음</text>'),
+    ("const gates = ['규칙 확인', '사람 승인'];", "const gates = ['허용된 일인지', '사람 승인'];"),
+    ("'프로그램: 규칙 확인 ✓ (읽기만", "'프로그램: 허용된 일인지 확인 ✓ (읽기만"),
+    ("let sum = 0; const cum = [];", "svg += `<text x=\"${L - 8}\" y=\"${top - 8}\" text-anchor=\"end\" font-size=\"13\" fill=\"var(--soft)\">(토큰)</text>`;\n      let sum = 0; const cum = [];"),
 ]:
     body_js = sub(body_js, a, b)
 
@@ -387,5 +391,6 @@ html = f"""<!doctype html>
 </body>
 </html>
 """
+html = html.replace('✗', '✕')
 OUT.write_text(html, encoding='utf-8')
 print(OUT, len(slides), 'slides', sum(int(m) for m in re.findall(r'data-min="(\d+)"', html)), 'min')

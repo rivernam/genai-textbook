@@ -251,7 +251,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">토큰은 모델이 읽고 쓰는 글의 조각입니다. 토크나이저는 글을 토큰으로 나누고, 토큰마다 번호를 붙입니다. 모델이 아는 토큰의 목록을 어휘라고 합니다.</p>
   <p data-s="1">어휘는 BPE(byte pair encoding)라는 방법으로 만듭니다. 대량의 글에서 가장 자주 붙어 나온 두 조각을 하나로 묶는 일을 되풀이합니다.</p>
   <p data-s="3">묶을수록 같은 글이 더 적은 토큰이 됩니다. 실제 어휘는 수만~수십만 개입니다.</p>
-  <p data-s="5" class="key">영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여 있습니다. 그래서 같은 뜻이라도 한국어 문장이 더 많은 토큰으로 나뉘고, 요금과 컨텍스트를 더 씁니다.</p>
+  <p data-s="5" class="key">영어가 많은 글로 만든 어휘에는 한국어 조각이 적게 묶여 있습니다. 그래서 같은 뜻이라도 한국어 문장이 더 많은 토큰으로 나뉘고, 요금과 한 번에 넣을 수 있는 양(컨텍스트 윈도우, 9번 화면)을 더 씁니다.</p>
  </div>
  <div class="fig">
   <div class="grid2">
@@ -400,7 +400,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">●</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
  <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
 </section>
@@ -967,7 +967,7 @@ function updateCands(el, items) {
     } else {
       f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="ctrls"><label for="rRange">두께(rank) r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
-        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 숫자표 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
+        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">학습할 숫자가 0.39%뿐이라 GPU 메모리와 학습 시간이 크게 줄어듭니다(다음 화면). B×A는 W에 더할 변경분입니다. 가로세로 4096인 숫자표 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
       $('#rRange').addEventListener('input', loraDraw); loraDraw();
     }
   }};
@@ -1032,7 +1032,7 @@ function updateCands(el, items) {
     const st = steps[n];
     let s = ['mh', 'hm', 'ht', 'th'].map(k => arrow(k[0], k[1], st.hot.includes(k), k === 'mh' || k === 'th' ? 60 : -20)).join('');
     const box = (k, label, sub, w = 190) => { const [x, y] = N[k]; return `<rect x="${x - w / 2}" y="${y - 30}" width="${w}" height="60" rx="10" fill="var(--bg)" stroke="var(--teal)" stroke-width="2"/><text x="${x}" y="${y - 4}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${label}</text><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="15" fill="var(--soft)">${sub}</text>`; };
-    s += '<g font-size="15" fill="var(--soft)"><text x="548" y="84">① 요청</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 요청</text><text x="505" y="232" text-anchor="end">② 실행</text><text x="560" y="304">③ 결과</text></g>';
+    s += '<g font-size="15" fill="var(--soft)"><text x="512" y="58">① 도구 호출 출력</text><text x="530" y="132" text-anchor="end">④ 결과를 붙여 다시 물음</text><text x="505" y="232" text-anchor="end">② 실행</text><text x="560" y="304">③ 결과</text></g>';
     s += box('m', '모델', '다음 행동을 정함') + box('t', '도구', 'search_docs, read_doc, update_doc', 300);
     const [hx, hy] = N.h;
     s += `<rect x="${hx - 95}" y="${hy - 110}" width="190" height="220" rx="10" fill="var(--bg)" stroke="var(--amber)" stroke-width="2"/><text x="${hx}" y="${hy - 84}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">제어 코드</text>`;
@@ -1062,7 +1062,7 @@ function updateCands(el, items) {
       return;
     }
     if (n === 2) {
-      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>문서 속 문장을 따르면 권한 밖 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
+      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">① 지시처럼 작동</b><br>검색 도구가 사용자보다 넓은 권한으로 돌면, 문서 속 지시대로 이 사용자가 볼 수 없는 문서 목록이 답에 섞입니다.</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">② 틀린 값이 근거가 됨</b><br>지시를 거절해도 "80μm"는 근거로 쓰입니다. 작업 표준의 값은 40μm입니다.</div></div>`;
       return;
     }
     const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];
