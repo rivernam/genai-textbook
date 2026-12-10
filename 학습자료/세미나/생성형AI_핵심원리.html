@@ -335,7 +335,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0"><b>사전 학습</b>: 모델 속 수십억~수천억 개의 숫자(파라미터)를 고쳐, 수조 토큰의 글에서 실제로 다음에 나온 토큰의 확률을 높입니다.</p>
   <p data-s="1"><b>모범 답 학습(SFT)</b>: 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
   <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 사람이 두 답 중 나은 쪽을 고른 데이터로, 답에 점수를 매기는 보상 모델을 만듭니다. 그 점수가 높아지도록 모델을 고치는 이 방식을 강화 학습이라고 합니다.</p>
-  <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 강화 학습으로 다듬습니다. 그래서 학습한 뒤에는 다른 질문에도 답 전에 풀이 과정을 먼저 씁니다.</p>
+  <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 강화 학습으로 다듬습니다. 그래서 학습한 뒤에는 다른 질문에도 답 전에 풀이 과정을 먼저 씁니다. 풀이를 써도 사실을 찾아보지는 않습니다(다음 화면).</p>
  </div>
  <div class="fig" style="justify-content:center">
   <div class="stages" id="stages"></div>
@@ -348,7 +348,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="hal" data-min="3">
  <header><p class="part">1부 LLM의 원리: 환각</p><h2>그럴듯한 것과 사실인 것은 다릅니다</h2></header>
  <div class="text">
-  <p data-s="0">학습으로 정확성을 다듬어도, 답을 생성할 때 사실을 찾아 확인하는 단계는 없습니다. 모델은 그럴듯한 다음 토큰을 고를 뿐입니다. 앞 화면처럼 "확인이 필요하다"는 답의 확률을 높여도, 아래 질문에서는 5%뿐이고 그럴듯한 숫자가 34%로 더 높습니다.</p>
+  <p data-s="0">학습으로 정확성을 다듬어도, 답을 생성할 때 사실을 찾아 확인하는 단계는 없습니다. 모델은 그럴듯한 다음 토큰을 고를 뿐입니다. 앞 화면처럼 "확인이 필요하다"는 답의 확률을 높여도, 그림의 질문에서는 5%뿐이고 그럴듯한 숫자가 34%로 더 높습니다.</p>
   <p data-s="1">학습하지 않은 회사 문서의 내용도 그럴듯하게 만들어 냅니다. 이것이 환각입니다.</p>
   <p data-s="2">학습한 글이 끝나는 날(지식 기준일) 뒤의 일도 모릅니다.</p>
   <p data-s="2" class="key">그래서 필요한 문서를 찾아 입력에 넣어 줍니다. 3부의 RAG입니다.</p>
@@ -362,7 +362,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">1부 LLM의 원리: 컨텍스트</p><h2>모델은 대화를 기억하지 않습니다. 매번 처음부터 다시 받습니다</h2></header>
  <div class="text">
   <p data-s="0">요청에는 시스템 프롬프트(개발자가 모델의 역할과 규칙을 적은 글)와 대화 메시지 여러 개가 들어갑니다.</p>
-  <p data-s="1">채팅 템플릿이 메시지를 글 한 덩어리로 잇고, 모델은 그 끝을 이어 씁니다.</p>
+  <p data-s="1">채팅 템플릿이 메시지를 이어 토큰 한 줄로 만들고, 모델은 그 끝을 이어 씁니다.</p>
   <p data-s="2">채팅 API는 이전 요청을 기억하지 않습니다. 대화를 이어 가려면 앞의 질문과 답을 매번 다시 보내므로 요청 하나의 입력 토큰이 늘고, 보낸 입력 토큰의 합(입력 요금에 비례)은 질문 수보다 빨리 늘어납니다. 이 예에서 질문이 3번에서 6번으로 두 배가 되면 이 합은 2,460에서 8,160토큰으로 약 3.3배가 됩니다.</p>
   <p data-s="3" class="key">컨텍스트 윈도우는 요청 하나에 넣고 받을 수 있는 토큰의 상한입니다. 입력과 출력이 이 윈도우 하나를 나눠 씁니다. 넣은 문서, 이력, 시스템 프롬프트가 모두 이 윈도우를 함께 차지하므로, 대화가 길어지면 앞부분을 요약하거나 잘라 이력을 줄입니다.</p>
  </div>
@@ -402,7 +402,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, BG256은 가상 회사의 제품 이름, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
  <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF, reciprocal rank fusion 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
 </section>
@@ -449,7 +449,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p>답이 틀린 두 칸과, 정답 문서 없이 맞힌 칸이 고칠 대상입니다. 건수가 많은 칸부터, 한 번에 하나만 바꿔 다시 평가합니다.</p>
  </div>
  <div class="fig"><div class="quad"><div class="h"></div><div class="h">답이 맞음(정답성)</div><div class="h">답이 틀림</div>
-  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)는 따로 확인</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
+  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)까지 맞으면 통과</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
   <div class="h">검색 결과에<br>정답 문서 없음</div><div style="background:var(--amberw);border-color:var(--amber)">운 좋게 맞은 답<br><span class="cap">근거 없이 답했으므로(지시 위반) 검색과 프롬프트를 함께 고칩니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색<br><span class="cap">근거 없이 지어 답했다면 프롬프트도</span></div></div>
   </div>
  <aside class="notes">2분. "있었는데 틀림"은 주로 프롬프트를(옛 문서가 섞였다면 검색 쪽 메타데이터 필터를), "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 리랭킹, 질의 재작성 같은 검색 개선 방법은 교재 9장에 있습니다.</aside>
@@ -514,12 +514,12 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">6부 보안</p><h2>모델은 지시와 데이터를 확실히 구분하지 못합니다</h2></header>
  <div class="text">
   <p data-s="0">시스템 프롬프트, 사용자 질문, 검색해 온 문서는 출처가 다릅니다.</p>
-  <p data-s="1">하지만 모델은 모두 하나의 토큰 열로 받습니다. 그래서 입력에 섞인 글이 개발자의 지시를 밀어내고 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>
+  <p data-s="1">하지만 모델은 모두 토큰 한 줄로 받습니다. 그래서 입력에 섞인 글이 개발자의 지시를 밀어내고 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>
   <p data-s="2">지시를 거절하더라도, 문서에 든 틀린 값은 근거가 되어 답에 들어갈 수 있습니다.</p>
   <p data-s="3" class="key">프롬프트의 규칙은 확률을 낮출 뿐입니다. 반드시 막을 것은 모델 밖의 코드(출처 허용 목록, 검색 전 권한 필터, 최소 권한, 사람 승인)로 막고, 감사 로그로 확인합니다.</p>
  </div>
  <div class="fig" id="injFig"></div>
- <aside class="notes">3분. 첫 화면에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 토큰 열로 합칩니다. 이것이 인젝션이 생기는 이유입니다. 셋째 단계는 두 가지 피해, 넷째 단계는 다층 방어입니다. 권한 필터는 검색한 뒤가 아니라 검색 전에 적용해야 결과가 비지 않는다는 것도 짚습니다. 방어는 막아야 할 입력과 막으면 안 되는 입력을 함께 넣은 보안 평가셋으로, 막아야 할 것을 막은 비율(차단률)과 잘못 막은 비율(오탐률)을 확인합니다. 사용자가 아니라 검색해 온 문서 같은 데이터에 숨은 경우를 간접 인젝션이라고 합니다.</aside>
+ <aside class="notes">3분. 첫 화면에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 토큰 한 줄로 합칩니다. 이것이 인젝션이 생기는 이유입니다. 셋째 단계는 두 가지 피해, 넷째 단계는 다층 방어입니다. 권한 필터는 검색한 뒤가 아니라 검색 전에 적용해야 결과가 비지 않는다는 것도 짚습니다. 방어는 막아야 할 입력과 막으면 안 되는 입력을 함께 넣은 보안 평가셋으로, 막아야 할 것을 막은 비율(차단률)과 잘못 막은 비율(오탐률)을 확인합니다. 사용자가 아니라 검색해 온 문서 같은 데이터에 숨은 경우를 간접 인젝션이라고 합니다.</aside>
 </section>
 
 <!-- 16 정리 -->
@@ -1000,7 +1000,7 @@ function updateCands(el, items) {
   scenes.quant = {steps: 2, render(n) {
     const f = $('#quantFig');
     if (n === 0) {
-      f.innerHTML = '<div class="ctrls" id="memBtns">' + sizes.map(([s], i) => `<button class="btn" data-i="${i}">${s}</button>`).join('') + '<span class="cap">점선: GPU 한 장의 메모리(24GB, 80GB)</span></div><div id="memBars"></div><p class="cap">실행 막대는 파라미터만, 전체 파인튜닝 막대는 학습에 필요한 값까지, QLoRA 막대는 4비트 파라미터에 블록별 간격(다음 그림에서 설명)과 LoRA를 더해 계산했습니다(1GB = 10억 바이트). 실행할 때는 이 밖에 계산의 중간 결과를 담을 메모리가 더 듭니다.</p>';
+      f.innerHTML = '<div class="ctrls" id="memBtns">' + sizes.map(([s], i) => `<button class="btn" data-i="${i}">${s}</button>`).join('') + '<span class="cap">점선: GPU 한 장의 메모리(24GB, 80GB)</span></div><div id="memBars"></div><p class="cap">실행 막대는 파라미터만, 전체 파인튜닝 막대는 학습에 필요한 값까지, QLoRA 막대는 4비트 파라미터에 블록별 간격(다음 그림에서 설명)과 LoRA를 더해 계산했습니다(1GB = 10억 바이트). 실행하거나 학습할 때는 이 밖에 계산의 중간 결과를 담을 메모리가 더 들어, 실제 GPU 메모리는 막대보다 큽니다.</p>';
       f.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { size = +b.dataset.i; mem(); });
       mem();
     } else {
