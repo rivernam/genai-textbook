@@ -17,7 +17,7 @@
 :root[data-theme=dark]{--bg:#10191c;--sheet:#17242a;--ink:#dde7e9;--soft:#94a8ae;--line:#2c3f46;--teal:#6fc7d2;--wash:#1b3238;--amber:#e6b656;--amberw:#322a16;--red:#f0877c;--redw:#3a1d1a;--green:#7fcf8f;--greenw:#18301d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:clamp(16px,1.3vw,24px)/1.55 var(--font);overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:clamp(16px,1.3vw,24px)/1.55 var(--font);overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
 button,input{font:inherit;color:inherit}
 .deck{position:relative;height:100%}
 .slide{position:absolute;inset:0 0 56px 0;display:none;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);gap:8px clamp(24px,3vw,48px);padding:clamp(18px,2.6vw,40px) max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));overflow:auto}
@@ -334,7 +334,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0"><b>사전 학습</b>: 모델 속 수십억~수천억 개의 숫자(파라미터)를 고쳐, 수조 토큰의 글에서 실제로 다음에 나온 토큰의 확률을 높입니다.</p>
   <p data-s="1"><b>모범 답 학습(SFT)</b>: 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
-  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 같은 질문의 두 답 가운데 사람이 나은 쪽을 고른 데이터를 모읍니다. 이 데이터로 답에 점수를 매기는 보상 모델을 따로 만들고, 그 점수가 높은 답이 더 잘 나오도록 모델을 고칩니다. 이렇게 보상을 받아 고치는 학습을 강화 학습이라고 합니다.</p>
+  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 사람이 두 답 중 나은 쪽을 고른 데이터로, 답에 점수를 매기는 보상 모델을 만듭니다. 그 점수가 높아지도록 모델을 고치는 이 방식을 강화 학습이라고 합니다.</p>
   <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 강화 학습으로 다듬습니다. 그래서 학습한 뒤에는 다른 질문에도 답 전에 풀이 과정을 먼저 씁니다.</p>
  </div>
  <div class="fig" style="justify-content:center">
@@ -353,7 +353,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="2">학습한 글이 끝나는 날(지식 기준일) 뒤의 일도 모릅니다.</p>
   <p data-s="2" class="key">그래서 필요한 문서를 찾아 입력에 넣어 줍니다. 3부의 RAG입니다.</p>
  </div>
- <div class="fig"><div class="panel mono" id="halLine" style="font-size:.95em"></div><div class="cands" id="halC"></div><div id="halMore"></div><p class="cap">후보는 토큰 몇 개를 묶어 한 칸에 적었습니다. 확률은 설명용 값입니다.</p></div>
+ <div class="fig"><p class="cap" style="margin:0">질문: 우리 회사의 뒷면 칩핑 허용 기준은 얼마인가요? 아래는 모델이 이어 쓰는 답입니다.</p><div class="panel mono" id="halLine" style="font-size:.95em"></div><div class="cands" id="halC"></div><div id="halMore"></div><p class="cap">후보는 토큰 몇 개를 묶어 한 칸에 적었습니다. 확률은 설명용 값입니다.</p></div>
  <aside class="notes">3분. 모델은 이 회사의 문서를 학습하지 않았지만 50μm 같은 그럴듯한 숫자의 확률이 높습니다(설명용 값). 가상 회사 문서의 실제 기준은 40μm입니다. 마지막 그림은 모델이 모르는 기간이 출시 뒤에도 계속 길어진다는 뜻입니다.</aside>
 </section>
 
@@ -402,9 +402,9 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
- <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
+ <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF, reciprocal rank fusion 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
 </section>
 
 <!-- 9 RAG -->
@@ -450,8 +450,8 @@ input[type=range]{accent-color:var(--teal);width:200px}
  </div>
  <div class="fig"><div class="quad"><div class="h"></div><div class="h">답이 맞음(정답성)</div><div class="h">답이 틀림</div>
   <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)는 따로 확인</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
-  <div class="h">검색 결과에<br>정답 문서 없음</div><div style="background:var(--amberw);border-color:var(--amber)">운 좋게 맞은 답<br><span class="cap">근거 없이 답했으므로(지시 위반) 검색과 프롬프트를 함께 고칩니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색<br><span class="cap">"찾지 못했습니다"라고 답하지 않았다면 프롬프트도</span></div></div>
-  <p class="cap">옛 문서가 함께 검색되어 답이 틀렸다면, 오른쪽 위 칸(정답 문서 있음, 답 틀림)이라도 검색 쪽(메타데이터로 폐기 문서 빼기)을 고칩니다.</p></div>
+  <div class="h">검색 결과에<br>정답 문서 없음</div><div style="background:var(--amberw);border-color:var(--amber)">운 좋게 맞은 답<br><span class="cap">근거 없이 답했으므로(지시 위반) 검색과 프롬프트를 함께 고칩니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색<br><span class="cap">근거 없이 지어 답했다면 프롬프트도</span></div></div>
+  </div>
  <aside class="notes">2분. "있었는데 틀림"은 주로 프롬프트를(옛 문서가 섞였다면 검색 쪽 메타데이터 필터를), "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 리랭킹, 질의 재작성 같은 검색 개선 방법은 교재 9장에 있습니다.</aside>
 </section>
 
@@ -475,7 +475,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">프롬프트와 RAG는 요청마다 보내는 입력을 바꾸고, 파인튜닝은 모델의 파라미터를 바꿉니다.</p>
   <p data-s="0" class="key">모델이 모르는 사실이 필요하면 RAG, 프롬프트에 적고 구조화 출력을 써도 말투나 판단 기준을 지키지 않으면 파인튜닝을 검토합니다.</p>
   <p data-s="0">파인튜닝은 답하는 형식과 기준을 바꾸지만, 모델이 사실을 확인하게 만들지는 않습니다. 평가셋 정확도, 망각(전에 잘하던 일을 못하게 되는 것), 환각을 함께 점검합니다.</p>
-  <p data-s="1">모델의 파라미터는 큰 숫자표(행렬) 수백 장에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 숫자표 W는 그대로 두고, 옆에 붙인 얇은 숫자표 두 장(B, A)만 학습합니다. 두 표의 두께(rank r)가 얇을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습 메모리의 대부분은 학습하는 숫자마다 따로 두는 값(기울기, 옵티마이저 상태)이라 크게 줄어듭니다. 다만 원래 W는 그대로 메모리에 올려야 합니다(다음 화면).</p>
+  <p data-s="1">모델의 파라미터는 큰 숫자표(행렬) 수백 장에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 숫자표 W는 그대로 두고, 옆에 붙인 얇은 숫자표 두 장(B, A)만 학습합니다. 두 표의 두께(rank r)가 얇을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습 메모리의 대부분은 학습하는 숫자마다 따로 두는 값(고칠 방향인 기울기와, 보폭을 정하려고 기억해 두는 옵티마이저 상태)이라 크게 줄어듭니다. 다만 원래 W는 그대로 메모리에 올려야 합니다(다음 화면).</p>
  </div>
  <div class="fig" id="loraFig"></div>
  <aside class="notes">3분. 첫 화면은 선택 기준입니다. 회사 기준값처럼 바뀌는 사실을 학습으로 넣으려 하지 말고 RAG로 넣는다는 점을 강조합니다. 다음 단계에서 r 슬라이더를 움직여, 가로세로 4096인 행렬 하나에서 r=8이면 0.39%만 학습한다는 것을 보입니다. 학습 메모리가 줄어드는 까닭은 학습하는 숫자마다 기울기(값을 어느 쪽으로 얼마나 고칠지 계산한 값)와 옵티마이저 상태(지난 기울기를 기억해 보폭을 정하는 값)를 따로 두기 때문입니다. 교재 예제 11-2의 설정에서는 모델 전체의 0.11%였습니다.</aside>
@@ -486,7 +486,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">4부 모델 바꾸기: 경량화</p><h2>양자화는 숫자 하나의 크기를 줄여 메모리를 아낍니다</h2></header>
  <div class="text">
   <p data-s="0">7B 모델은 파라미터가 70억 개입니다. 파라미터 하나를 2바이트로 저장하면 14GB가 듭니다. 모든 파라미터를 고치는 전체 파인튜닝은 학습에 필요한 값까지 더해 그 몇 배가 듭니다(첫 단계 그림의 빨간 막대).</p>
-  <p data-s="1">양자화는 파라미터를 몇 개의 단계(4비트면 16단계. 그림은 -7~+7을 씁니다)로 반올림해 저장합니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
+  <p data-s="1">양자화는 파라미터를 몇 개의 단계로 반올림해 저장합니다. 4비트는 16단계를 담을 수 있고, 그림은 0을 가운데 둔 -7~+7(15단계)을 씁니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
   <p data-s="2">값을 블록(연속한 값 수십 개씩 묶은 것)으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트 모델을 고정하고 LoRA만 학습합니다. 7B 모델이면 4비트 파라미터 3.5GB에 블록별 간격과 LoRA를 더해 약 4GB입니다.</p>
  </div>
  <div class="fig" id="quantFig"></div>
@@ -506,7 +506,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div style="position:relative;min-height:240px;flex:1"><svg id="agSvg" viewBox="0 0 820 360" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="panel ag" id="agLog"></div>
  </div>
- <aside class="notes">4분. → 키로 한 단계씩: 모델이 search_docs를 요청 → 코드가 네 가지 검사를 하고 실행 → 결과를 붙여 다시 요청 → read_doc → 답과 출처. 왼쪽 막대는 요청 하나의 입력 토큰(예시 수치)이 커지는 모습입니다. 마지막 단계는 다른 요청("매뉴얼을 고쳐 줘")의 예로, 모델이 문서를 고치는 도구를 요청하는 장면이고, 사람 승인에서 막혀 오류 결과가 모델에 돌아갑니다. MCP는 이 도구 목록을 누가 알려 주고 누가 실행하는지만 표준으로 정한 것이라고 한 줄 덧붙입니다.</aside>
+ <aside class="notes">4분. → 키로 한 단계씩: 모델이 search_docs를 요청 → 코드가 네 가지 검사를 하고 실행 → 결과를 붙여 다시 요청 → read_doc → 답과 출처. 왼쪽 막대는 요청 하나의 입력 토큰(예시 수치)이 커지는 모습입니다. 마지막 단계는 다른 요청("매뉴얼을 고쳐 줘")의 예로, 모델이 문서를 고치는 도구를 요청하는 장면이고, 사람 승인에서 막혀 오류 결과가 모델에 돌아갑니다. MCP(model context protocol)는 이 도구 목록을 누가 알려 주고 누가 실행하는지만 표준으로 정한 것이라고 한 줄 덧붙입니다.</aside>
 </section>
 
 <!-- 15 프롬프트 인젝션 -->
@@ -933,7 +933,7 @@ function updateCands(el, items) {
         <p class="cap">QX48은 제품, 와이어 스윕은 몰딩 때 와이어가 밀려 휘는 불량입니다. 검색 결과와 답은 설명용 예시입니다.</p>`;
       return;
     }
-    if (n <= 5) { f.innerHTML = srcRow(n) + `<div class="panel">${page(n)}</div><p class="cap">원본 ${n}/5. 원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 줄 끝의 [ ]는 근거가 된 원본 문서 번호입니다(NOTI는 공지, MTG는 회의록). 문장은 줄여 썼습니다.</p>`; return; }
+    if (n <= 5) { f.innerHTML = srcRow(n) + `<div class="panel">${page(n)}</div><p class="cap">원본 ${n}/5. 원본이 들어올 때마다 LLM이 페이지를 고칩니다(노란 줄). 줄 끝의 [ ]는 근거가 된 원본 문서 번호입니다(QIR은 품질 보고서, NOTI는 공지, MTG는 회의록). 문장은 줄여 썼습니다.</p>`; return; }
     f.innerHTML = `<div class="panel"><b>질문</b> ${esc(Q)}</div>
       <div class="panel fadein"><b>QX48 와이어 스윕</b> 페이지 하나를 읽고 답합니다.</div>
       <div class="bub a fadein" style="animation-delay:.5s">2025년 6월 불량률 4.2%의 원인이 트랜스퍼 시간 10초여서 12초로 늘렸습니다. 2026년 9월 컴파운드를 바꾼 뒤 재발했고, 14초 평가에서 불량률 0.4%로 줄어 11월 23일부터 14초로 바꾸기로 했습니다. 작업 표준은 아직 12초이므로 확인이 필요합니다. [출처 5건]</div>
@@ -978,7 +978,7 @@ function updateCands(el, items) {
 /* 13 메모리, 양자화 */
 {
   const sizes = [['0.5B', 0.5e9], ['7B', 7e9], ['70B', 70e9]];
-  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(파라미터, 기울기, 옵티마이저 상태 합 약 16바이트)', 16], ['QLoRA 학습(파라미터 몫)', 4 / 7]];
+  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(파라미터, 기울기, 옵티마이저 상태 합 약 16바이트)', 16], ['QLoRA 학습(4비트 모델 + LoRA, 3단계에서 설명)', 4 / 7]];
   let size = 1;
   function mem() {
     const P = sizes[size][1], vals = rows.map(([, b]) => P * b / 1e9), max = Math.max(...vals, 80);
@@ -993,6 +993,7 @@ function updateCands(el, items) {
     let s = `<text x="${x0}" y="${y - 50}" font-size="15" fill="var(--ink)" font-weight="700">${label}</text>`;
     for (let k = -7; k <= 7; k++) s += `<line x1="${X(k * step)}" x2="${X(k * step)}" y1="${y - 14}" y2="${y + 14}" stroke="var(--line)"/>`;
     s += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--soft)"/>`;
+    [[-m, '-' + m, 'start'], [0, '0', 'middle'], [m, '+' + m, 'end']].forEach(([t, l, a]) => { s += `<text x="${X(t)}" y="${y + 32}" text-anchor="${a}" font-size="14" fill="var(--soft)">${l}</text>`; });
     v.forEach((t, i) => { s += `<circle cx="${X(t)}" cy="${y - 6}" r="5" fill="none" stroke="var(--ink)"/><circle cx="${X(q[i])}" cy="${y + 6}" r="5" fill="${Math.abs(t) > 1 ? 'var(--red)' : 'var(--teal)'}" class="fadein" style="animation-delay:${i * .06}s"/>`; });
     return s;
   }
@@ -1044,7 +1045,7 @@ function updateCands(el, items) {
     s += `<text x="70" y="40" text-anchor="middle" font-size="14" fill="var(--soft)">요청 하나의</text><text x="70" y="58" text-anchor="middle" font-size="14" fill="var(--soft)">입력 토큰</text><rect x="45" y="70" width="50" height="260" fill="var(--sheet)" stroke="var(--line)"/><rect x="45" y="${330 - bh}" width="50" height="${bh}" fill="var(--teal)" opacity=".7" style="transition:all .6s"/><text x="70" y="${322 - bh}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${st.tok.toLocaleString()}</text>`;
     if (n === 6) s += '<text x="70" y="352" text-anchor="middle" font-size="14" font-weight="700" fill="var(--red)">새 요청</text>';
     $('#agSvg').innerHTML = s;
-    $('#agLog').innerHTML = steps.slice(n === 6 ? 6 : Math.max(0, n - 2), n + 1).flatMap(x => x.ev).map(([k, t], i, a) => `<div class="ev ${k} ${i >= a.length - steps[n].ev.length ? 'fadein' : ''}" style="${i < a.length - steps[n].ev.length ? 'opacity:.5' : ''}">${esc(t)}</div>`).join('') + '<p class="cap" style="margin:4px 0 0">토큰 수는 예시입니다.</p>';
+    $('#agLog').innerHTML = steps.slice(n === 6 ? 6 : Math.max(0, n - 2), n + 1).flatMap(x => x.ev).map(([k, t], i, a) => `<div class="ev ${k} ${i >= a.length - steps[n].ev.length ? 'fadein' : ''}" style="${i < a.length - steps[n].ev.length ? 'opacity:.5' : ''}">${esc(t)}</div>`).join('') + '<p class="cap" style="margin:4px 0 0">토큰 수는 예시이고, 시스템 프롬프트와 도구 설명은 뺀 값입니다.</p>';
   }};
 }
 

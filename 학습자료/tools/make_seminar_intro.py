@@ -323,7 +323,7 @@ for a, b in [
     (">컨텍스트 윈도우 상한(예시, 실제는 수만~수십만 토큰)</text>", ">한 번에 넣을 수 있는 양(예시)</text>"),
     ("이전 대화(다시 보냄)</text>", "이전 대화와 이번 질문</text>"),
     # 에이전트: 로그 칸 높이를 고정하고 막대를 설명한다
-    ("'<p class=\"cap\" style=\"margin:4px 0 0\">토큰 수는 예시입니다.</p>'", "''"),
+    ("'<p class=\"cap\" style=\"margin:4px 0 0\">토큰 수는 예시이고, 시스템 프롬프트와 도구 설명은 뺀 값입니다.</p>'", "''"),
     # 임베딩: 학습 전 단계를 빼고 질문 하나만 보인다
     ("scenes.embed = {steps: 3, render(n) { q = n >= 2 ? n - 2 : -1; draw(n >= 1); }};", "scenes.embed = {steps: 1, render(n) { q = n >= 1 ? 0 : -1; draw(true); }};"),
     ("trained ? QS.map((Q, i) =>", "trained ? QS.slice(0, 1).map((Q, i) =>"),

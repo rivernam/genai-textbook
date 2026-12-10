@@ -17,7 +17,7 @@
 :root[data-theme=dark]{--bg:#10191c;--sheet:#17242a;--ink:#dde7e9;--soft:#94a8ae;--line:#2c3f46;--teal:#6fc7d2;--wash:#1b3238;--amber:#e6b656;--amberw:#322a16;--red:#f0877c;--redw:#3a1d1a;--green:#7fcf8f;--greenw:#18301d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:clamp(16px,1.3vw,24px)/1.55 var(--font);overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:clamp(16px,1.3vw,24px)/1.55 var(--font);overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
 button,input{font:inherit;color:inherit}
 .deck{position:relative;height:100%}
 .slide{position:absolute;inset:0 0 56px 0;display:none;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);gap:8px clamp(24px,3vw,48px);padding:clamp(18px,2.6vw,40px) max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px));overflow:auto}
