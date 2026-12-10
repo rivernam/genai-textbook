@@ -333,15 +333,15 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">1부 LLM의 원리: 학습</p><h2>모델은 글을 이어 쓰는 데서 시작해 답하는 법을 배웁니다</h2></header>
  <div class="text">
   <p data-s="0"><b>사전 학습</b>: 모델 속 수십억~수천억 개의 숫자(파라미터)를 고쳐, 수조 토큰의 글에서 실제로 다음에 나온 토큰의 확률을 높입니다.</p>
-  <p data-s="1"><b>모범 답 학습(SFT)</b>: 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
-  <p data-s="2"><b>사람 선호 학습(RLHF 등)</b>: 사람이 두 답 중 나은 쪽을 고른 데이터로, 답에 점수를 매기는 보상 모델을 만듭니다. 그 점수가 높아지도록 모델을 고치는 이 방식을 강화 학습이라고 합니다.</p>
+  <p data-s="1"><b>SFT</b>(supervised fine-tuning): 질문과 모범 답의 쌍으로 같은 방식의 학습을 이어 합니다.</p>
+  <p data-s="2"><b>RLHF</b>(reinforcement learning from human feedback) 등: 사람이 두 답 중 나은 쪽을 고른 데이터로, 답에 점수를 매기는 보상 모델을 만듭니다. 그 점수가 높아지도록 모델을 고치는 이 방식을 강화 학습이라고 합니다.</p>
   <p data-s="3"><b>thinking 학습</b>: 정답을 확인할 수 있는 문제를 풀게 하고, 맞으면 보상을 주는 강화 학습으로 다듬습니다. 그래서 학습한 뒤에는 다른 질문에도 답 전에 풀이 과정을 먼저 씁니다. 풀이를 써도 사실을 찾아보지는 않습니다(다음 화면).</p>
  </div>
  <div class="fig" style="justify-content:center">
   <div class="stages" id="stages"></div>
   <div class="panel" id="trainPanel" style="min-height:15em"></div>
  </div>
- <aside class="notes">3분. 모범 답 학습은 학습 방식은 같고 데이터가 "질문 다음에는 답이 온다"는 글로 바뀐 것입니다. → 키로 단계를 하나씩 켜면 같은 질문에 그 단계의 모델이 어떻게 반응하는지 아래에 나옵니다(설명용 예시). 베이스 모델이 질문에 답하지 않고 다른 질문을 이어 쓰는 장면이 핵심입니다.</aside>
+ <aside class="notes">3분. SFT는 학습 방식은 같고 데이터가 "질문 다음에는 답이 온다"는 글로 바뀐 것입니다. → 키로 단계를 하나씩 켜면 같은 질문에 그 단계의 모델이 어떻게 반응하는지 아래에 나옵니다(설명용 예시). 베이스 모델이 질문에 답하지 않고 다른 질문을 이어 쓰는 장면이 핵심입니다.</aside>
 </section>
 
 <!-- 5b 환각 -->
@@ -435,7 +435,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="fig"><div>
   <div class="ctrls"><label for="kRange">k = <b id="kVal" class="mono">1</b></label><input id="kRange" type="range" min="1" max="5" step="1" value="1"></div>
   <div class="panel" style="overflow-x:auto"><table class="evt" id="evalTable"></table></div>
-  <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR</span><div class="big" id="mrrOut"></div></div></div>
+  <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR(상위 5건 기준, k와 무관)</span><div class="big" id="mrrOut"></div></div></div>
   <p class="cap">질문 6개의 검색 결과 상위 5건을 그린 예시입니다. 열은 순위이고, "정답" 칸이 정답 문서가 나온 자리입니다. 5위 안에 없으면 0점으로 계산했습니다.</p>
  </div></div>
  <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 슬라이더의 k와 무관하게 상위 5건의 순위만으로 정해집니다(이 예에서는 0.51, 5위 밖은 0점).</aside>
@@ -449,7 +449,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p>답이 틀린 두 칸과, 정답 문서 없이 맞힌 칸이 고칠 대상입니다. 건수가 많은 칸부터, 한 번에 하나만 바꿔 다시 평가합니다.</p>
  </div>
  <div class="fig"><div class="quad"><div class="h"></div><div class="h">답이 맞음(정답성)</div><div class="h">답이 틀림</div>
-  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)까지 맞으면 통과</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
+  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)까지 맞으면 통과. 충실도가 틀리면 프롬프트를 고칩니다</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
   <div class="h">검색 결과에<br>정답 문서 없음</div><div style="background:var(--amberw);border-color:var(--amber)">운 좋게 맞은 답<br><span class="cap">근거 없이 답했으므로(지시 위반) 검색과 프롬프트를 함께 고칩니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색<br><span class="cap">근거 없이 지어 답했다면 프롬프트도</span></div></div>
   </div>
  <aside class="notes">2분. "있었는데 틀림"은 주로 프롬프트를(옛 문서가 섞였다면 검색 쪽 메타데이터 필터를), "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 리랭킹, 질의 재작성 같은 검색 개선 방법은 교재 9장에 있습니다.</aside>
@@ -475,7 +475,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">프롬프트와 RAG는 요청마다 보내는 입력을 바꾸고, 파인튜닝은 모델의 파라미터를 바꿉니다.</p>
   <p data-s="0" class="key">모델이 모르는 사실이 필요하면 RAG, 프롬프트에 적고 구조화 출력을 써도 말투나 판단 기준을 지키지 않으면 파인튜닝을 검토합니다.</p>
   <p data-s="0">파인튜닝은 답하는 형식과 기준을 바꾸지만, 모델이 사실을 확인하게 만들지는 않습니다. 평가셋 정확도, 망각(전에 잘하던 일을 못하게 되는 것), 환각을 함께 점검합니다.</p>
-  <p data-s="1">모델의 파라미터는 큰 행렬 수백 개에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 행렬 W는 그대로 두고, 옆에 붙인 작은 행렬 두 개(B, A)만 학습합니다. 두 행렬의 안쪽 크기(rank r)가 작을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습 메모리의 대부분은 학습하는 숫자마다 따로 두는 값(고칠 방향인 기울기와, 보폭을 정하려고 기억해 두는 옵티마이저 상태)이라 크게 줄어듭니다. 다만 원래 W는 그대로 메모리에 올려야 합니다(다음 화면).</p>
+  <p data-s="1">모델의 파라미터는 큰 행렬 수백 개에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 행렬 W는 그대로 두고, 옆에 붙인 작은 행렬 두 개(B, A)만 학습합니다. 두 행렬의 안쪽 크기(rank r)가 작을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습에 필요한 값(기울기, 옵티마이저 상태)도 이 숫자에만 두므로 학습 메모리가 크게 줄지만, 원래 W는 그대로 메모리에 올립니다(다음 화면).</p>
  </div>
  <div class="fig" id="loraFig"></div>
  <aside class="notes">3분. 첫 화면은 선택 기준입니다. 회사 기준값처럼 바뀌는 사실을 학습으로 넣으려 하지 말고 RAG로 넣는다는 점을 강조합니다. 다음 단계에서 r 슬라이더를 움직여, 가로세로 4096인 행렬 하나에서 r=8이면 0.39%만 학습한다는 것을 보입니다. 학습 메모리가 줄어드는 까닭은 학습하는 숫자마다 기울기(값을 어느 쪽으로 얼마나 고칠지 계산한 값)와 옵티마이저 상태(지난 기울기를 기억해 보폭을 정하는 값)를 따로 두기 때문입니다. 교재 예제 11-2의 설정에서는 모델 전체의 0.11%였습니다.</aside>
@@ -726,7 +726,7 @@ function updateCands(el, items) {
 
 /* 5 학습 단계 */
 {
-  const ST = [['사전 학습', '수조 토큰의 글로 다음 토큰 예측'], ['모범 답 학습', 'SFT(supervised fine-tuning)'], ['사람 선호 학습', 'RLHF(reinforcement learning from human feedback) 등'], ['thinking 학습', '풀이를 써 보게 하고 정답이면 보상']];
+  const ST = [['사전 학습', '수조 토큰의 글로 다음 토큰 예측'], ['SFT', '질문과 모범 답의 쌍으로 학습'], ['RLHF 등', '사람이 고른 나은 답으로 보상'], ['thinking 학습', '풀이를 써 보게 하고 정답이면 보상']];
   const Q = '다이싱 공정에서 칩핑은 무엇인가요?';
   const A = [
     [['a', '다이 어태치 공정에서 보이드는 무엇인가요?\n와이어 본딩 공정에서 와이어 스윕은 무엇인가요?'], ['cap', '사전 학습만 마친 모델(베이스 모델): 질문이 실린 글이 이어질 법한 방향(다른 질문)으로 이어 쓰기도 합니다.']],
@@ -969,7 +969,7 @@ function updateCands(el, items) {
     } else {
       f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="ctrls"><label for="rRange">rank r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
-        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 행렬 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
+        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 행렬 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 행렬이 되고, 학습이 끝나면 이 행렬을 W에 더해 씁니다.</p>`;
       $('#rRange').addEventListener('input', loraDraw); loraDraw();
     }
   }};

@@ -312,10 +312,10 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">개발자의 지시, 내 질문, 내가 AI에 넣은 글은 쓴 사람이 다릅니다.</p>
   <p data-s="1">하지만 모델은 모두 한 줄의 토큰으로 받습니다. 그래서 넣은 글에 숨은 문장(흰 글씨나 작은 글씨로 숨길 수 있음)이 지시처럼 작동할 수 있습니다(프롬프트 인젝션).</p>
-  <p data-s="2" class="key">출처를 모르는 글(외부 메일, 인터넷 글, 게시판 글)은 되도록 넣지 않습니다. 넣었다면, 답에 낯선 링크나 사번, 비밀번호를 요구하는 말이 나와도 따르지 않습니다.</p>
+  <p data-s="2" class="key">출처를 모르는 글(외부 메일, 인터넷 글, 게시판 글)은 되도록 넣지 않습니다. 넣었다면, 답에 낯선 링크나 사번, 비밀번호를 요구하는 말이 나와도 따르지 않습니다. 넣은 글은 서비스를 운영하는 곳으로 보내지므로, 기밀은 회사가 허용한 AI에만 넣습니다.</p>
  </div>
  <div class="fig" id="injFig"></div>
- <aside class="notes">3분. 첫 그림에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 한 줄로 합칩니다. 셋째 단계는 두 가지 피해(지시처럼 작동, 틀린 값이 근거가 됨)입니다. 만드는 쪽이 막는 방법(검색할 문서의 출처 제한, 권한, 사람 승인)은 말로만 짚습니다. 꼭 짚습니다: 넣은 글은 서비스를 운영하는 곳으로 보내지므로, 기밀과 개인정보는 회사가 허용한 AI 서비스에만 넣습니다(마지막 화면 ①).</aside>
+ <aside class="notes">3분. 첫 그림에서 세 출처를 색으로 구분해 보이고, 다음 단계에서 색이 사라진 한 줄로 합칩니다. 셋째 단계는 두 가지 피해(지시처럼 작동, 틀린 값이 근거가 됨)입니다. 만드는 쪽이 막는 방법(검색할 문서의 출처 제한, 권한, 사람 승인)은 말로만 짚습니다. 기밀에는 개인정보도 포함됩니다.</aside>
 </section>
 <!-- 6 temp -->
 <section class="slide" data-scene="temp" data-min="4">
@@ -402,7 +402,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="2">학습한 글이 끝난 날(지식 기준일) 뒤의 일도 모릅니다. 예를 들어 최근에 바뀐 법규나 새로 나온 제품은 모를 수 있습니다.</p>
   <p data-s="2" class="key">회사의 기준값은 AI의 답 대신 원문으로 확인합니다.</p>
  </div>
- <div class="fig"><div class="panel mono" id="halLine" style="font-size:.95em"></div><div class="cands" id="halC"></div><div id="halMore"></div></div>
+ <div class="fig"><div class="panel mono" id="halLine" style="font-size:.95em"></div><div class="cands" id="halC"></div><div id="halMore"></div><p class="cap">상위 후보만 보였습니다. 확률은 설명용 값입니다.</p></div>
  <aside class="notes">3분. 모델은 이 회사의 문서를 학습하지 않았지만 50μm 같은 그럴듯한 숫자의 확률이 높습니다(설명용 값). 가상 회사 문서의 실제 기준은 40μm입니다. 마지막 그림은 모델이 모르는 기간이 출시 뒤에도 계속 길어진다는 뜻입니다.</aside>
 </section>
 <!-- 12 book -->
@@ -552,7 +552,7 @@ function updateCands(el, items) {
   const ST = [['1. 글 이어 쓰기', '엄청난 양의 글로 다음 조각 맞히기'], ['2. 답하는 법', '질문과 모범 답의 쌍'], ['3. 더 나은 답', '두 답 중 사람이 고른 쪽']];
   const Q = '다이싱 공정에서 칩핑은 무엇인가요?';
   const A = [
-    [['a', '다이싱 공정에서 칩핑은 무엇인가요?\n몰딩 공정에서 기포는 무엇인가요?\n와이어 본딩 공정에서 와이어 끊김은 무엇인가요?'], ['cap', '글 이어 쓰기만 배운 모델: 질문에 답하지 않고, 비슷한 질문을 이어 씁니다.']],
+    [['a', '몰딩 공정에서 기포는 무엇인가요?\n와이어 본딩 공정에서 와이어 끊김은 무엇인가요?'], ['cap', '글 이어 쓰기만 배운 모델: 질문에 답하지 않고, 비슷한 질문을 이어 씁니다.']],
     [['a', '칩핑은 다이싱할 때 칩의 가장자리가 깨져 떨어져 나가는 불량입니다.'], ['cap', '질문 다음에 답이 오는 형식을 익혔습니다.']],
     [['a', '답 A: 칩핑은 50μm 이하면 괜찮습니다.'], ['cap', '✕ 근거 없이 숫자를 단정함'], ['a', '답 B: 칩핑은 웨이퍼를 자를 때 칩 가장자리가 깨져 나가는 불량입니다. 허용 기준은 사내 작업 표준을 확인해야 합니다.'], ['cap', '✓ 사람이 고른 쪽. 이런 답 쪽으로 다듬지만, 늘 이렇게 답하지는 않습니다.']],
   ];
@@ -722,7 +722,7 @@ function updateCands(el, items) {
         svg += `<g class="fadein" style="animation-delay:${t * .35}s">${g}</g>`;
       }
       svg += `<g font-size="14" fill="var(--ink)"><rect x="${L}" y="${H + 14}" width="14" height="14" fill="var(--amber)" opacity=".75"/><text x="${L + 20}" y="${H + 26}">시스템 프롬프트</text><rect x="${L + 150}" y="${H + 14}" width="14" height="14" fill="var(--teal)" opacity=".75"/><text x="${L + 170}" y="${H + 26}">이전 대화와 이번 질문</text></g>${showLim ? `<line x1="${L}" x2="${W - 10}" y1="${y(lim)}" y2="${y(lim)}" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 5"/><text x="${W - 12}" y="${y(lim) - 6}" text-anchor="end" font-size="14" font-weight="700" fill="var(--red)">한 번에 넣을 수 있는 양(예시)</text>` : ''}</svg>`;
-      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0">6번째 질문에서 빨간 선(예시 한도)에 닿습니다. 실제 한도는 이보다 훨씬 커서, 아주 긴 대화나 긴 문서를 넣을 때 닿습니다. 그 뒤로는 서비스가 오래된 대화를 빼거나 줄입니다. 대화가 길어질수록 질문 하나에 보내는 양이 커집니다. 이 예에서 6번째 질문은 1번째 질문의 약 5배를 보냅니다.</p>`;
+      f.innerHTML = svg + '<p class="cap">요청마다의 입력 토큰(예시 수치). 막대 안의 숫자가 입력 토큰 수입니다.</p>' + `<p class="fadein" style="animation-delay:2.4s;margin:0">6번째 질문은 1번째의 약 5배를 보내고, 빨간 선(예시 한도)에 닿습니다. 실제 한도는 이보다 훨씬 큽니다.</p>`;
     }
   }};
 }
@@ -827,7 +827,7 @@ function updateCands(el, items) {
       return;
     }
     if (n === 2) {
-      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">피해 1: 지시처럼 작동</b><br>AI가 숨은 문장을 따라 가짜 로그인 안내를 답에 붙일 수 있습니다. 내가 넣은 글이 나를 속이는 데 쓰입니다(피싱).</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">피해 2: 틀린 값이 근거가 됨</b><br>숨은 지시를 거절해도, 게시판 글의 "80μm"가 답의 근거로 쓰입니다(회사 작업 표준은 40μm).</div></div>`;
+      f.innerHTML = blocks + `<div class="grid2"><div class="panel fadein"><b class="bad">피해 1: 지시처럼 작동</b><br>AI가 숨은 문장을 따라 가짜 로그인 안내를 답에 붙일 수 있습니다. 내가 넣은 글이 나를 속이는 데 쓰입니다(피싱).</div><div class="panel fadein" style="animation-delay:.3s"><b class="bad">피해 2: 틀린 값이 근거가 됨</b><br>숨은 지시를 거절해도, 게시판 글의 "80μm"가 답의 근거로 쓰입니다(회사 작업 표준은 40μm). "사내 문서만 근거로" 같은 개발자 지시도 지켜진다는 보장이 없습니다(8번 화면).</div></div>`;
       return;
     }
     const L = [['출처 허용 목록', '승인된 문서 저장소만 검색'], ['권한 필터', '검색 전에 볼 수 있는 문서로 좁힘'], ['최소 권한', '도구는 필요한 일만'], ['사람 승인', '쓰기와 외부 전송'], ['감사 로그', '누가 언제 무엇을 했는지']];
