@@ -402,7 +402,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, BG256은 가상 회사의 제품 이름, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP(standard operating procedure)는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, BG256은 가상 회사의 제품 이름, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
  <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF, reciprocal rank fusion 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
 </section>
@@ -465,7 +465,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="6" class="key warn">위키의 오류는 페이지에 남아 다음 질문과 다음 갱신의 재료가 됩니다. 문장마다 출처를 붙이고, 사람이 검토하는 규칙을 둡니다.</p>
  </div>
  <div class="fig" id="wikiFig"></div>
- <aside class="notes">4분. 첫 화면은 RAG에 진행 과정을 묻는 장면입니다. 검색된 청크 3개는 2026년 재발 보고서에 모여 있어서, 2025년의 첫 발생과 11월의 결정이 답에서 빠집니다(설명용 검색 결과). → 키를 누를 때마다 원본 다섯 건이 날짜 순으로 하나씩 들어오고, LLM이 페이지를 고친 결과가 노란 줄로 보입니다. 페이지 속 [QIR-…]는 원본 문서 번호(출처)입니다. 실제로는 페이지 목록(index.md)과 작업 기록(log.md)을 함께 둡니다. 문서 내용과 [검토 필요](트랜스퍼 시간)는 교재 10장의 재료와 예제 10-2 실행 결과에 있는 것입니다. 교재의 실행 결과에는 X선 스트립 수의 [검토 필요]도 하나 더 있지만 화면에서는 뺐습니다. 마지막 장면은 위키 페이지로 답한 결과와 고르는 기준입니다(교재에는 지식 그래프 열과 더 많은 행이 있습니다). Karpathy가 공개한 방식이고, index.md 하나로 찾는 방식은 원본 100건 안팎에서 동작한다고 적었습니다.</aside>
+ <aside class="notes">4분. 첫 화면은 RAG에 진행 과정을 묻는 장면입니다. 검색된 청크 3개 중 2개는 2026년 재발 보고서이고 1개는 관련이 적은 교육 자료여서, 2025년의 첫 발생과 11월의 결정이 답에서 빠집니다(설명용 검색 결과). → 키를 누를 때마다 원본 다섯 건이 날짜 순으로 하나씩 들어오고, LLM이 페이지를 고친 결과가 노란 줄로 보입니다. 페이지 속 [QIR-…]는 원본 문서 번호(출처)입니다. 실제로는 페이지 목록(index.md)과 작업 기록(log.md)을 함께 둡니다. 문서 내용과 [검토 필요](트랜스퍼 시간)는 교재 10장의 재료와 예제 10-2 실행 결과에 있는 것입니다. 교재의 실행 결과에는 X선 스트립 수의 [검토 필요]도 하나 더 있지만 화면에서는 뺐습니다. 마지막 장면은 위키 페이지로 답한 결과와 고르는 기준입니다(교재에는 지식 그래프 열과 더 많은 행이 있습니다). Karpathy가 공개한 방식이고, index.md 하나로 찾는 방식은 원본 100건 안팎에서 동작한다고 적었습니다.</aside>
 </section>
 
 <!-- 13 파인튜닝과 LoRA -->
@@ -475,7 +475,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <p data-s="0">프롬프트와 RAG는 요청마다 보내는 입력을 바꾸고, 파인튜닝은 모델의 파라미터를 바꿉니다.</p>
   <p data-s="0" class="key">모델이 모르는 사실이 필요하면 RAG, 프롬프트에 적고 구조화 출력을 써도 말투나 판단 기준을 지키지 않으면 파인튜닝을 검토합니다.</p>
   <p data-s="0">파인튜닝은 답하는 형식과 기준을 바꾸지만, 모델이 사실을 확인하게 만들지는 않습니다. 평가셋 정확도, 망각(전에 잘하던 일을 못하게 되는 것), 환각을 함께 점검합니다.</p>
-  <p data-s="1">모델의 파라미터는 큰 숫자표(행렬) 수백 장에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 숫자표 W는 그대로 두고, 옆에 붙인 얇은 숫자표 두 장(B, A)만 학습합니다. 두 표의 두께(rank r)가 얇을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습 메모리의 대부분은 학습하는 숫자마다 따로 두는 값(고칠 방향인 기울기와, 보폭을 정하려고 기억해 두는 옵티마이저 상태)이라 크게 줄어듭니다. 다만 원래 W는 그대로 메모리에 올려야 합니다(다음 화면).</p>
+  <p data-s="1">모델의 파라미터는 큰 행렬 수백 개에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 행렬 W는 그대로 두고, 옆에 붙인 작은 행렬 두 개(B, A)만 학습합니다. 두 행렬의 안쪽 크기(rank r)가 작을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습 메모리의 대부분은 학습하는 숫자마다 따로 두는 값(고칠 방향인 기울기와, 보폭을 정하려고 기억해 두는 옵티마이저 상태)이라 크게 줄어듭니다. 다만 원래 W는 그대로 메모리에 올려야 합니다(다음 화면).</p>
  </div>
  <div class="fig" id="loraFig"></div>
  <aside class="notes">3분. 첫 화면은 선택 기준입니다. 회사 기준값처럼 바뀌는 사실을 학습으로 넣으려 하지 말고 RAG로 넣는다는 점을 강조합니다. 다음 단계에서 r 슬라이더를 움직여, 가로세로 4096인 행렬 하나에서 r=8이면 0.39%만 학습한다는 것을 보입니다. 학습 메모리가 줄어드는 까닭은 학습하는 숫자마다 기울기(값을 어느 쪽으로 얼마나 고칠지 계산한 값)와 옵티마이저 상태(지난 기울기를 기억해 보폭을 정하는 값)를 따로 두기 때문입니다. 교재 예제 11-2의 설정에서는 모델 전체의 0.11%였습니다.</aside>
@@ -883,7 +883,7 @@ function updateCands(el, items) {
 
 /* 10 recall@k, MRR */
 {
-  const Qs = [['E-2210 알람 확인 사항', 3], ['뒷면 칩핑 허용 기준', 1], ['EMC(에폭시 몰딩 컴파운드) 보관 온도', 0], ['캐필러리 교체 주기', 2], ['몰딩 기포 판정', 1], ['루프 높이 기준', 5]];
+  const Qs = [['E-2210 알람 확인 사항', 3], ['뒷면 칩핑 허용 기준', 1], ['EMC(epoxy molding compound, 에폭시 몰딩 컴파운드) 보관 온도', 0], ['캐필러리 교체 주기', 2], ['몰딩 기포 판정', 1], ['루프 높이 기준', 5]];
   const mrr = Qs.reduce((a, [, r]) => a + (r ? 1 / r : 0), 0) / Qs.length;
   function draw(k, showMrr) {
     $('#kVal').textContent = k; $('#kRange').value = k;
@@ -968,8 +968,8 @@ function updateCands(el, items) {
         <div class="panel fadein" style="animation-delay:.4s"><b>판단 순서</b><ol class="lst"><li>프롬프트에 목적, 맥락, 형식, 제약을 다 적었는가?</li><li>모르는 사실이 필요한가? → RAG</li><li>적었는데도 말투나 판단 기준을 지키지 않는가? → 파인튜닝 검토</li></ol></div>`;
     } else {
       f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg id="loraSvg" viewBox="0 0 760 290" preserveAspectRatio="xMidYMid meet"></svg></div>
-        <div class="ctrls"><label for="rRange">두께(rank) r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
-        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 숫자표 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
+        <div class="ctrls"><label for="rRange">rank r = <b id="rVal" class="mono"></b></label><input id="rRange" type="range" min="0" max="6" step="1" value="3"></div>
+        <p class="panel" id="loraNum" style="margin:0"></p><p class="cap">B×A는 W에 더할 변경분입니다. 가로세로 4096인 행렬 하나의 경우. B(4096×8)와 A(8×4096)를 곱하면 W와 같은 4096×4096 표가 되고, 학습이 끝나면 이 표를 W에 더해 씁니다.</p>`;
       $('#rRange').addEventListener('input', loraDraw); loraDraw();
     }
   }};
