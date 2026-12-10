@@ -348,7 +348,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
 <section class="slide" data-scene="hal" data-min="3">
  <header><p class="part">1부 LLM의 원리: 환각</p><h2>그럴듯한 것과 사실인 것은 다릅니다</h2></header>
  <div class="text">
-  <p data-s="0">학습으로 정확성을 다듬어도, 답을 생성할 때 사실을 찾아 확인하는 단계는 없습니다. 모델은 그럴듯한 다음 토큰을 고를 뿐입니다. 앞 화면처럼 "확인이 필요하다"는 답의 확률을 높여도, 그림의 질문에서는 5%뿐이고 그럴듯한 숫자가 34%로 더 높습니다.</p>
+  <p data-s="0">학습으로 정확성을 다듬어도, 답을 생성할 때 사실을 찾아 확인하는 단계는 없습니다. 모델은 그럴듯한 다음 토큰을 고를 뿐입니다. 앞 화면처럼 "확인이 필요하다"는 답의 확률을 높여도, 숫자를 묻는 질문에는 숫자로 시작하는 답이 더 그럴듯해서, 그림의 질문에서는 5%뿐이고 그럴듯한 숫자가 34%로 더 높습니다.</p>
   <p data-s="1">학습하지 않은 회사 문서의 내용도 그럴듯하게 만들어 냅니다. 이것이 환각입니다.</p>
   <p data-s="2">학습한 글이 끝나는 날(지식 기준일) 뒤의 일도 모릅니다.</p>
   <p data-s="2" class="key">그래서 필요한 문서를 찾아 입력에 넣어 줍니다. 3부의 RAG입니다.</p>
@@ -402,9 +402,9 @@ input[type=range]{accent-color:var(--teal);width:200px}
   <div class="ctrls" id="embBtns"></div>
   <div style="position:relative;flex:1;min-height:300px"><svg id="embSvg" viewBox="0 0 800 470" preserveAspectRatio="xMidYMid meet"></svg></div>
   <div class="grid2" id="embLists"></div>
-  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP(standard operating procedure)는 작업 표준, MAN은 매뉴얼, QIR은 품질 보고서, EDU는 교육 자료, BG256은 가상 회사의 제품 이름, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
+  <p class="cap"><b style="color:var(--teal)">●</b> 다이싱 <b style="color:var(--amber)">●</b> 와이어 본딩 <b style="color:var(--ink)">■</b> 몰딩 <b style="color:var(--soft)">○</b> 설비. 숫자 수백~수천 개를 평면에 옮긴 설명용 배치와 순위입니다. 문서 번호의 SOP(standard operating procedure)는 작업 표준, MAN은 매뉴얼(DS는 다이싱 소), QIR은 품질 보고서, EDU는 교육 자료, PM은 예방 정비(preventive maintenance)입니다. 가까운 점일수록 검색 순위가 높습니다.</p>
  </div>
- <aside class="notes">4분. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF, reciprocal rank fusion 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
+ <aside class="notes">4분. BG256은 가상 회사의 제품 이름입니다. 첫 화면은 학습 전 임베딩 모델로 만든 벡터라 뜻과 무관하게 흩어져 있습니다. → 키로 학습 뒤 모습(공정별로 모임)을 보입니다. 질문 1(교재 평가셋 E13)은 문서의 "칩핑"이라는 낱말을 쓰지 않으므로 키워드 검색이 놓치고, 임베딩 검색이 찾습니다. 질문 2(E19)는 알람 코드가 문자열 그대로 나오므로 키워드 검색은 정답을 1위로 찾고, 임베딩 검색은 와이어 본딩 문서들 사이에서 3위로 찾습니다. 두 검색을 합치는 방법(RRF, reciprocal rank fusion 등)은 교재 9장에 있습니다. 교재 7장의 결과대로 e5 모델은 관련 없는 글끼리도 유사도가 0.7을 넘으므로, 값 하나보다 순위를 보라고 덧붙입니다. 가까운 정도는 보통 두 벡터의 방향이 얼마나 같은지(코사인 유사도)로 계산합니다.</aside>
 </section>
 
 <!-- 9 RAG -->
@@ -435,7 +435,7 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="fig"><div>
   <div class="ctrls"><label for="kRange">k = <b id="kVal" class="mono">1</b></label><input id="kRange" type="range" min="1" max="5" step="1" value="1"></div>
   <div class="panel" style="overflow-x:auto"><table class="evt" id="evalTable"></table></div>
-  <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR(상위 5건 기준, k와 무관)</span><div class="big" id="mrrOut"></div></div></div>
+  <div class="grid2"><div class="panel"><span class="cap">recall@k</span><div class="big" id="recallOut"></div></div><div class="panel"><span class="cap">MRR@5(슬라이더와 별개로 상위 5건에서 계산)</span><div class="big" id="mrrOut"></div></div></div>
   <p class="cap">질문 6개의 검색 결과 상위 5건을 그린 예시입니다. 열은 순위이고, "정답" 칸이 정답 문서가 나온 자리입니다. 5위 안에 없으면 0점으로 계산했습니다.</p>
  </div></div>
  <aside class="notes">3분. 슬라이더나 → 키로 k를 1, 3, 5로 늘리며 recall이 오르는 것을 봅니다. EMC 보관 온도 질문은 정답 문서가 있지만 상위 5건 밖에 있어서 k=5까지 늘려도 못 찾습니다. MRR은 슬라이더의 k와 무관하게 상위 5건의 순위만으로 정해집니다(이 예에서는 0.51, 5위 밖은 0점).</aside>
@@ -446,10 +446,10 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <header><p class="part">3부 검색과 RAG: 고칠 곳 고르기</p><h2>평가셋의 질문을 네 칸으로 나눠, 고칠 단계를 고릅니다</h2></header>
  <div class="text">
   <p>모든 질문을 "검색 결과에 정답 문서가 있었는가"와 "답이 맞았는가"로 나누면 네 칸이 됩니다. 답은 기준 답과 같은 사실인지(정답성), 검색 결과에 근거하는지(충실도)를 따로 채점합니다.</p>
-  <p>답이 틀린 두 칸과, 정답 문서 없이 맞힌 칸이 고칠 대상입니다. 건수가 많은 칸부터, 한 번에 하나만 바꿔 다시 평가합니다.</p>
+  <p>답이 틀린 두 칸과, 정답 문서 없이 맞힌 칸이 고칠 대상입니다. 통과 칸도 충실도가 틀리면 프롬프트를 고칩니다. 건수가 많은 칸부터, 한 번에 하나만 바꿔 다시 평가합니다.</p>
  </div>
  <div class="fig"><div class="quad"><div class="h"></div><div class="h">답이 맞음(정답성)</div><div class="h">답이 틀림</div>
-  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)까지 맞으면 통과. 충실도가 틀리면 프롬프트를 고칩니다</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
+  <div class="h">검색 결과에<br>정답 문서 있음</div><div class="o">통과<br><span class="cap">근거에서 나온 답인지(충실도)까지 맞을 때</span></div><div class="x"><b>생성을 고칩니다</b><br>프롬프트(근거만 쓰라는 지시)</div>
   <div class="h">검색 결과에<br>정답 문서 없음</div><div style="background:var(--amberw);border-color:var(--amber)">운 좋게 맞은 답<br><span class="cap">근거 없이 답했으므로(지시 위반) 검색과 프롬프트를 함께 고칩니다</span></div><div class="x"><b>검색을 고칩니다</b><br>청크 분할, 하이브리드 검색<br><span class="cap">근거 없이 지어 답했다면 프롬프트도</span></div></div>
   </div>
  <aside class="notes">2분. "있었는데 틀림"은 주로 프롬프트를(옛 문서가 섞였다면 검색 쪽 메타데이터 필터를), "없었고 틀림"은 검색을 고친다는 것을 짚습니다. 리랭킹, 질의 재작성 같은 검색 개선 방법은 교재 9장에 있습니다.</aside>
@@ -474,20 +474,20 @@ input[type=range]{accent-color:var(--teal);width:200px}
  <div class="text">
   <p data-s="0">프롬프트와 RAG는 요청마다 보내는 입력을 바꾸고, 파인튜닝은 모델의 파라미터를 바꿉니다.</p>
   <p data-s="0" class="key">모델이 모르는 사실이 필요하면 RAG, 프롬프트에 적고 구조화 출력을 써도 말투나 판단 기준을 지키지 않으면 파인튜닝을 검토합니다.</p>
-  <p data-s="0">파인튜닝은 답하는 형식과 기준을 바꾸지만, 모델이 사실을 확인하게 만들지는 않습니다. 평가셋 정확도, 망각(전에 잘하던 일을 못하게 되는 것), 환각을 함께 점검합니다.</p>
-  <p data-s="1">모델의 파라미터는 큰 행렬 수백 개에 들어 있습니다. <b>LoRA</b>(low-rank adaptation)는 원래 행렬 W는 그대로 두고, 옆에 붙인 작은 행렬 두 개(B, A)만 학습합니다. 두 행렬의 안쪽 크기(rank r)가 작을수록 학습하는 숫자가 줄어듭니다. r=8이면 학습하는 숫자가 0.39%뿐입니다. 학습에 필요한 값(기울기, 옵티마이저 상태)도 이 숫자에만 두므로 학습 메모리가 크게 줄지만, 원래 W는 그대로 메모리에 올립니다(다음 화면).</p>
+  <p data-s="0">파인튜닝 뒤에는 평가셋 정확도, 망각(전에 잘하던 일을 못하게 되는 것), 환각을 함께 점검합니다.</p>
+  <p data-s="1"><b>LoRA</b>(low-rank adaptation)는 원래 행렬 W를 고정하고, 옆에 붙인 작은 행렬 B, A만 학습합니다. 4096×4096 행렬 하나에서 r=8이면 학습하는 숫자는 0.39%입니다(모델 전체로는 더 적음). 학습 메모리는 크게 줄지만, W는 그대로 메모리에 올립니다(다음 화면).</p>
  </div>
  <div class="fig" id="loraFig"></div>
- <aside class="notes">3분. 첫 화면은 선택 기준입니다. 회사 기준값처럼 바뀌는 사실을 학습으로 넣으려 하지 말고 RAG로 넣는다는 점을 강조합니다. 다음 단계에서 r 슬라이더를 움직여, 가로세로 4096인 행렬 하나에서 r=8이면 0.39%만 학습한다는 것을 보입니다. 학습 메모리가 줄어드는 까닭은 학습하는 숫자마다 기울기(값을 어느 쪽으로 얼마나 고칠지 계산한 값)와 옵티마이저 상태(지난 기울기를 기억해 보폭을 정하는 값)를 따로 두기 때문입니다. 교재 예제 11-2의 설정에서는 모델 전체의 0.11%였습니다.</aside>
+ <aside class="notes">3분. 첫 화면은 선택 기준입니다. 파인튜닝은 답하는 형식과 기준을 바꿀 뿐, 모델이 사실을 확인하게 만들지는 않습니다. 회사 기준값처럼 바뀌는 사실을 학습으로 넣으려 하지 말고 RAG로 넣는다는 점을 강조합니다. 다음 단계에서 r 슬라이더를 움직여, 가로세로 4096인 행렬 하나에서 r=8이면 0.39%만 학습한다는 것을 보입니다. 학습 메모리가 줄어드는 까닭은 학습하는 숫자마다 기울기(값을 어느 쪽으로 얼마나 고칠지 계산한 값)와 옵티마이저 상태(지난 기울기를 기억해 보폭을 정하는 값)를 따로 두기 때문입니다. 교재 예제 11-2의 설정에서는 모델 전체의 0.11%였습니다.</aside>
 </section>
 
 <!-- 13 메모리와 양자화 -->
 <section class="slide" data-scene="quant" data-min="3">
  <header><p class="part">4부 모델 바꾸기: 경량화</p><h2>양자화는 숫자 하나의 크기를 줄여 메모리를 아낍니다</h2></header>
  <div class="text">
-  <p data-s="0">7B 모델은 파라미터가 70억 개입니다. 파라미터 하나를 2바이트로 저장하면 14GB가 듭니다. 모든 파라미터를 고치는 전체 파인튜닝은 학습에 필요한 값까지 더해 그 몇 배가 듭니다(첫 단계 그림의 빨간 막대).</p>
-  <p data-s="1">양자화는 파라미터를 몇 개의 단계로 반올림해 저장합니다. 4비트는 16단계를 담을 수 있고, 그림은 0을 가운데 둔 -7~+7(15단계)을 씁니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
-  <p data-s="2">값을 블록(연속한 값 수십 개씩 묶은 것)으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. QLoRA(quantized low-rank adaptation)는 4비트 모델을 고정하고 LoRA만 학습합니다. 7B 모델이면 4비트 파라미터 3.5GB에 블록별 간격과 LoRA를 더해 약 4GB입니다.</p>
+  <p data-s="0">7B 모델은 파라미터가 70억 개입니다. 파라미터 하나를 2바이트로 저장하면 14GB가 듭니다. 모든 파라미터를 고치는 전체 파인튜닝은 학습에 필요한 값까지 더해 약 8배(112GB)가 듭니다(첫 단계 그림의 빨간 막대).</p>
+  <p data-s="1">양자화는 파라미터를 몇 개의 단계(4비트면 16단계)로 반올림해 저장합니다. 단계 간격은 가장 큰 값에 맞춰 정하므로, 큰 값 하나가 나머지의 오차를 키웁니다.</p>
+  <p data-s="2">값을 블록(연속한 값 수십 개씩 묶은 것)으로 나눠 블록마다 단계 간격(스케일)을 따로 두면 오차가 크게 줄어듭니다. 4비트 모델을 고정하고 LoRA만 학습하는 방법을 QLoRA(quantized low-rank adaptation)라고 합니다(첫 단계 그림의 맨 아래 막대). 7B 모델이면 4비트 파라미터 3.5GB에 블록별 간격과 LoRA를 더해 약 4GB입니다.</p>
  </div>
  <div class="fig" id="quantFig"></div>
  <aside class="notes">3분. 첫 화면에서 모델 크기 버튼을 눌러 7B의 16비트(bf16) 14GB, 4비트 3.5GB, 전체 파인튜닝 112GB, QLoRA 학습의 파라미터 몫 약 4GB를 보여 줍니다. 점선은 24GB, 80GB GPU입니다. 실행할 때는 KV 캐시(앞 토큰의 계산 결과를 담아 두는 메모리)와 활성화값이 더 든다는 것을 덧붙입니다. QLoRA의 약 4GB는 4비트 파라미터 3.5GB에 단계 간격과 LoRA를 더한 값이고, 활성화값은 따로 듭니다. 그림은 4비트의 16칸 가운데 0을 가운데 둔 -7~+7의 15단계를 씁니다. 전체 파인튜닝의 16바이트는 파라미터, 기울기, 옵티마이저 상태를 합친 대략값입니다. 다음 단계의 그림에서 빈 원은 원래 값, 찬 원은 4비트로 반올림한 값입니다. 2.4라는 큰 값 하나 때문에 작은 값들이 0으로 뭉개지는 모습을 보여 줍니다.</aside>
@@ -978,7 +978,7 @@ function updateCands(el, items) {
 /* 13 메모리, 양자화 */
 {
   const sizes = [['0.5B', 0.5e9], ['7B', 7e9], ['70B', 70e9]];
-  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(파라미터, 기울기, 옵티마이저 상태 합 약 16바이트)', 16], ['QLoRA 학습(4비트 모델 + LoRA, 3단계에서 설명)', 4 / 7]];
+  const rows = [['실행 16비트(2바이트)', 2], ['실행 4비트(0.5바이트)', .5], ['전체 파인튜닝(파라미터, 기울기, 옵티마이저 상태 합 약 16바이트)', 16], ['4비트 모델에 LoRA 학습', 4 / 7]];
   let size = 1;
   function mem() {
     const P = sizes[size][1], vals = rows.map(([, b]) => P * b / 1e9), max = Math.max(...vals, 80);
@@ -1000,14 +1000,14 @@ function updateCands(el, items) {
   scenes.quant = {steps: 2, render(n) {
     const f = $('#quantFig');
     if (n === 0) {
-      f.innerHTML = '<div class="ctrls" id="memBtns">' + sizes.map(([s], i) => `<button class="btn" data-i="${i}">${s}</button>`).join('') + '<span class="cap">점선: GPU 한 장의 메모리(24GB, 80GB)</span></div><div id="memBars"></div><p class="cap">실행 막대는 파라미터만, 전체 파인튜닝 막대는 학습에 필요한 값까지, QLoRA 막대는 4비트 파라미터에 블록별 간격(다음 그림에서 설명)과 LoRA를 더해 계산했습니다(1GB = 10억 바이트). 실행하거나 학습할 때는 이 밖에 계산의 중간 결과를 담을 메모리가 더 들어, 실제 GPU 메모리는 막대보다 큽니다.</p>';
+      f.innerHTML = '<div class="ctrls" id="memBtns">' + sizes.map(([s], i) => `<button class="btn" data-i="${i}">${s}</button>`).join('') + '<span class="cap">점선: GPU 한 장의 메모리(24GB, 80GB)</span></div><div id="memBars"></div><p class="cap">실행 막대는 파라미터만, 전체 파인튜닝 막대는 학습에 필요한 값까지, 4비트 모델에 LoRA 학습 막대는 4비트 파라미터에 블록별 간격(다음 그림에서 설명)과 LoRA를 더해 계산했습니다(1GB = 10억 바이트). 실행하거나 학습할 때는 이 밖에 계산의 중간 결과를 담을 메모리가 더 들어, 실제 GPU 메모리는 막대보다 큽니다.</p>';
       f.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { size = +b.dataset.i; mem(); });
       mem();
     } else {
       const W = 760;
       let s = quantRow(vals, 90, 30, W - 30, '전체에 단계 간격 하나');
       if (n === 2) { s += quantRow(vals.slice(0, 6), 220, 30, W / 2 - 20, '블록 1 전용 간격'); s += quantRow(vals.slice(6), 220, W / 2 + 20, W - 30, '블록 2 전용 간격 (큰 값 2.4 포함)'); }
-      f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg viewBox="0 0 ${W} 260" preserveAspectRatio="xMidYMid meet">${s}</svg></div>${n >= 1 ? `<p class="key" style="margin:0"><b>큰 값 하나 때문에 단계 간격이 넓어져, 작은 값들이 같은 칸으로 뭉개집니다.</b></p>` : ''}${n === 2 ? `<p class="panel" style="margin:0">값 12개의 평균 오차: 간격 하나 <b>${qerr(vals).toFixed(3)}</b> → 블록마다 간격 <b>${((qerr(vals.slice(0, 6)) + qerr(vals.slice(6))) / 2).toFixed(3)}</b>. 큰 값이 없는 블록 1은 오차가 크게 줄어듭니다. 블록마다 눈금을 그 블록의 가장 큰 값에 맞춰 다시 그렸습니다.</p>` : ''}<p class="cap">빈 원: 원래 값, 찬 원: 반올림한 값, 세로선: 저장할 수 있는 단계(-7~+7). 빈 원과 찬 원이 멀수록 오차가 큽니다. 값 12개는 설명용입니다.</p>`;
+      f.innerHTML = `<div style="position:relative;flex:1;min-height:240px"><svg viewBox="0 0 ${W} 260" preserveAspectRatio="xMidYMid meet">${s}</svg></div>${n >= 1 ? `<p class="key" style="margin:0"><b>큰 값 하나 때문에 단계 간격이 넓어져, 작은 값들이 같은 칸으로 뭉개집니다.</b></p>` : ''}${n === 2 ? `<p class="panel" style="margin:0">값 12개의 평균 오차: 간격 하나 <b>${qerr(vals).toFixed(3)}</b> → 블록마다 간격 <b>${((qerr(vals.slice(0, 6)) + qerr(vals.slice(6))) / 2).toFixed(3)}</b>. 큰 값이 없는 블록 1은 오차가 크게 줄어듭니다. 블록마다 눈금을 그 블록의 가장 큰 값에 맞춰 다시 그렸습니다.</p>` : ''}<p class="cap">빈 원: 원래 값, 찬 원: 반올림한 값, 세로선: 저장할 수 있는 단계(0을 가운데 두려고 -7~+7의 15단계만 씀). 빈 원과 찬 원이 멀수록 오차가 큽니다. 값 12개는 설명용입니다.</p>`;
     }
   }};
 }
